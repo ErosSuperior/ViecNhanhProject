@@ -3,7 +3,10 @@ using ViecNhanh.Domain.Enums;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class Application : BaseEntity, IAggregateRoot
+/// <summary>
+/// Renamed from Application to JobApplication to avoid conflict with ViecNhanh.Application namespace
+/// </summary>
+public class JobApplication : BaseEntity, IAggregateRoot
 {
     public long JobId { get; private set; }
     public long SeekerId { get; private set; }
@@ -27,9 +30,9 @@ public class Application : BaseEntity, IAggregateRoot
     public User Seeker { get; private set; } = null!;
     public ICollection<Review> Reviews { get; private set; } = new List<Review>();
 
-    private Application() : base() { }
+    private JobApplication() : base() { }
 
-    public Application(long jobId, long seekerId, string? seekerNote = null)
+    public JobApplication(long jobId, long seekerId, string? seekerNote = null)
     {
         JobId = jobId;
         SeekerId = seekerId;

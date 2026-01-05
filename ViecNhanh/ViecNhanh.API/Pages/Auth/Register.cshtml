@@ -1,0 +1,92 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Đăng Ký";
+}
+
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4">Đăng Ký Tài Khoản</h2>
+                    
+                    <form method="post">
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Bạn là:</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" asp-for="Input.Role" value="JOB_SEEKER" class="btn-check" id="role-seeker" checked />
+                                <label class="btn btn-outline-primary" for="role-seeker">
+                                    <i class="fas fa-user"></i> Người Tìm Việc
+                                </label>
+                                
+                                <input type="radio" asp-for="Input.Role" value="EMPLOYER" class="btn-check" id="role-employer" />
+                                <label class="btn btn-outline-primary" for="role-employer">
+                                    <i class="fas fa-building"></i> Nhà Tuyển Dụng
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Email" class="form-label">Email</label>
+                            <input asp-for="Input.Email" class="form-control" placeholder="user@example.com" />
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Phone" class="form-label">Số điện thoại (Optional)</label>
+                            <input asp-for="Input.Phone" class="form-control" placeholder="+84912345678" />
+                            <span asp-validation-for="Input.Phone" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.DisplayName" class="form-label">Tên hiển thị</label>
+                            <input asp-for="Input.DisplayName" class="form-control" placeholder="Nguyễn Văn A" />
+                            <span asp-validation-for="Input.DisplayName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Password" class="form-label">Mật khẩu</label>
+                            <input asp-for="Input.Password" type="password" class="form-control" />
+                            <small class="form-text text-muted">
+                                Tối thiểu 8 ký tự, bao gồm chữ hoa, chữ thường và số
+                            </small>
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.ConfirmPassword" class="form-label">Xác nhận mật khẩu</label>
+                            <input asp-for="Input.ConfirmPassword" type="password" class="form-control" />
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input asp-for="Input.AgreeToTerms" class="form-check-input" type="checkbox" />
+                                <label asp-for="Input.AgreeToTerms" class="form-check-label">
+                                    Tôi đồng ý với <a href="/terms" target="_blank">Điều khoản sử dụng</a>
+                                </label>
+                                <span asp-validation-for="Input.AgreeToTerms" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 mb-3">
+                            <i class="fas fa-user-plus"></i> Đăng Ký
+                        </button>
+
+                        <div class="text-center">
+                            <p class="mb-0">Đã có tài khoản? <a href="/auth/login">Đăng nhập ngay</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

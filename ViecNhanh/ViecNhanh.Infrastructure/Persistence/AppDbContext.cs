@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using ViecNhanh.Domain.Common;
 using ViecNhanh.Domain.Entities;
 using ViecNhanh.Domain.Enums;
 using ViecNhanh.Domain.ValueObjects;
@@ -37,7 +38,7 @@ public class AppDbContext : DbContext
     public DbSet<JobMedia> JobMedia => Set<JobMedia>();
     
     // Applications & Reviews
-    public DbSet<Application> Applications => Set<Application>();
+    public DbSet<JobApplication> JobApplications => Set<JobApplication>();
     public DbSet<Review> Reviews => Set<Review>();
     
     // Trust Score
@@ -103,7 +104,7 @@ public class AppDbContext : DbContext
             .Property(j => j.ModerationStatus)
             .HasConversion<string>();
 
-        modelBuilder.Entity<Application>()
+        modelBuilder.Entity<JobApplication>()
             .Property(a => a.Status)
             .HasConversion<string>();
 

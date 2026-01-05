@@ -13,7 +13,7 @@ public class JobSeekerProfile : BaseEntity
     public int PreferredRadiusKm { get; private set; } = 5;
     public bool IsAvailable { get; private set; } = true;
     
-    public Location? BaseLocation { get; private set; }
+    public Location? BaseLocation { get; private set; } // User sets location after registration
 
     // Navigation
     public User User { get; private set; } = null!;

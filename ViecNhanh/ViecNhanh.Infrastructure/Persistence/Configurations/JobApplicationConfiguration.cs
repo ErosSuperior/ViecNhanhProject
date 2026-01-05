@@ -4,9 +4,9 @@ using ViecNhanh.Domain.Entities;
 
 namespace ViecNhanh.Infrastructure.Persistence.Configurations;
 
-public class ApplicationConfiguration : IEntityTypeConfiguration<Application>
+public class JobApplicationConfiguration : IEntityTypeConfiguration<JobApplication>
 {
-    public void Configure(EntityTypeBuilder<Application> builder)
+    public void Configure(EntityTypeBuilder<JobApplication> builder)
     {
         builder.ToTable("applications");
 

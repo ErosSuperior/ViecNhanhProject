@@ -42,21 +42,13 @@ public class JobSeekerProfileConfiguration : IEntityTypeConfiguration<JobSeekerP
             .HasDefaultValueSql("CURRENT_TIMESTAMP")
             .ValueGeneratedOnAddOrUpdate();
 
-        // Relationship
+        // Relationship to User
         builder.HasOne(p => p.User)
             .WithOne(u => u.JobSeekerProfile)
             .HasForeignKey<JobSeekerProfile>(p => p.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasMany(p => p.Skills)
-            .WithOne(s => s.User)
-            .HasForeignKey(s => s.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.HasMany(p => p.Availability)
-            .WithOne(a => a.User)
-            .HasForeignKey(a => a.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
+        // Note: Skills and Availability are configured separately as they relate directly to User via UserId
     }
 }
 

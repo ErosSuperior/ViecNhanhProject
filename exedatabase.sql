@@ -12,7 +12,10 @@
    - InnoDB, utf8mb4
    ============================================================ */
 
-CREATE DATABASE IF NOT EXISTS viecnhanh
+-- Drop existing database to ensure clean slate
+DROP DATABASE IF EXISTS viecnhanh;
+
+CREATE DATABASE viecnhanh
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_0900_ai_ci;
 USE viecnhanh;
@@ -115,7 +118,6 @@ CREATE TABLE job_seeker_profiles (
   updated_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
   PRIMARY KEY (user_id),
-  SPATIAL INDEX spx_js_base_location (base_location),
   CONSTRAINT fk_js_profile_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -749,7 +751,7 @@ CREATE TABLE plan_features (
 
   CONSTRAINT fk_plan_features_plan FOREIGN KEY (plan_id) REFERENCES plans(id) ON DELETE CASCADE,
   CONSTRAINT fk_plan_features_feature FOREIGN KEY (feature_key) REFERENCES feature_definitions(feature_key) ON DELETE RESTRICT,
-  CONSTRAINT ck_feature_value_type CHECK (value_type IN ('BOOL','INT','STRING'))
+  CONSTRAINT ck_plan_feature_value_type CHECK (value_type IN ('BOOL','INT','STRING'))
 ) ENGINE=InnoDB;
 
 CREATE TABLE subscriptions (

@@ -42,7 +42,7 @@ public class Job : BaseEntity, IAggregateRoot, ISoftDelete
     public JobCategory? Category { get; private set; }
     public ICollection<JobRequiredSkill> RequiredSkills { get; private set; } = new List<JobRequiredSkill>();
     public ICollection<JobMedia> Media { get; private set; } = new List<JobMedia>();
-    public ICollection<Application> Applications { get; private set; } = new List<Application>();
+    public ICollection<JobApplication> Applications { get; private set; } = new List<JobApplication>();
 
     private Job() : base() { }
 

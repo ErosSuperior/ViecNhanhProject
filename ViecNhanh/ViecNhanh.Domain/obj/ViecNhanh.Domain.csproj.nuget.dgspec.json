@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "c:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj": {}
+    "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj": {}
   },
   "projects": {
-    "c:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj": {
+    "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj",
+        "projectUniqueName": "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj",
         "projectName": "ViecNhanh.Domain",
-        "projectPath": "c:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj",
+        "projectPath": "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj",
         "packagesPath": "C:\\Users\\baluc\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\obj\\",
+        "outputPath": "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

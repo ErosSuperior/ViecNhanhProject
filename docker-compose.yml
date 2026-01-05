@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: viecnhanh-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: viecnhanh
+      MYSQL_USER: viecnhanh
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-viecnhanhpass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./exedatabase.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./seed_improvements.sql:/docker-entrypoint-initdb.d/02-seed.sql
+    networks:
+      - viecnhanh-network
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+
+  redis:
+    image: redis:7-alpine
+    container_name: viecnhanh-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - viecnhanh-network
+    command: redis-server --appendonly yes
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: viecnhanh-api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__DefaultConnection=Server=mysql;Database=viecnhanh;User=viecnhanh;Password=${MYSQL_PASSWORD:-viecnhanhpass};CharSet=utf8mb4;
+      - Jwt__Secret=${JWT_SECRET:-YourVeryLongSecretKeyForJWTTokenGenerationAtLeast256BitsLong!}
+      - Jwt__Issuer=viecnhanh.vn
+      - Jwt__Audience=viecnhanh.vn
+      - Redis__ConnectionString=redis:6379
+    ports:
+      - "5000:80"
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - viecnhanh-network
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  redis-data:
+
+networks:
+  viecnhanh-network:
+    driver: bridge
+
