@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ViecNhanh.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cc1a2b7d70a6783c5ed7b3817ece523ff7a94bfd")]
 [assembly: System.Reflection.AssemblyProductAttribute("ViecNhanh.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ViecNhanh.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

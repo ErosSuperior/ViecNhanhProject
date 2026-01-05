@@ -1,12 +1,105 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{59E1AE91-A53A-4F57-8841-CC41C60894CD}|ViecNhanh.API\\ViecNhanh.API.csproj|c:\\users\\baluc\\downloads\\exe\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\viecnhanh.api.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{59E1AE91-A53A-4F57-8841-CC41C60894CD}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\viecnhanh.api.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6FC5421A-8EB1-4798-930E-9D0569649002}|ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj|c:\\users\\baluc\\downloads\\exe\\viecnhanhproject\\viecnhanh\\viecnhanh.infrastructure\\persistence\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6FC5421A-8EB1-4798-930E-9D0569649002}|ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj|solutionrelative:viecnhanh.infrastructure\\persistence\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6FC5421A-8EB1-4798-930E-9D0569649002}|ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj|c:\\users\\baluc\\downloads\\exe\\viecnhanhproject\\viecnhanh\\viecnhanh.infrastructure\\viecnhanh.infrastructure.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{6FC5421A-8EB1-4798-930E-9D0569649002}|ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj|solutionrelative:viecnhanh.infrastructure\\viecnhanh.infrastructure.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{09B3F7DB-89B0-47F9-B2DC-DC21BFDE3351}|ViecNhanh.Application\\ViecNhanh.Application.csproj|c:\\users\\baluc\\downloads\\exe\\viecnhanhproject\\viecnhanh\\viecnhanh.application\\viecnhanh.application.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{09B3F7DB-89B0-47F9-B2DC-DC21BFDE3351}|ViecNhanh.Application\\ViecNhanh.Application.csproj|solutionrelative:viecnhanh.application\\viecnhanh.application.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{06417113-E4B5-4D79-85FF-9F58E7B6F07B}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|c:\\users\\baluc\\downloads\\exe\\viecnhanhproject\\viecnhanh\\viecnhanh.domain\\viecnhanh.domain.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{06417113-E4B5-4D79-85FF-9F58E7B6F07B}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|solutionrelative:viecnhanh.domain\\viecnhanh.domain.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
       "VerticalTabListWidth": 256,
-      "DocumentGroups": []
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 4,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "AppDbContext.cs",
+              "DocumentMoniker": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\ViecNhanh.Infrastructure\\Persistence\\AppDbContext.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.Infrastructure\\Persistence\\AppDbContext.cs",
+              "ToolTip": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\ViecNhanh.Infrastructure\\Persistence\\AppDbContext.cs",
+              "RelativeToolTip": "ViecNhanh.Infrastructure\\Persistence\\AppDbContext.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-05T01:32:05.567Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "ViecNhanh.Domain",
+              "DocumentMoniker": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj",
+              "RelativeDocumentMoniker": "ViecNhanh.Domain\\ViecNhanh.Domain.csproj",
+              "ToolTip": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj",
+              "RelativeToolTip": "ViecNhanh.Domain\\ViecNhanh.Domain.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-01-05T01:27:30.208Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "ViecNhanh.Infrastructure",
+              "DocumentMoniker": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj",
+              "RelativeDocumentMoniker": "ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj",
+              "ToolTip": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj",
+              "RelativeToolTip": "ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-01-05T01:26:08.516Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "ViecNhanh.Application",
+              "DocumentMoniker": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\ViecNhanh.Application\\ViecNhanh.Application.csproj",
+              "RelativeDocumentMoniker": "ViecNhanh.Application\\ViecNhanh.Application.csproj",
+              "ToolTip": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\ViecNhanh.Application\\ViecNhanh.Application.csproj",
+              "RelativeToolTip": "ViecNhanh.Application\\ViecNhanh.Application.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-01-05T01:25:55.056Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "ViecNhanh.API",
+              "DocumentMoniker": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\ViecNhanh.API\\ViecNhanh.API.csproj",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\ViecNhanh.API.csproj",
+              "ToolTip": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\ViecNhanh.API\\ViecNhanh.API.csproj",
+              "RelativeToolTip": "ViecNhanh.API\\ViecNhanh.API.csproj",
+              "ViewState": "AgIAAAsAAAAAAAAAAAAAABcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-01-05T01:24:32.242Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -14,11 +14,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj",
+      "projectUniqueName": "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj",
       "projectName": "ViecNhanh.Domain",
-      "projectPath": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj",
+      "projectPath": "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\ViecNhanh.Domain.csproj",
       "packagesPath": "C:\\Users\\baluc\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\baluc\\Downloads\\EXE\\Viecnhanhproject\\ViecNhanh\\ViecNhanh.Domain\\obj\\",
+      "outputPath": "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
