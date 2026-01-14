@@ -1,58 +1,59 @@
 @{
     Layout = "_Layout";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 }
 
-@section Styles {
-    <style>
-        .staff-sidebar {
-            background: var(--vn-bg-secondary);
-            border-right: 1px solid var(--vn-border);
-            min-height: calc(100vh - 56px);
-        }
-        .staff-nav-link {
-            color: var(--vn-text-secondary);
-            padding: 0.75rem 1rem;
-            border-radius: var(--vn-radius-sm);
-            transition: all 0.2s;
-        }
-        .staff-nav-link:hover,
-        .staff-nav-link.active {
-            background: var(--vn-info);
-            color: white;
-        }
-    </style>
-}
-
-<div class="container-fluid">
-    <div class="row">
-        <aside class="col-md-3 col-lg-2 staff-sidebar p-3">
-            <nav class="nav flex-column">
-                <a class="nav-link staff-nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")" 
-                   asp-controller="Staff" asp-action="Dashboard">
-                    <i class="bi bi-speedometer2"></i> Dashboard
-                </a>
-                <a class="nav-link staff-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "StaffVerifications" && ViewContext.RouteData.Values["action"]?.ToString() == "IdentityVerifications" ? "active" : "")" 
-                   asp-controller="StaffVerifications" asp-action="IdentityVerifications">
-                    <i class="bi bi-person-check"></i> Xác minh CCCD
-                </a>
-                <a class="nav-link staff-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "StaffVerifications" && ViewContext.RouteData.Values["action"]?.ToString() == "BusinessVerifications" ? "active" : "")" 
-                   asp-controller="StaffVerifications" asp-action="BusinessVerifications">
-                    <i class="bi bi-building-check"></i> Xác minh doanh nghiệp
-                </a>
-                <a class="nav-link staff-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "StaffJobs" ? "active" : "")" 
-                   asp-controller="StaffJobs" asp-action="JobModerations">
-                    <i class="bi bi-shield-check"></i> Kiểm duyệt việc làm
-                </a>
-                <a class="nav-link staff-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "StaffReports" ? "active" : "")" 
-                   asp-controller="StaffReports" asp-action="Reports">
-                    <i class="bi bi-flag"></i> Báo cáo
-                </a>
-            </nav>
-        </aside>
-        <main class="col-md-9 col-lg-10 py-4">
-            @RenderBody()
-        </main>
-    </div>
+<div class="flex min-h-[calc(100vh-64px)]">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-slate-200 hidden lg:block flex-shrink-0">
+        <nav class="p-4 space-y-2">
+            <a href="@Url.Action("Dashboard", "Staff")" 
+               class="flex items-center px-4 py-3 rounded-xl font-medium transition-all @(currentAction == "Dashboard" && currentController == "Staff" ? "bg-gradient-to-r from-cyan-600 to-cyan-700 text-white shadow-lg" : "text-slate-600 hover:bg-slate-100")">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                </svg>
+                Dashboard
+            </a>
+            
+            <a href="@Url.Action("IdentityVerifications", "StaffVerifications")" 
+               class="flex items-center px-4 py-3 rounded-xl font-medium transition-all @(currentController == "StaffVerifications" && currentAction == "IdentityVerifications" ? "bg-gradient-to-r from-cyan-600 to-cyan-700 text-white shadow-lg" : "text-slate-600 hover:bg-slate-100")">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path>
+                </svg>
+                Xác minh CCCD
+            </a>
+            
+            <a href="@Url.Action("BusinessVerifications", "StaffVerifications")" 
+               class="flex items-center px-4 py-3 rounded-xl font-medium transition-all @(currentController == "StaffVerifications" && currentAction == "BusinessVerifications" ? "bg-gradient-to-r from-cyan-600 to-cyan-700 text-white shadow-lg" : "text-slate-600 hover:bg-slate-100")">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                </svg>
+                Xác minh doanh nghiệp
+            </a>
+            
+            <a href="@Url.Action("JobModerations", "StaffJobs")" 
+               class="flex items-center px-4 py-3 rounded-xl font-medium transition-all @(currentController == "StaffJobs" ? "bg-gradient-to-r from-cyan-600 to-cyan-700 text-white shadow-lg" : "text-slate-600 hover:bg-slate-100")">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                </svg>
+                Kiểm duyệt việc làm
+            </a>
+            
+            <a href="@Url.Action("Reports", "StaffReports")" 
+               class="flex items-center px-4 py-3 rounded-xl font-medium transition-all @(currentController == "StaffReports" ? "bg-gradient-to-r from-cyan-600 to-cyan-700 text-white shadow-lg" : "text-slate-600 hover:bg-slate-100")">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"></path>
+                </svg>
+                Báo cáo
+            </a>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="flex-1 overflow-auto">
+        @RenderBody()
+    </main>
 </div>
 
 @section Scripts {

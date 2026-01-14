@@ -1,167 +1,225 @@
 @model ViecNhanh.API.ViewModels.Applications.QuickApplyViewModel
 
-<div class="modal fade" id="applyModal" tabindex="-1" aria-labelledby="applyModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="applyModalLabel">
-                    <i class="bi bi-send"></i> Ứng tuyển: @Model.JobTitle
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form id="quickApplyForm">
-                <div class="modal-body">
-                    <input type="hidden" id="jobId" value="@Model.JobId" />
-                    
-                    <!-- Job Info -->
-                    <div class="alert alert-info mb-3">
-                        <div class="d-flex align-items-center">
-                            <i class="bi bi-briefcase fs-4 me-2"></i>
+<!-- Quick Apply Modal -->
+<div id="applyModal" class="fixed inset-0 z-50 hidden" aria-labelledby="applyModalLabel" role="dialog" aria-modal="true">
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" id="applyModalBackdrop"></div>
+    
+    <!-- Modal Container -->
+    <div class="fixed inset-0 z-10 overflow-y-auto">
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative bg-white rounded-2xl shadow-2xl max-w-lg w-full transform transition-all">
+                <!-- Header -->
+                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                    <h3 class="text-lg font-semibold text-slate-900 flex items-center gap-2" id="applyModalLabel">
+                        <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                        </svg>
+                        Ứng tuyển: @Model.JobTitle
+                    </h3>
+                    <button type="button" onclick="closeApplyModal()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Form -->
+                <form id="quickApplyForm">
+                    <div class="px-6 py-4 space-y-4">
+                        <input type="hidden" id="jobId" value="@Model.JobId" />
+                        
+                        <!-- Job Info -->
+                        <div class="flex items-center gap-3 p-4 bg-sky-50 rounded-xl">
+                            <div class="w-12 h-12 bg-sky-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
                             <div>
-                                <strong>@Model.JobTitle</strong><br>
-                                <small class="text-muted">@Model.EmployerName</small>
+                                <p class="text-slate-900 font-semibold">@Model.JobTitle</p>
+                                <p class="text-slate-500 text-sm">@Model.EmployerName</p>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Profile Summary -->
-                    @if (Model.UserProfile != null)
-                    {
-                        <div class="card mb-3">
-                            <div class="card-body">
-                                <h6 class="card-title">Thông tin của bạn</h6>
-                                <div class="d-flex align-items-center mb-2">
+                        
+                        <!-- Profile Summary -->
+                        @if (Model.UserProfile != null)
+                        {
+                            <div class="border border-slate-200 rounded-xl p-4">
+                                <h4 class="text-sm font-semibold text-slate-900 mb-3">Thông tin của bạn</h4>
+                                <div class="flex items-center gap-3 mb-3">
                                     @if (!string.IsNullOrEmpty(Model.UserProfile.AvatarUrl))
                                     {
-                                        <img src="@Model.UserProfile.AvatarUrl" class="rounded-circle me-2" width="40" height="40" alt="Avatar" />
+                                        <img src="@Model.UserProfile.AvatarUrl" alt="Avatar" 
+                                             class="w-10 h-10 rounded-full object-cover ring-2 ring-slate-100" />
                                     }
                                     else
                                     {
-                                        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
-                                            <i class="bi bi-person"></i>
+                                        <div class="w-10 h-10 bg-gradient-to-br from-sky-500 to-sky-600 rounded-full flex items-center justify-center">
+                                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                            </svg>
                                         </div>
                                     }
                                     <div>
-                                        <div class="fw-bold">@Model.UserProfile.DisplayName</div>
-                                        @if (Model.UserProfile.IsVerified)
-                                        {
-                                            @await Html.PartialAsync("_VerifiedBadge")
-                                        }
+                                        <p class="text-slate-900 font-medium flex items-center gap-1">
+                                            @Model.UserProfile.DisplayName
+                                            @if (Model.UserProfile.IsVerified)
+                                            {
+                                                @await Html.PartialAsync("_VerifiedBadge")
+                                            }
+                                        </p>
                                     </div>
                                 </div>
                                 
                                 @if (Model.UserProfile.Skills.Any())
                                 {
-                                    <div class="mt-2">
-                                        <small class="text-muted">Kỹ năng:</small>
-                                        <div class="d-flex flex-wrap gap-1 mt-1">
+                                    <div>
+                                        <p class="text-xs text-slate-500 mb-2">Kỹ năng:</p>
+                                        <div class="flex flex-wrap gap-1.5">
                                             @foreach (var skill in Model.UserProfile.Skills.Take(5))
                                             {
-                                                <span class="badge bg-secondary small">@skill</span>
+                                                <span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-xs rounded-full">@skill</span>
                                             }
                                             @if (Model.UserProfile.Skills.Count > 5)
                                             {
-                                                <span class="badge bg-secondary small">+@(Model.UserProfile.Skills.Count - 5)</span>
+                                                <span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-xs rounded-full">+@(Model.UserProfile.Skills.Count - 5)</span>
                                             }
                                         </div>
                                     </div>
                                 }
                             </div>
+                        }
+                        
+                        <!-- Note Field -->
+                        <div>
+                            <label for="seekerNote" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Ghi chú <span class="text-slate-400 font-normal">(tùy chọn)</span>
+                            </label>
+                            <textarea id="seekerNote" name="seekerNote" rows="3"
+                                      class="w-full px-4 py-2.5 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-colors resize-none"
+                                      placeholder="Giới thiệu ngắn gọn về bản thân hoặc lý do bạn phù hợp với công việc này..."></textarea>
+                            <p class="text-xs text-slate-400 mt-1">Tối đa 500 ký tự</p>
                         </div>
-                    }
-
-                    <!-- Note Field -->
-                    <div class="mb-3">
-                        <label for="seekerNote" class="form-label">
-                            Ghi chú (tùy chọn)
-                        </label>
-                        <textarea id="seekerNote" name="seekerNote" class="form-control" rows="3" 
-                                  placeholder="Giới thiệu ngắn gọn về bản thân hoặc lý do bạn phù hợp với công việc này..."></textarea>
-                        <small class="text-muted">Tối đa 500 ký tự</small>
-                    </div>
-
-                    <!-- Loading State -->
-                    <div id="applyLoading" class="d-none text-center py-3">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Đang xử lý...</span>
+                        
+                        <!-- Loading State -->
+                        <div id="applyLoading" class="hidden text-center py-4">
+                            <div class="relative inline-block">
+                                <div class="w-10 h-10 border-4 border-slate-200 rounded-full"></div>
+                                <div class="w-10 h-10 border-4 border-sky-600 border-t-transparent rounded-full animate-spin absolute top-0 left-0"></div>
+                            </div>
+                            <p class="text-slate-500 text-sm mt-2">Đang gửi đơn ứng tuyển...</p>
                         </div>
-                        <p class="mt-2 text-muted">Đang gửi đơn ứng tuyển...</p>
+                        
+                        <!-- Success State -->
+                        <div id="applySuccess" class="hidden p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </div>
+                                <p class="text-emerald-700 font-medium">Đã gửi đơn ứng tuyển thành công!</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Error State -->
+                        <div id="applyError" class="hidden p-4 bg-red-50 border border-red-200 rounded-xl text-red-700"></div>
                     </div>
-
-                    <!-- Success State -->
-                    <div id="applySuccess" class="d-none alert alert-success">
-                        <i class="bi bi-check-circle"></i> Đã gửi đơn ứng tuyển thành công!
+                    
+                    <!-- Footer -->
+                    <div class="flex items-center justify-end gap-3 px-6 py-4 bg-slate-50 rounded-b-2xl">
+                        <button type="button" onclick="closeApplyModal()" 
+                                class="px-4 py-2.5 text-slate-700 font-medium hover:bg-slate-200 rounded-lg transition-colors">
+                            Hủy
+                        </button>
+                        <button type="submit" id="submitApplyBtn"
+                                class="px-6 py-2.5 bg-gradient-to-r from-sky-600 to-sky-700 text-white font-medium rounded-lg hover:from-sky-700 hover:to-sky-800 transition-all shadow-sm hover:shadow flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                            </svg>
+                            Gửi đơn ứng tuyển
+                        </button>
                     </div>
-
-                    <!-- Error State -->
-                    <div id="applyError" class="d-none alert alert-danger"></div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary" id="submitApplyBtn">
-                        <i class="bi bi-send"></i> Gửi đơn ứng tuyển
-                    </button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
 </div>
 
 <script>
-    $(document).ready(function() {
-        $('#applyModal').on('show.bs.modal', function() {
-            // Reset form
-            $('#quickApplyForm')[0].reset();
-            $('#applyLoading').addClass('d-none');
-            $('#applySuccess').addClass('d-none');
-            $('#applyError').addClass('d-none');
-            $('#submitApplyBtn').prop('disabled', false);
-        });
-
-        $('#quickApplyForm').on('submit', function(e) {
-            e.preventDefault();
+    function openApplyModal() {
+        document.getElementById('applyModal').classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        // Reset form
+        document.getElementById('quickApplyForm').reset();
+        document.getElementById('applyLoading').classList.add('hidden');
+        document.getElementById('applySuccess').classList.add('hidden');
+        document.getElementById('applyError').classList.add('hidden');
+        document.getElementById('submitApplyBtn').disabled = false;
+    }
+    
+    function closeApplyModal() {
+        document.getElementById('applyModal').classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+    }
+    
+    // Close on backdrop click
+    document.getElementById('applyModalBackdrop')?.addEventListener('click', closeApplyModal);
+    
+    // Handle form submit
+    document.getElementById('quickApplyForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const jobId = document.getElementById('jobId').value;
+        const seekerNote = document.getElementById('seekerNote').value;
+        
+        // Show loading
+        document.getElementById('applyLoading').classList.remove('hidden');
+        document.getElementById('applySuccess').classList.add('hidden');
+        document.getElementById('applyError').classList.add('hidden');
+        document.getElementById('submitApplyBtn').disabled = true;
+        
+        // Submit via fetch
+        fetch('/api/applications', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                jobId: parseInt(jobId),
+                seekerNote: seekerNote || null
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(data => { throw new Error(data.message || 'Có lỗi xảy ra'); });
+            }
+            return response.json();
+        })
+        .then(data => {
+            document.getElementById('applyLoading').classList.add('hidden');
+            document.getElementById('applySuccess').classList.remove('hidden');
             
-            const jobId = $('#jobId').val();
-            const seekerNote = $('#seekerNote').val();
-            
-            // Show loading
-            $('#applyLoading').removeClass('d-none');
-            $('#applySuccess').addClass('d-none');
-            $('#applyError').addClass('d-none');
-            $('#submitApplyBtn').prop('disabled', true);
-            
-            // Submit via AJAX
-            $.ajax({
-                url: '/api/applications',
-                method: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify({
-                    jobId: parseInt(jobId),
-                    seekerNote: seekerNote || null
-                }),
-                success: function(response) {
-                    $('#applyLoading').addClass('d-none');
-                    $('#applySuccess').removeClass('d-none');
-                    
-                    // Close modal after 2 seconds
-                    setTimeout(function() {
-                        $('#applyModal').modal('hide');
-                        // Reload page to update UI
-                        window.location.reload();
-                    }, 2000);
-                },
-                error: function(xhr) {
-                    $('#applyLoading').addClass('d-none');
-                    $('#applyError').removeClass('d-none');
-                    
-                    let errorMessage = 'Có lỗi xảy ra khi gửi đơn ứng tuyển.';
-                    if (xhr.responseJSON && xhr.responseJSON.message) {
-                        errorMessage = xhr.responseJSON.message;
-                    }
-                    $('#applyError').html('<i class="bi bi-exclamation-triangle"></i> ' + errorMessage);
-                    $('#submitApplyBtn').prop('disabled', false);
-                }
-            });
+            // Close modal after 2 seconds
+            setTimeout(function() {
+                closeApplyModal();
+                window.location.reload();
+            }, 2000);
+        })
+        .catch(error => {
+            document.getElementById('applyLoading').classList.add('hidden');
+            const errorDiv = document.getElementById('applyError');
+            errorDiv.classList.remove('hidden');
+            errorDiv.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <svg class="w-5 h-5 text-red-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                    <p>${error.message}</p>
+                </div>
+            `;
+            document.getElementById('submitApplyBtn').disabled = false;
         });
     });
 </script>

@@ -259,7 +259,7 @@ namespace ViecNhanh.API.Controllers
                 HasReviewed = hasReviewed
             };
 
-            return View(viewModel);
+            return View("Seeker/ApplicationDetails", viewModel);
         }
 
         private string FormatSalary(decimal? min, decimal? max)

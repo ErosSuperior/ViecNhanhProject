@@ -4,186 +4,239 @@
     Layout = "_Layout";
 }
 
-<div class="container-fluid py-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-10">
-            <h1 class="h3 mb-4">
-                <i class="bi bi-bell"></i> Cài đặt thông báo
-            </h1>
-
-            @if (TempData["SuccessMessage"] != null)
-            {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    @TempData["SuccessMessage"]
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            }
-
-            <form asp-action="Settings" method="post">
-                @Html.AntiForgeryToken()
-
-                <!-- Email Notifications -->
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="mb-0">
-                            <i class="bi bi-envelope"></i> Thông báo qua Email
-                        </h5>
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 py-8">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 rounded-2xl shadow-lg p-8 text-white">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-white/10 backdrop-blur-sm p-3 rounded-xl">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
                     </div>
-                    <div class="card-body">
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" asp-for="Email.ApplicationUpdates" id="emailAppUpdates">
-                            <label class="form-check-label" for="emailAppUpdates">
-                                Cập nhật đơn ứng tuyển
-                            </label>
-                            <small class="d-block text-muted">Nhận email khi đơn ứng tuyển của bạn có cập nhật</small>
-                        </div>
-
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" asp-for="Email.JobRecommendations" id="emailJobRecs">
-                            <label class="form-check-label" for="emailJobRecs">
-                                Gợi ý việc làm
-                            </label>
-                            <small class="d-block text-muted">Nhận email về các việc làm phù hợp với bạn</small>
-                        </div>
-
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" asp-for="Email.SystemAlerts" id="emailSystemAlerts">
-                            <label class="form-check-label" for="emailSystemAlerts">
-                                Cảnh báo hệ thống
-                            </label>
-                            <small class="d-block text-muted">Nhận email về các thay đổi quan trọng của hệ thống</small>
-                        </div>
-
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" asp-for="Email.MarketingEmails" id="emailMarketing">
-                            <label class="form-check-label" for="emailMarketing">
-                                Email marketing
-                            </label>
-                            <small class="d-block text-muted">Nhận email về các chương trình khuyến mãi và tin tức</small>
-                        </div>
+                    <div>
+                        <h1 class="text-3xl font-bold font-heading">Cài đặt thông báo</h1>
+                        <p class="text-sky-100 mt-1">Tùy chỉnh cách bạn nhận thông báo</p>
                     </div>
                 </div>
-
-                <!-- Push Notifications -->
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="mb-0">
-                            <i class="bi bi-bell-fill"></i> Thông báo đẩy (Push)
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" asp-for="Push.ApplicationUpdates" id="pushAppUpdates">
-                            <label class="form-check-label" for="pushAppUpdates">
-                                Cập nhật đơn ứng tuyển
-                            </label>
-                            <small class="d-block text-muted">Nhận thông báo đẩy khi đơn ứng tuyển có cập nhật</small>
-                        </div>
-
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" asp-for="Push.JobRecommendations" id="pushJobRecs">
-                            <label class="form-check-label" for="pushJobRecs">
-                                Gợi ý việc làm
-                            </label>
-                            <small class="d-block text-muted">Nhận thông báo về các việc làm phù hợp</small>
-                        </div>
-
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" asp-for="Push.SystemAlerts" id="pushSystemAlerts">
-                            <label class="form-check-label" for="pushSystemAlerts">
-                                Cảnh báo hệ thống
-                            </label>
-                            <small class="d-block text-muted">Nhận thông báo về các thay đổi quan trọng</small>
-                        </div>
-
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" asp-for="Push.FlashJobs" id="pushFlashJobs">
-                            <label class="form-check-label" for="pushFlashJobs">
-                                Flash Jobs
-                            </label>
-                            <small class="d-block text-muted">Nhận thông báo về các Flash Jobs mới</small>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Notification Types -->
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="mb-0">
-                            <i class="bi bi-list-check"></i> Loại thông báo
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-check form-switch mb-3">
-                                    <input class="form-check-input" type="checkbox" asp-for="Types.JobApplicationReceived" id="typeAppReceived">
-                                    <label class="form-check-label" for="typeAppReceived">
-                                        Nhận đơn ứng tuyển
-                                    </label>
-                                </div>
-
-                                <div class="form-check form-switch mb-3">
-                                    <input class="form-check-input" type="checkbox" asp-for="Types.JobApplicationAccepted" id="typeAppAccepted">
-                                    <label class="form-check-label" for="typeAppAccepted">
-                                        Chấp nhận đơn ứng tuyển
-                                    </label>
-                                </div>
-
-                                <div class="form-check form-switch mb-3">
-                                    <input class="form-check-input" type="checkbox" asp-for="Types.JobApplicationRejected" id="typeAppRejected">
-                                    <label class="form-check-label" for="typeAppRejected">
-                                        Từ chối đơn ứng tuyển
-                                    </label>
-                                </div>
-
-                                <div class="form-check form-switch mb-3">
-                                    <input class="form-check-input" type="checkbox" asp-for="Types.JobApplicationCompleted" id="typeAppCompleted">
-                                    <label class="form-check-label" for="typeAppCompleted">
-                                        Hoàn thành công việc
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-check form-switch mb-3">
-                                    <input class="form-check-input" type="checkbox" asp-for="Types.NewJobMatch" id="typeJobMatch">
-                                    <label class="form-check-label" for="typeJobMatch">
-                                        Việc làm phù hợp mới
-                                    </label>
-                                </div>
-
-                                <div class="form-check form-switch mb-3">
-                                    <input class="form-check-input" type="checkbox" asp-for="Types.FlashJobAlert" id="typeFlashJob">
-                                    <label class="form-check-label" for="typeFlashJob">
-                                        Cảnh báo Flash Job
-                                    </label>
-                                </div>
-
-                                <div class="form-check form-switch mb-3">
-                                    <input class="form-check-input" type="checkbox" asp-for="Types.SystemMaintenance" id="typeSystemMaintenance">
-                                    <label class="form-check-label" for="typeSystemMaintenance">
-                                        Bảo trì hệ thống
-                                    </label>
-                                </div>
-
-                                <div class="form-check form-switch mb-3">
-                                    <input class="form-check-input" type="checkbox" asp-for="Types.ProfileVerificationStatus" id="typeVerification">
-                                    <label class="form-check-label" for="typeVerification">
-                                        Trạng thái xác minh hồ sơ
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-end gap-2">
-                    <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-circle"></i> Lưu cài đặt
-                    </button>
-                </div>
-            </form>
+            </div>
         </div>
+
+        <!-- Success Message -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl mb-6 flex items-center">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <form asp-action="Settings" method="post">
+            @Html.AntiForgeryToken()
+
+            <!-- Email Notifications -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                <h3 class="text-lg font-semibold text-slate-900 pb-4 border-b border-slate-100 mb-6 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                    Thông báo qua Email
+                </h3>
+                
+                <div class="space-y-5">
+                    <label class="flex items-start cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Email.ApplicationUpdates" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <div class="ms-4">
+                            <span class="text-sm font-medium text-slate-900">Cập nhật đơn ứng tuyển</span>
+                            <p class="text-sm text-slate-500">Nhận email khi đơn ứng tuyển của bạn có cập nhật</p>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Email.JobRecommendations" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <div class="ms-4">
+                            <span class="text-sm font-medium text-slate-900">Gợi ý việc làm</span>
+                            <p class="text-sm text-slate-500">Nhận email về các việc làm phù hợp với bạn</p>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Email.SystemAlerts" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <div class="ms-4">
+                            <span class="text-sm font-medium text-slate-900">Cảnh báo hệ thống</span>
+                            <p class="text-sm text-slate-500">Nhận email về các thay đổi quan trọng của hệ thống</p>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Email.MarketingEmails" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <div class="ms-4">
+                            <span class="text-sm font-medium text-slate-900">Email marketing</span>
+                            <p class="text-sm text-slate-500">Nhận email về các chương trình khuyến mãi và tin tức</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Push Notifications -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                <h3 class="text-lg font-semibold text-slate-900 pb-4 border-b border-slate-100 mb-6 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                    </svg>
+                    Thông báo đẩy (Push)
+                </h3>
+                
+                <div class="space-y-5">
+                    <label class="flex items-start cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Push.ApplicationUpdates" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <div class="ms-4">
+                            <span class="text-sm font-medium text-slate-900">Cập nhật đơn ứng tuyển</span>
+                            <p class="text-sm text-slate-500">Nhận thông báo đẩy khi đơn ứng tuyển có cập nhật</p>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Push.JobRecommendations" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <div class="ms-4">
+                            <span class="text-sm font-medium text-slate-900">Gợi ý việc làm</span>
+                            <p class="text-sm text-slate-500">Nhận thông báo về các việc làm phù hợp</p>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Push.SystemAlerts" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <div class="ms-4">
+                            <span class="text-sm font-medium text-slate-900">Cảnh báo hệ thống</span>
+                            <p class="text-sm text-slate-500">Nhận thông báo về các thay đổi quan trọng</p>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Push.FlashJobs" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <div class="ms-4">
+                            <span class="text-sm font-medium text-slate-900">Flash Jobs</span>
+                            <p class="text-sm text-slate-500">Nhận thông báo về các Flash Jobs mới</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Notification Types -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                <h3 class="text-lg font-semibold text-slate-900 pb-4 border-b border-slate-100 mb-6 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                    </svg>
+                    Loại thông báo
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <label class="flex items-center cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Types.JobApplicationReceived" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <span class="ms-4 text-sm font-medium text-slate-900">Nhận đơn ứng tuyển</span>
+                    </label>
+
+                    <label class="flex items-center cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Types.NewJobMatch" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <span class="ms-4 text-sm font-medium text-slate-900">Việc làm phù hợp mới</span>
+                    </label>
+
+                    <label class="flex items-center cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Types.JobApplicationAccepted" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <span class="ms-4 text-sm font-medium text-slate-900">Chấp nhận đơn ứng tuyển</span>
+                    </label>
+
+                    <label class="flex items-center cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Types.FlashJobAlert" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <span class="ms-4 text-sm font-medium text-slate-900">Cảnh báo Flash Job</span>
+                    </label>
+
+                    <label class="flex items-center cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Types.JobApplicationRejected" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <span class="ms-4 text-sm font-medium text-slate-900">Từ chối đơn ứng tuyển</span>
+                    </label>
+
+                    <label class="flex items-center cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Types.SystemMaintenance" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <span class="ms-4 text-sm font-medium text-slate-900">Bảo trì hệ thống</span>
+                    </label>
+
+                    <label class="flex items-center cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Types.JobApplicationCompleted" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <span class="ms-4 text-sm font-medium text-slate-900">Hoàn thành công việc</span>
+                    </label>
+
+                    <label class="flex items-center cursor-pointer">
+                        <div class="relative inline-flex items-center">
+                            <input type="checkbox" asp-for="Types.ProfileVerificationStatus" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        </div>
+                        <span class="ms-4 text-sm font-medium text-slate-900">Trạng thái xác minh hồ sơ</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end space-x-4">
+                <a href="@Url.Action("Index")" class="bg-white border border-slate-300 text-slate-700 font-semibold py-3 px-8 rounded-xl hover:bg-slate-50 transition-all duration-200 cursor-pointer">
+                    Hủy
+                </a>
+                <button type="submit" class="bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white font-semibold py-3 px-8 rounded-xl hover:shadow-lg transition-all duration-200 flex items-center cursor-pointer">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    Lưu cài đặt
+                </button>
+            </div>
+        </form>
     </div>
 </div>

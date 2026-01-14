@@ -4,71 +4,106 @@
     Layout = "_Layout";
 }
 
-<div class="container-fluid py-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="card">
-                <div class="card-body">
-                    <h2 class="h4 mb-4">Đánh giá công việc</h2>
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 py-8">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Back Link -->
+        <a href="@Url.Action("Index", "Applications")" class="inline-flex items-center text-sky-700 hover:text-sky-800 font-medium mb-6 cursor-pointer">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Quay lại
+        </a>
 
-                    <div class="alert alert-info mb-4">
-                        <div class="d-flex align-items-center">
-                            <i class="bi bi-briefcase fs-4 me-2"></i>
-                            <div>
-                                <strong>@Model.JobTitle</strong><br>
-                                <small class="text-muted">Nhà tuyển dụng: @Model.ToUserName</small>
-                            </div>
-                        </div>
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 rounded-2xl shadow-lg p-8 text-white">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-white/10 backdrop-blur-sm p-3 rounded-xl">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                        </svg>
                     </div>
-
-                    <form asp-action="Create" method="post">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" asp-for="ApplicationId" />
-                        <input type="hidden" asp-for="ToUserId" />
-                        <input type="hidden" asp-for="ToUserName" />
-                        <input type="hidden" asp-for="JobId" />
-                        <input type="hidden" asp-for="JobTitle" />
-
-                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-                        <!-- Rating -->
-                        <div class="mb-4">
-                            <label class="form-label">Đánh giá <span class="text-danger">*</span></label>
-                            <div class="rating-input">
-                                @for (int i = 5; i >= 1; i--)
-                                {
-                                    <input type="radio" asp-for="Rating" value="@i" id="rating@i" class="d-none" />
-                                    <label for="rating@i" class="rating-star" data-rating="@i">
-                                        <i class="bi bi-star-fill fs-1"></i>
-                                    </label>
-                                }
-                            </div>
-                            <span asp-validation-for="Rating" class="text-danger"></span>
-                            <div class="mt-2">
-                                <small class="text-muted" id="ratingText">Chọn số sao</small>
-                            </div>
-                        </div>
-
-                        <!-- Comment -->
-                        <div class="mb-4">
-                            <label asp-for="Comment" class="form-label">Nhận xét (tùy chọn)</label>
-                            <textarea asp-for="Comment" class="form-control" rows="5" 
-                                      placeholder="Chia sẻ trải nghiệm của bạn về công việc này..."></textarea>
-                            <span asp-validation-for="Comment" class="text-danger"></span>
-                            <small class="text-muted">Tối đa 1000 ký tự</small>
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <a asp-controller="Applications" asp-action="Index" class="btn btn-outline-secondary">
-                                <i class="bi bi-arrow-left"></i> Quay lại
-                            </a>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-check-circle"></i> Gửi đánh giá
-                            </button>
-                        </div>
-                    </form>
+                    <div>
+                        <h1 class="text-3xl font-bold font-heading">Đánh giá công việc</h1>
+                        <p class="text-sky-100 mt-1">Chia sẻ trải nghiệm của bạn</p>
+                    </div>
                 </div>
             </div>
+        </div>
+
+        <!-- Job Info Card -->
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 mb-6 flex items-center">
+            <div class="bg-sky-100 p-3 rounded-xl mr-4">
+                <svg class="w-6 h-6 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <div>
+                <p class="font-semibold text-slate-900">@Model.JobTitle</p>
+                <p class="text-sm text-slate-500">Nhà tuyển dụng: @Model.ToUserName</p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ApplicationId" />
+                <input type="hidden" asp-for="ToUserId" />
+                <input type="hidden" asp-for="ToUserName" />
+                <input type="hidden" asp-for="JobId" />
+                <input type="hidden" asp-for="JobTitle" />
+
+                <div asp-validation-summary="ModelOnly" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6"></div>
+
+                <!-- Rating -->
+                <div class="mb-8">
+                    <label class="block text-sm font-medium text-slate-700 mb-3">
+                        Đánh giá <span class="text-red-500">*</span>
+                    </label>
+                    <div class="flex flex-row-reverse justify-end gap-2 rating-input">
+                        @for (int i = 5; i >= 1; i--)
+                        {
+                            <input type="radio" asp-for="Rating" value="@i" id="rating@i" class="hidden peer" />
+                            <label for="rating@i" class="rating-star cursor-pointer text-slate-300 hover:text-amber-400 transition-colors" data-rating="@i">
+                                <svg class="w-12 h-12" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                                </svg>
+                            </label>
+                        }
+                    </div>
+                    <span asp-validation-for="Rating" class="text-sm text-red-500"></span>
+                    <p class="mt-3 text-sm text-slate-500" id="ratingText">Chọn số sao để đánh giá</p>
+                </div>
+
+                <!-- Comment -->
+                <div class="mb-8">
+                    <label asp-for="Comment" class="block text-sm font-medium text-slate-700 mb-2">
+                        Nhận xét (tùy chọn)
+                    </label>
+                    <textarea asp-for="Comment" 
+                              rows="5" 
+                              placeholder="Chia sẻ trải nghiệm của bạn về công việc này..."
+                              class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all resize-none"></textarea>
+                    <span asp-validation-for="Comment" class="text-sm text-red-500"></span>
+                    <p class="text-sm text-slate-500 mt-2">Tối đa 1000 ký tự</p>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                    <a href="@Url.Action("Index", "Applications")" class="bg-white border border-slate-300 text-slate-700 font-semibold py-3 px-6 rounded-xl hover:bg-slate-50 transition-all duration-200 flex items-center cursor-pointer">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Quay lại
+                    </a>
+                    <button type="submit" class="bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white font-semibold py-3 px-8 rounded-xl hover:shadow-lg transition-all duration-200 flex items-center cursor-pointer">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Gửi đánh giá
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -76,54 +111,27 @@
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
     <style>
-        .rating-input {
-            display: flex;
-            flex-direction: row-reverse;
-            justify-content: flex-end;
-            gap: 0.5rem;
+        .rating-input label:hover ~ label,
+        .rating-input label:hover {
+            color: #fbbf24;
         }
-        .rating-star {
-            cursor: pointer;
-            color: #dee2e6;
-            transition: color 0.2s;
-        }
-        .rating-star:hover,
-        .rating-star:hover ~ .rating-star {
-            color: #ffc107;
-        }
-        input[type="radio"]:checked ~ .rating-star,
-        input[type="radio"]:checked ~ .rating-star ~ .rating-star {
-            color: #ffc107;
-        }
-        input[type="radio"]:checked + label ~ label {
-            color: #ffc107;
+        .rating-input input:checked ~ label {
+            color: #fbbf24;
         }
     </style>
     <script>
         const ratingTexts = {
-            1: "Rất không hài lòng",
-            2: "Không hài lòng",
-            3: "Bình thường",
-            4: "Hài lòng",
-            5: "Rất hài lòng"
+            1: "Rất không hài lòng 😞",
+            2: "Không hài lòng 😕",
+            3: "Bình thường 😐",
+            4: "Hài lòng 😊",
+            5: "Rất hài lòng 🤩"
         };
 
         document.querySelectorAll('input[type="radio"][name="Rating"]').forEach(radio => {
             radio.addEventListener('change', function() {
                 const rating = parseInt(this.value);
-                document.getElementById('ratingText').textContent = ratingTexts[rating] || "Chọn số sao";
-                
-                // Update visual feedback
-                document.querySelectorAll('.rating-star').forEach((star, index) => {
-                    const starRating = 5 - index;
-                    if (starRating <= rating) {
-                        star.classList.add('text-warning');
-                        star.classList.remove('text-muted');
-                    } else {
-                        star.classList.remove('text-warning');
-                        star.classList.add('text-muted');
-                    }
-                });
+                document.getElementById('ratingText').textContent = ratingTexts[rating] || "Chọn số sao để đánh giá";
             });
         });
     </script>

@@ -62,7 +62,7 @@ namespace ViecNhanh.API.Controllers
                 }
             }
 
-            return View(viewModel);
+            return View("Seeker/VerifyIdentity", viewModel);
         }
 
         [HttpPost]

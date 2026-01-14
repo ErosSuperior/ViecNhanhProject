@@ -4,155 +4,6 @@
     Layout = "_Layout";
 }
 
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Quản lý người dùng</h1>
-        <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Quay lại
-        </a>
-    </div>
-
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    }
-
-    <!-- Filters -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <form method="get" class="row g-3">
-                <div class="col-md-4">
-                    <label for="search" class="form-label">Tìm kiếm</label>
-                    <input type="text" class="form-control" id="search" name="search" 
-                           placeholder="Email hoặc tên..." value="@Context.Request.Query["search"]" />
-                </div>
-                
-                <div class="col-md-3">
-                    <label for="role" class="form-label">Vai trò</label>
-                    <select class="form-select" id="role" name="role">
-                        <option value="ALL">Tất cả</option>
-                        <option value="JOB_SEEKER" selected="@(Context.Request.Query["role"] == "JOB_SEEKER")">Job Seeker</option>
-                        <option value="EMPLOYER" selected="@(Context.Request.Query["role"] == "EMPLOYER")">Employer</option>
-                        <option value="STAFF" selected="@(Context.Request.Query["role"] == "STAFF")">Staff</option>
-                        <option value="ADMIN" selected="@(Context.Request.Query["role"] == "ADMIN")">Admin</option>
-                    </select>
-                </div>
-                
-                <div class="col-md-3">
-                    <label for="status" class="form-label">Trạng thái</label>
-                    <select class="form-select" id="status" name="status">
-                        <option value="ALL">Tất cả</option>
-                        <option value="ACTIVE" selected="@(Context.Request.Query["status"] == "ACTIVE")">Active</option>
-                        <option value="SUSPENDED" selected="@(Context.Request.Query["status"] == "SUSPENDED")">Suspended</option>
-                        <option value="INACTIVE" selected="@(Context.Request.Query["status"] == "INACTIVE")">Inactive</option>
-                    </select>
-                </div>
-                
-                <div class="col-md-2 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-search"></i> Tìm kiếm
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Users Table -->
-    <div class="card">
-        <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="card-title mb-0">Danh sách người dùng</h5>
-                <small class="text-muted">Hiển thị @Model.Users.Count / @Model.FilteredRecords / @Model.TotalRecords</small>
-            </div>
-            
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Tên</th>
-                            <th>Email</th>
-                            <th>Số điện thoại</th>
-                            <th>Vai trò</th>
-                            <th>Trạng thái</th>
-                            <th>Xác minh</th>
-                            <th>Trust Score</th>
-                            <th>Ngày tạo</th>
-                            <th>Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var user in Model.Users)
-                        {
-                            <tr>
-                                <td>@user.Id</td>
-                                <td>@(user.DisplayName ?? "N/A")</td>
-                                <td>@user.Email</td>
-                                <td>@(user.Phone ?? "N/A")</td>
-                                <td>
-                                    <span class="badge bg-secondary">@user.Role</span>
-                                </td>
-                                <td>
-                                    @await Html.PartialAsync("_StatusBadge", user.Status)
-                                </td>
-                                <td>
-                                    @if (user.VerifiedBadge)
-                                    {
-                                        @await Html.PartialAsync("_VerifiedBadge")
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">Chưa xác minh</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (user.TrustScore.HasValue)
-                                    {
-                                        @await Html.PartialAsync("_TrustScoreBadge", user.TrustScore.Value)
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">N/A</span>
-                                    }
-                                </td>
-                                <td>@user.CreatedAt.ToString("dd/MM/yyyy")</td>
-                                <td>
-                                    <div class="dropdown">
-                                        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown">
-                                            <i class="bi bi-three-dots"></i>
-                                        </button>
-                                        <ul class="dropdown-menu">
-                                            <li><a class="dropdown-item" asp-action="Details" asp-route-id="@user.Id">
-                                                <i class="bi bi-eye"></i> Xem chi tiết
-                                            </a></li>
-                                            <li><hr class="dropdown-divider"></li>
-                                            @if (user.Status == "ACTIVE")
-                                            {
-                                                <li><a class="dropdown-item text-warning" href="#" onclick="suspendUser(@user.Id)">
-                                                    <i class="bi bi-pause-circle"></i> Tạm ngưng
-                                                </a></li>
-                                            }
-                                            else if (user.Status == "SUSPENDED")
-                                            {
-                                                <li><a class="dropdown-item text-success" href="#" onclick="activateUser(@user.Id)">
-                                                    <i class="bi bi-play-circle"></i> Kích hoạt
-                                                </a></li>
-                                            }
-                                        </ul>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
-
 @section Scripts {
     <script>
         function suspendUser(userId) {
@@ -194,3 +45,262 @@
         }
     </script>
 }
+
+<!-- Header -->
+<div class="bg-gradient-to-br from-primary via-accent to-sky-600 text-white rounded-xl p-8 mb-8 shadow-lg">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold mb-2 flex items-center gap-2">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                </svg>
+                Quản lý người dùng
+            </h1>
+            <p class="text-sky-100">Quản lý tài khoản và quyền truy cập hệ thống</p>
+        </div>
+        <a asp-controller="Admin" asp-action="Dashboard" class="hidden md:flex items-center gap-2 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Quay lại
+        </a>
+    </div>
+</div>
+
+<!-- Success Message -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-4 mb-6 flex items-start gap-3">
+        <svg class="w-6 h-6 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <div class="flex-1">
+            <p class="font-medium">@TempData["SuccessMessage"]</p>
+        </div>
+        <button onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-800 transition-colors cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+    </div>
+}
+
+<!-- Filters -->
+<div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100 mb-8">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="lg:col-span-2">
+            <label for="search" class="block text-sm font-medium text-slate-700 mb-2">Tìm kiếm</label>
+            <input type="text" id="search" name="search" 
+                   value="@Context.Request.Query["search"]"
+                   placeholder="Email hoặc tên người dùng..."
+                   class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors text-slate-900" />
+        </div>
+
+        <div>
+            <label for="role" class="block text-sm font-medium text-slate-700 mb-2">Vai trò</label>
+            <select id="role" name="role" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors cursor-pointer text-slate-900">
+                <option value="ALL">Tất cả</option>
+                <option value="JOB_SEEKER" selected="@(Context.Request.Query["role"] == "JOB_SEEKER")">Job Seeker</option>
+                <option value="EMPLOYER" selected="@(Context.Request.Query["role"] == "EMPLOYER")">Employer</option>
+                <option value="STAFF" selected="@(Context.Request.Query["role"] == "STAFF")">Staff</option>
+                <option value="ADMIN" selected="@(Context.Request.Query["role"] == "ADMIN")">Admin</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="status" class="block text-sm font-medium text-slate-700 mb-2">Trạng thái</label>
+            <select id="status" name="status" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors cursor-pointer text-slate-900">
+                <option value="ALL">Tất cả</option>
+                <option value="ACTIVE" selected="@(Context.Request.Query["status"] == "ACTIVE")">Active</option>
+                <option value="SUSPENDED" selected="@(Context.Request.Query["status"] == "SUSPENDED")">Suspended</option>
+                <option value="INACTIVE" selected="@(Context.Request.Query["status"] == "INACTIVE")">Inactive</option>
+            </select>
+        </div>
+
+        <div class="flex items-end">
+            <button type="submit" class="w-full bg-gradient-to-r from-accent to-sky-600 text-white px-6 py-2.5 rounded-lg font-medium hover:from-sky-700 hover:to-accent transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                Tìm kiếm
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Users Table -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="text-lg font-semibold text-slate-900">Danh sách người dùng</h2>
+        <div class="text-sm text-slate-600">
+            Hiển thị <span class="font-semibold text-slate-900">@Model.Users.Count</span> / 
+            <span class="font-semibold text-slate-900">@Model.FilteredRecords</span> / 
+            <span class="font-semibold text-slate-900">@Model.TotalRecords</span>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="bg-slate-50 border-b border-slate-200">
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">ID</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Người dùng</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Email</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Số điện thoại</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Vai trò</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Trạng thái</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Xác minh</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Trust Score</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Ngày tạo</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach (var user in Model.Users)
+                {
+                    <tr class="hover:bg-slate-50 transition-colors duration-200">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm font-mono text-slate-600">#@user.Id</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-accent to-sky-600 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                                    @((user.DisplayName ?? user.Email).Substring(0, Math.Min(2, (user.DisplayName ?? user.Email).Length)).ToUpper())
+                                </div>
+                                <div>
+                                    <div class="text-sm font-medium text-slate-900">@(user.DisplayName ?? "N/A")</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="text-sm text-slate-700">@user.Email</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm text-slate-600">@(user.Phone ?? "N/A")</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            @{
+                                var roleColors = new Dictionary<string, string> {
+                                    { "ADMIN", "bg-purple-100 text-purple-700" },
+                                    { "STAFF", "bg-blue-100 text-blue-700" },
+                                    { "EMPLOYER", "bg-emerald-100 text-emerald-700" },
+                                    { "JOB_SEEKER", "bg-amber-100 text-amber-700" }
+                                };
+                                var roleClass = roleColors.ContainsKey(user.Role) ? roleColors[user.Role] : "bg-slate-100 text-slate-700";
+                            }
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold @roleClass">
+                                @user.Role
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            @await Html.PartialAsync("_StatusBadge", user.Status)
+                        </td>
+                        <td class="px-6 py-4">
+                            @if (user.VerifiedBadge)
+                            {
+                                @await Html.PartialAsync("_VerifiedBadge")
+                            }
+                            else
+                            {
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                                    Chưa xác minh
+                                </span>
+                            }
+                        </td>
+                        <td class="px-6 py-4">
+                            @if (user.TrustScore.HasValue)
+                            {
+                                @await Html.PartialAsync("_TrustScoreBadge", user.TrustScore.Value)
+                            }
+                            else
+                            {
+                                <span class="text-sm text-slate-400">N/A</span>
+                            }
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="text-sm text-slate-600">@user.CreatedAt.ToString("dd/MM/yyyy")</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="relative inline-block text-left dropdown-container">
+                                <button type="button" class="inline-flex items-center justify-center w-8 h-8 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer dropdown-trigger">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
+                                    </svg>
+                                </button>
+                                <div class="dropdown-menu hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-slate-200 py-1 z-10">
+                                    <a asp-action="Details" asp-route-id="@user.Id" class="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                        </svg>
+                                        Xem chi tiết
+                                    </a>
+                                    <div class="border-t border-slate-100 my-1"></div>
+                                    @if (user.Status == "ACTIVE")
+                                    {
+                                        <button onclick="suspendUser(@user.Id)" class="w-full flex items-center gap-2 px-4 py-2 text-sm text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer text-left">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                            Tạm ngưng
+                                        </button>
+                                    }
+                                    else if (user.Status == "SUSPENDED")
+                                    {
+                                        <button onclick="activateUser(@user.Id)" class="w-full flex items-center gap-2 px-4 py-2 text-sm text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer text-left">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                            Kích hoạt
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty State -->
+    @if (!Model.Users.Any())
+    {
+        <div class="py-16 text-center">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-slate-100 rounded-full mb-4">
+                <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 mb-2">Không tìm thấy người dùng</h3>
+            <p class="text-slate-600">Không có người dùng nào phù hợp với bộ lọc hiện tại</p>
+        </div>
+    }
+</div>
+
+<script>
+    // Dropdown toggle functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.dropdown-trigger').forEach(trigger => {
+            trigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const menu = this.nextElementSibling;
+                
+                // Close other dropdowns
+                document.querySelectorAll('.dropdown-menu').forEach(m => {
+                    if (m !== menu) m.classList.add('hidden');
+                });
+                
+                menu.classList.toggle('hidden');
+            });
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function() {
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                menu.classList.add('hidden');
+            });
+        });
+    });
+</script>

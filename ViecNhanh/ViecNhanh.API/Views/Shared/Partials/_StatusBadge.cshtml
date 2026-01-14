@@ -1,23 +1,82 @@
 @model string
 
 @{
-    var badgeClass = Model switch
+    var (bgClass, textClass, icon, label) = Model?.ToUpper() switch
     {
-        "PENDING" => "status-badge pending",
-        "ACCEPTED" => "status-badge accepted",
-        "REJECTED" => "status-badge rejected",
-        "COMPLETED" => "status-badge completed",
-        _ => "status-badge"
-    };
-    
-    var displayText = Model switch
-    {
-        "PENDING" => "Chờ duyệt",
-        "ACCEPTED" => "Đã chấp nhận",
-        "REJECTED" => "Đã từ chối",
-        "COMPLETED" => "Hoàn thành",
-        _ => Model
+        "PENDING" => ("bg-amber-50 border-amber-200", "text-amber-700", "clock", "Chờ duyệt"),
+        "ACCEPTED" => ("bg-emerald-50 border-emerald-200", "text-emerald-700", "check", "Đã chấp nhận"),
+        "REJECTED" => ("bg-red-50 border-red-200", "text-red-700", "x-mark", "Từ chối"),
+        "COMPLETED" => ("bg-sky-50 border-sky-200", "text-sky-700", "flag", "Hoàn thành"),
+        "CANCELLED" => ("bg-slate-50 border-slate-200", "text-slate-600", "ban", "Đã hủy"),
+        "HIRED" => ("bg-indigo-50 border-indigo-200", "text-indigo-700", "briefcase", "Đã tuyển"),
+        "IN_PROGRESS" => ("bg-blue-50 border-blue-200", "text-blue-700", "arrow-path", "Đang thực hiện"),
+        "OPEN" => ("bg-green-50 border-green-200", "text-green-700", "check-circle", "Đang mở"),
+        "CLOSED" => ("bg-gray-50 border-gray-200", "text-gray-600", "lock-closed", "Đã đóng"),
+        "EXPIRED" => ("bg-orange-50 border-orange-200", "text-orange-700", "clock", "Hết hạn"),
+        _ => ("bg-slate-50 border-slate-200", "text-slate-600", "question-mark-circle", Model ?? "Không xác định")
     };
 }
 
-<span class="@badgeClass">@displayText</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full border @bgClass @textClass">
+    @if (icon == "clock")
+    {
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+    }
+    else if (icon == "check")
+    {
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+    }
+    else if (icon == "x-mark")
+    {
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+    }
+    else if (icon == "flag")
+    {
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/>
+        </svg>
+    }
+    else if (icon == "ban")
+    {
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+        </svg>
+    }
+    else if (icon == "briefcase")
+    {
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+    }
+    else if (icon == "arrow-path")
+    {
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+        </svg>
+    }
+    else if (icon == "check-circle")
+    {
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+    }
+    else if (icon == "lock-closed")
+    {
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+        </svg>
+    }
+    else
+    {
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/>
+        </svg>
+    }
+    @label
+</span>

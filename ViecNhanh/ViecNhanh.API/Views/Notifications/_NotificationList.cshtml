@@ -2,36 +2,44 @@
 
 @if (Model.Any())
 {
-    @foreach (var notification in Model)
-    {
-        <a href="@(!string.IsNullOrEmpty(notification.ActionUrl) ? notification.ActionUrl : "#")" 
-           class="dropdown-item @(!notification.IsRead ? "fw-bold" : "")" 
-           onclick="@(!notification.IsRead ? $"markAsRead({notification.Id})" : "")">
-            <div class="d-flex align-items-start">
-                <div class="me-2">
-                    <i class="@notification.IconClass"></i>
-                </div>
-                <div class="flex-grow-1">
-                    <div class="small fw-bold">@notification.Title</div>
-                    <div class="small text-muted text-truncate" style="max-width: 250px;">@notification.Body</div>
-                    <div class="small text-muted">@notification.TimeAgo</div>
-                </div>
-                @if (!notification.IsRead)
-                {
-                    <span class="badge bg-primary rounded-pill ms-2">Mới</span>
-                }
-            </div>
-        </a>
-        @if (notification != Model.Last())
+    <div class="max-h-96 overflow-y-auto">
+        @foreach (var notification in Model)
         {
-            <div class="dropdown-divider"></div>
+            <a href="@(!string.IsNullOrEmpty(notification.ActionUrl) ? notification.ActionUrl : "#")" 
+               class="block px-4 py-3 hover:bg-slate-50 transition-colors @(!notification.IsRead ? "bg-sky-50" : "")"
+               onclick="@(!notification.IsRead ? $"markAsRead({notification.Id})" : "")">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 mr-3">
+                        <div class="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-slate-900 truncate @(!notification.IsRead ? "" : "font-normal")">@notification.Title</p>
+                        <p class="text-sm text-slate-500 truncate">@notification.Body</p>
+                        <p class="text-xs text-slate-400 mt-1">@notification.TimeAgo</p>
+                    </div>
+                    @if (!notification.IsRead)
+                    {
+                        <span class="flex-shrink-0 ml-2 px-2 py-0.5 text-xs font-semibold bg-sky-500 text-white rounded-full">Mới</span>
+                    }
+                </div>
+            </a>
+            @if (notification != Model.Last())
+            {
+                <div class="border-t border-slate-100"></div>
+            }
         }
-    }
+    </div>
 }
 else
 {
-    <div class="dropdown-item text-center text-muted py-3">
-        <i class="bi bi-bell-slash fs-4"></i>
-        <div class="small mt-2">Không có thông báo mới</div>
+    <div class="px-4 py-8 text-center">
+        <svg class="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+        </svg>
+        <p class="text-sm text-slate-500">Không có thông báo mới</p>
     </div>
 }

@@ -285,3 +285,4 @@ C:\Users\baluc\OneDrive\Desktop\ViecNhanhProject\ViecNhanh\ViecNhanh.API\obj\Deb
 C:\Users\baluc\OneDrive\Desktop\ViecNhanhProject\ViecNhanh\ViecNhanh.API\obj\Debug\net8.0\ViecNhanh.API.pdb
 C:\Users\baluc\OneDrive\Desktop\ViecNhanhProject\ViecNhanh\ViecNhanh.API\obj\Debug\net8.0\ViecNhanh.API.genruntimeconfig.cache
 C:\Users\baluc\OneDrive\Desktop\ViecNhanhProject\ViecNhanh\ViecNhanh.API\obj\Debug\net8.0\ref\ViecNhanh.API.dll
+C:\Users\baluc\OneDrive\Desktop\ViecNhanhProject\ViecNhanh\ViecNhanh.API\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt

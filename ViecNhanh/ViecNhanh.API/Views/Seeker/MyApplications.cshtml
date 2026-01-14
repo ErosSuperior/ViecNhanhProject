@@ -4,131 +4,194 @@
     Layout = "_Layout";
 }
 
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Ứng tuyển của tôi</h1>
-        <a asp-controller="JobsMvc" asp-action="Search" class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i> Tìm việc mới
-        </a>
-    </div>
-
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
+            <div class="flex items-center space-x-4 mb-4 md:mb-0">
+                <div class="bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 p-3 rounded-xl">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 font-heading">Ứng tuyển của tôi</h1>
+                    <p class="text-slate-500">Quản lý các đơn ứng tuyển của bạn</p>
+                </div>
+            </div>
+            <a href="@Url.Action("Search", "JobsMvc")" class="inline-flex items-center bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white font-semibold py-3 px-6 rounded-xl hover:shadow-lg transition-all duration-200 cursor-pointer">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                Tìm việc mới
+            </a>
         </div>
-    }
 
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            @TempData["ErrorMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl mb-6 flex items-center">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6 flex items-center">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <!-- Status Tabs -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 mb-6 overflow-x-auto">
+            <nav class="flex min-w-max">
+                <a href="@Url.Action("Index", new { status = "" })" 
+                   class="flex items-center px-6 py-4 text-sm font-medium border-b-2 @(string.IsNullOrEmpty(Model.CurrentStatus) || Model.CurrentStatus == "ALL" ? "border-sky-600 text-sky-600 bg-sky-50" : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50") transition-all">
+                    Tất cả
+                    <span class="ml-2 px-2 py-0.5 text-xs font-semibold bg-slate-200 text-slate-700 rounded-full">@Model.TotalCount</span>
+                </a>
+                <a href="@Url.Action("Index", new { status = "PENDING" })" 
+                   class="flex items-center px-6 py-4 text-sm font-medium border-b-2 @(Model.CurrentStatus == "PENDING" ? "border-sky-600 text-sky-600 bg-sky-50" : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50") transition-all">
+                    Chờ duyệt
+                    <span class="ml-2 px-2 py-0.5 text-xs font-semibold bg-amber-100 text-amber-700 rounded-full">@(Model.StatusCounts.GetValueOrDefault("PENDING", 0))</span>
+                </a>
+                <a href="@Url.Action("Index", new { status = "ACCEPTED" })" 
+                   class="flex items-center px-6 py-4 text-sm font-medium border-b-2 @(Model.CurrentStatus == "ACCEPTED" ? "border-sky-600 text-sky-600 bg-sky-50" : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50") transition-all">
+                    Đã chấp nhận
+                    <span class="ml-2 px-2 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700 rounded-full">@(Model.StatusCounts.GetValueOrDefault("ACCEPTED", 0))</span>
+                </a>
+                <a href="@Url.Action("Index", new { status = "COMPLETED" })" 
+                   class="flex items-center px-6 py-4 text-sm font-medium border-b-2 @(Model.CurrentStatus == "COMPLETED" ? "border-sky-600 text-sky-600 bg-sky-50" : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50") transition-all">
+                    Đã hoàn thành
+                    <span class="ml-2 px-2 py-0.5 text-xs font-semibold bg-sky-100 text-sky-700 rounded-full">@(Model.StatusCounts.GetValueOrDefault("COMPLETED", 0))</span>
+                </a>
+                <a href="@Url.Action("Index", new { status = "REJECTED" })" 
+                   class="flex items-center px-6 py-4 text-sm font-medium border-b-2 @(Model.CurrentStatus == "REJECTED" ? "border-sky-600 text-sky-600 bg-sky-50" : "border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-50") transition-all">
+                    Đã từ chối
+                    <span class="ml-2 px-2 py-0.5 text-xs font-semibold bg-red-100 text-red-700 rounded-full">@(Model.StatusCounts.GetValueOrDefault("REJECTED", 0))</span>
+                </a>
+            </nav>
         </div>
-    }
 
-    <!-- Status Tabs -->
-    <ul class="nav nav-tabs mb-4" role="tablist">
-        <li class="nav-item" role="presentation">
-            <a class="nav-link @(string.IsNullOrEmpty(Model.CurrentStatus) || Model.CurrentStatus == "ALL" ? "active" : "")" 
-               asp-action="Index" asp-route-status="">
-                Tất cả 
-                <span class="badge bg-secondary">@Model.TotalCount</span>
-            </a>
-        </li>
-        <li class="nav-item" role="presentation">
-            <a class="nav-link @(Model.CurrentStatus == "PENDING" ? "active" : "")" 
-               asp-action="Index" asp-route-status="PENDING">
-                Chờ duyệt
-                <span class="badge bg-warning">@(Model.StatusCounts.GetValueOrDefault("PENDING", 0))</span>
-            </a>
-        </li>
-        <li class="nav-item" role="presentation">
-            <a class="nav-link @(Model.CurrentStatus == "ACCEPTED" ? "active" : "")" 
-               asp-action="Index" asp-route-status="ACCEPTED">
-                Đã chấp nhận
-                <span class="badge bg-success">@(Model.StatusCounts.GetValueOrDefault("ACCEPTED", 0))</span>
-            </a>
-        </li>
-        <li class="nav-item" role="presentation">
-            <a class="nav-link @(Model.CurrentStatus == "COMPLETED" ? "active" : "")" 
-               asp-action="Index" asp-route-status="COMPLETED">
-                Đã hoàn thành
-                <span class="badge bg-primary">@(Model.StatusCounts.GetValueOrDefault("COMPLETED", 0))</span>
-            </a>
-        </li>
-        <li class="nav-item" role="presentation">
-            <a class="nav-link @(Model.CurrentStatus == "REJECTED" ? "active" : "")" 
-               asp-action="Index" asp-route-status="REJECTED">
-                Đã từ chối
-                <span class="badge bg-danger">@(Model.StatusCounts.GetValueOrDefault("REJECTED", 0))</span>
-            </a>
-        </li>
-    </ul>
-
-    <!-- Applications List -->
-    @if (Model.Applications.Any())
-    {
-        <div class="row g-4">
-            @foreach (var app in Model.Applications)
-            {
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="row align-items-center">
-                                <div class="col-md-8">
-                                    <h5 class="card-title mb-2">
-                                        <a asp-controller="JobsMvc" asp-action="Details" asp-route-id="@app.JobId" class="text-decoration-none">
-                                            @app.JobTitle
-                                        </a>
-                                    </h5>
-                                    <p class="text-muted mb-2">
-                                        <i class="bi bi-building"></i> @app.EmployerName
-                                    </p>
-                                    <small class="text-muted">
-                                        <i class="bi bi-clock"></i> Ứng tuyển @app.TimeAgo
-                                    </small>
+        <!-- Applications List -->
+        @if (Model.Applications.Any())
+        {
+            <div class="space-y-4">
+                @foreach (var app in Model.Applications)
+                {
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 hover:shadow-md transition-all">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                            <div class="flex-1 mb-4 md:mb-0">
+                                <a href="@Url.Action("Details", "JobsMvc", new { id = app.JobId })" class="text-lg font-semibold text-slate-900 hover:text-sky-600 transition-colors">
+                                    @app.JobTitle
+                                </a>
+                                <div class="flex items-center text-slate-500 mt-2">
+                                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                    </svg>
+                                    <span class="text-sm">@app.EmployerName</span>
                                 </div>
-                                <div class="col-md-4 text-md-end">
-                                    <div class="mb-2">
-                                        @await Html.PartialAsync("_StatusBadge", app.Status)
-                                    </div>
-                                    <div class="btn-group" role="group">
-                                        <a asp-action="Details" asp-route-id="@app.Id" class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-eye"></i> Chi tiết
-                                        </a>
-                                        @if (app.Status == "PENDING")
-                                        {
-                                            <form asp-action="Cancel" asp-route-id="@app.Id" method="post" class="d-inline">
-                                                @Html.AntiForgeryToken()
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" 
-                                                        onclick="return confirm('Bạn có chắc muốn hủy ứng tuyển này?');">
-                                                    <i class="bi bi-x-circle"></i> Hủy
-                                                </button>
-                                            </form>
-                                        }
-                                        @if (app.Status == "ACCEPTED")
-                                        {
-                                            <form asp-action="MarkCompleted" asp-route-id="@app.Id" method="post" class="d-inline">
-                                                @Html.AntiForgeryToken()
-                                                <button type="submit" class="btn btn-sm btn-success" 
-                                                        onclick="return confirm('Bạn đã hoàn thành công việc này?');">
-                                                    <i class="bi bi-check-circle"></i> Hoàn thành
-                                                </button>
-                                            </form>
-                                        }
-                                    </div>
+                                <div class="flex items-center text-slate-400 mt-1">
+                                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <span class="text-sm">Ứng tuyển @app.TimeAgo</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex flex-col md:items-end space-y-3">
+                                <!-- Status Badge -->
+                                @{
+                                    var statusClass = app.Status switch
+                                    {
+                                        "PENDING" => "bg-amber-100 text-amber-700",
+                                        "ACCEPTED" => "bg-emerald-100 text-emerald-700",
+                                        "COMPLETED" => "bg-sky-100 text-sky-700",
+                                        "REJECTED" => "bg-red-100 text-red-700",
+                                        "CANCELLED" => "bg-slate-100 text-slate-700",
+                                        _ => "bg-slate-100 text-slate-700"
+                                    };
+                                    var statusText = app.Status switch
+                                    {
+                                        "PENDING" => "Chờ duyệt",
+                                        "ACCEPTED" => "Đã chấp nhận",
+                                        "COMPLETED" => "Đã hoàn thành",
+                                        "REJECTED" => "Đã từ chối",
+                                        "CANCELLED" => "Đã hủy",
+                                        _ => app.Status
+                                    };
+                                }
+                                <span class="inline-flex items-center px-3 py-1 text-sm font-medium rounded-full @statusClass">
+                                    @statusText
+                                </span>
+                                
+                                <!-- Actions -->
+                                <div class="flex items-center space-x-2">
+                                    <a href="@Url.Action("Details", new { id = app.Id })" class="inline-flex items-center bg-sky-50 hover:bg-sky-100 text-sky-700 px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer">
+                                        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                        </svg>
+                                        Chi tiết
+                                    </a>
+                                    
+                                    @if (app.Status == "PENDING")
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@app.Id" method="post" class="inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" 
+                                                    onclick="return confirm('Bạn có chắc muốn hủy ứng tuyển này?');"
+                                                    class="inline-flex items-center bg-red-50 hover:bg-red-100 text-red-700 px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer">
+                                                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                                </svg>
+                                                Hủy
+                                            </button>
+                                        </form>
+                                    }
+                                    
+                                    @if (app.Status == "ACCEPTED")
+                                    {
+                                        <form asp-action="MarkCompleted" asp-route-id="@app.Id" method="post" class="inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" 
+                                                    onclick="return confirm('Bạn đã hoàn thành công việc này?');"
+                                                    class="inline-flex items-center bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer">
+                                                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                                Hoàn thành
+                                            </button>
+                                        </form>
+                                    }
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            }
-        </div>
-    }
-    else
-    {
-        @await Html.PartialAsync("_EmptyState", ("Chưa có ứng tuyển nào", "bi-inbox"))
-    }
+                }
+            </div>
+        }
+        else
+        {
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
+                <svg class="w-16 h-16 mx-auto mb-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                </svg>
+                <p class="text-slate-500 text-lg mb-2">Chưa có ứng tuyển nào</p>
+                <p class="text-slate-400 text-sm mb-6">Bắt đầu tìm kiếm và ứng tuyển công việc phù hợp với bạn</p>
+                <a href="@Url.Action("Search", "JobsMvc")" class="inline-flex items-center bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white font-semibold py-3 px-6 rounded-xl hover:shadow-lg transition-all duration-200 cursor-pointer">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    Tìm việc ngay
+                </a>
+            </div>
+        }
+    </div>
 </div>

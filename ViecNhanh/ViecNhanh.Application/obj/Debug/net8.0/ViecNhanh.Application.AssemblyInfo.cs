@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ViecNhanh.Application")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ac7fcf96efe9271b3d29b779cca3f4327dcfa083")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9ec46a55a3c0a0af7ec476d42100470b61872e15")]
 [assembly: System.Reflection.AssemblyProductAttribute("ViecNhanh.Application")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ViecNhanh.Application")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

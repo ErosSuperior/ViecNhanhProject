@@ -1,0 +1,181 @@
+@model ViecNhanh.API.ViewModels.Employer.CheckoutViewModel
+@{
+    ViewData["Title"] = "Thanh toán";
+    Layout = "_Layout";
+}
+
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="flex items-center space-x-4 mb-8">
+            <a href="@Url.Action("Index", "Subscription")" class="text-slate-600 hover:text-slate-900 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+            </a>
+            <div class="flex items-center space-x-4">
+                <div class="bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 p-3 rounded-xl">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 font-heading">Thanh toán</h1>
+                    <p class="text-slate-500">Hoàn tất đăng ký gói dịch vụ</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Order Summary -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-bold text-slate-900 mb-6">Thông tin đơn hàng</h2>
+                
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center pb-4 border-b border-slate-200">
+                        <div>
+                            <p class="font-semibold text-slate-900">@Model.PlanName</p>
+                            <p class="text-sm text-slate-500">Gói đăng ký dịch vụ</p>
+                        </div>
+                        <span class="text-lg font-bold text-slate-900">@Model.PriceDisplay</span>
+                    </div>
+                    
+                    <!-- Coupon Code -->
+                    <div class="pb-4 border-b border-slate-200">
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Mã giảm giá</label>
+                        <div class="flex space-x-2">
+                            <input type="text" id="couponCode" placeholder="Nhập mã giảm giá" 
+                                   class="flex-1 border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all">
+                            <button type="button" id="applyCouponBtn" 
+                                    class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-4 py-2 rounded-lg transition-colors">
+                                Áp dụng
+                            </button>
+                        </div>
+                        <p id="couponMessage" class="text-sm mt-2 hidden"></p>
+                    </div>
+                    
+                    <div id="discountRow" class="flex justify-between items-center text-emerald-600 hidden">
+                        <span>Giảm giá</span>
+                        <span id="discountAmount">-0 VND</span>
+                    </div>
+                    
+                    <div class="flex justify-between items-center pt-4 border-t border-slate-200">
+                        <span class="text-lg font-bold text-slate-900">Tổng thanh toán</span>
+                        <span id="finalAmount" class="text-2xl font-bold text-sky-600">@Model.FinalAmountDisplay</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-bold text-slate-900 mb-6">Phương thức thanh toán</h2>
+                
+                <form asp-action="ProcessPayment" method="post" id="paymentForm">
+                    <input type="hidden" name="PlanId" value="@Model.PlanId" />
+                    <input type="hidden" name="CouponCode" id="appliedCouponCode" value="" />
+                    
+                    <div class="space-y-3 mb-6">
+                        <!-- VNPAY -->
+                        <label class="flex items-center p-4 border-2 border-sky-500 rounded-xl cursor-pointer bg-sky-50">
+                            <input type="radio" name="PaymentMethod" value="VNPAY" checked class="w-5 h-5 text-sky-600 focus:ring-sky-500">
+                            <div class="ml-4 flex-1">
+                                <p class="font-semibold text-slate-900">VNPAY</p>
+                                <p class="text-sm text-slate-500">Thẻ ATM, Visa, Mastercard, QR Code</p>
+                            </div>
+                            <img src="/images/vnpay-logo.svg" alt="VNPAY" class="h-8">
+                        </label>
+                        
+                        <!-- Bank Transfer -->
+                        <label class="flex items-center p-4 border-2 border-slate-200 rounded-xl cursor-pointer hover:border-slate-300 transition-colors">
+                            <input type="radio" name="PaymentMethod" value="BANK_TRANSFER" class="w-5 h-5 text-sky-600 focus:ring-sky-500">
+                            <div class="ml-4 flex-1">
+                                <p class="font-semibold text-slate-900">Chuyển khoản ngân hàng</p>
+                                <p class="text-sm text-slate-500">Chuyển khoản trực tiếp đến tài khoản ViecNhanh</p>
+                            </div>
+                            <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                            </svg>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white font-semibold py-4 px-6 rounded-xl hover:shadow-lg transition-all duration-200 flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Thanh toán @Model.FinalAmountDisplay
+                    </button>
+                </form>
+                
+                <p class="text-center text-sm text-slate-500 mt-4">
+                    <svg class="w-4 h-4 inline-block mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                    Thanh toán an toàn và bảo mật
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const applyCouponBtn = document.getElementById('applyCouponBtn');
+    const couponCodeInput = document.getElementById('couponCode');
+    const couponMessage = document.getElementById('couponMessage');
+    const discountRow = document.getElementById('discountRow');
+    const discountAmount = document.getElementById('discountAmount');
+    const finalAmount = document.getElementById('finalAmount');
+    const appliedCouponCode = document.getElementById('appliedCouponCode');
+    
+    applyCouponBtn.addEventListener('click', async function() {
+        const code = couponCodeInput.value.trim();
+        if (!code) return;
+        
+        try {
+            const response = await fetch('/Subscription/ApplyCoupon', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ couponCode: code, planId: @Model.PlanId })
+            });
+            
+            const result = await response.json();
+            
+            couponMessage.classList.remove('hidden', 'text-emerald-600', 'text-red-600');
+            
+            if (result.success) {
+                couponMessage.classList.add('text-emerald-600');
+                couponMessage.textContent = 'Áp dụng mã giảm giá thành công!';
+                discountRow.classList.remove('hidden');
+                discountAmount.textContent = '-' + result.discountAmount.toLocaleString() + ' VND';
+                finalAmount.textContent = result.finalAmount.toLocaleString() + ' VND';
+                appliedCouponCode.value = code;
+            } else {
+                couponMessage.classList.add('text-red-600');
+                couponMessage.textContent = result.message;
+            }
+        } catch (error) {
+            couponMessage.classList.remove('hidden');
+            couponMessage.classList.add('text-red-600');
+            couponMessage.textContent = 'Có lỗi xảy ra, vui lòng thử lại.';
+        }
+    });
+    
+    // Payment method selection styling
+    const paymentMethods = document.querySelectorAll('input[name="PaymentMethod"]');
+    paymentMethods.forEach(method => {
+        method.addEventListener('change', function() {
+            document.querySelectorAll('label:has(input[name="PaymentMethod"])').forEach(label => {
+                label.classList.remove('border-sky-500', 'bg-sky-50');
+                label.classList.add('border-slate-200');
+            });
+            if (this.checked) {
+                this.closest('label').classList.remove('border-slate-200');
+                this.closest('label').classList.add('border-sky-500', 'bg-sky-50');
+            }
+        });
+    });
+});
+</script>
+}

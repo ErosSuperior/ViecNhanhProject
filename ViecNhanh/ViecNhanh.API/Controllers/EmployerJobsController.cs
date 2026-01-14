@@ -108,7 +108,7 @@ namespace ViecNhanh.API.Controllers
                     .OrderBy(s => s.Name)
                     .Select(s => new SkillViewModel { Id = s.Id, Name = s.Name })
                     .ToListAsync();
-                return View(model);
+                return View("Employer/JobCreate", model);
             }
 
             var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

@@ -4,174 +4,243 @@
     Layout = "_Layout";
 }
 
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Chi tiết xác minh CCCD</h1>
-        <a asp-action="IdentityVerifications" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Quay lại
-        </a>
-    </div>
-
-    <div class="row g-4">
-        <!-- Left: Documents Viewer -->
-        <div class="col-lg-8">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title mb-4">Tài liệu đã nộp</h5>
-                    
-                    @if (Model.Documents.Any())
-                    {
-                        <div class="row g-3">
-                            @foreach (var doc in Model.Documents)
-                            {
-                                <div class="col-md-6">
-                                    <div class="card">
-                                        <div class="card-body p-2">
-                                            <img src="@doc.FileUrl" 
-                                                 class="img-fluid rounded" 
-                                                 alt="@doc.DocumentType"
-                                                 style="cursor: pointer; max-height: 300px; object-fit: contain;"
-                                                 onclick="openImageViewer('@doc.FileUrl', '@doc.DocumentType')" />
-                                            <div class="text-center mt-2">
-                                                <small class="text-muted">@doc.DocumentType</small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            }
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 rounded-2xl shadow-lg p-8 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-white/10 backdrop-blur-sm p-3 rounded-xl">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path>
+                            </svg>
                         </div>
-                    }
-                    else
-                    {
-                        <div class="alert alert-warning">Chưa có tài liệu nào</div>
-                    }
+                        <div>
+                            <h1 class="text-3xl font-bold font-heading">Chi tiết xác minh CCCD</h1>
+                            <p class="text-sky-100 mt-1">@Model.FullName</p>
+                        </div>
+                    </div>
+                    <a asp-action="IdentityVerifications" 
+                       class="bg-white/10 hover:bg-white/20 backdrop-blur-sm px-6 py-3 rounded-xl font-medium transition-all duration-200 flex items-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        <span>Quay lại</span>
+                    </a>
                 </div>
             </div>
         </div>
 
-        <!-- Right: Information & Actions -->
-        <div class="col-lg-4">
-            <div class="card mb-4">
-                <div class="card-body">
-                    <h5 class="card-title mb-4">Thông tin người nộp</h5>
-                    
-                    <div class="mb-3">
-                        <label class="form-label text-muted">Họ tên</label>
-                        <div class="fw-bold">@Model.FullName</div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left: Documents Viewer -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                        <h2 class="text-lg font-bold text-slate-900 font-heading flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-sky-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            Tài liệu đã nộp
+                        </h2>
                     </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label text-muted">Email</label>
-                        <div>@Model.UserEmail</div>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label text-muted">CCCD (masked)</label>
-                        <div>@Model.CccdMasked</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card mb-4">
-                <div class="card-body">
-                    <h5 class="card-title mb-4">Thông tin từ CCCD</h5>
-                    
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <label class="form-label text-muted">Ngày sinh</label>
-                            <div>@Model.DateOfBirth.ToString("dd/MM/yyyy")</div>
-                        </div>
-                        
-                        <div class="col-12">
-                            <label class="form-label text-muted">Giới tính</label>
-                            <div>@Model.Gender</div>
-                        </div>
-                        
-                        <div class="col-12">
-                            <label class="form-label text-muted">Quốc tịch</label>
-                            <div>@Model.Nationality</div>
-                        </div>
-                        
-                        <div class="col-12">
-                            <label class="form-label text-muted">Quê quán</label>
-                            <div>@Model.PlaceOfOrigin</div>
-                        </div>
-                        
-                        <div class="col-12">
-                            <label class="form-label text-muted">Nơi thường trú</label>
-                            <div>@Model.PlaceOfResidence</div>
-                        </div>
-                        
-                        <div class="col-12">
-                            <label class="form-label text-muted">Ngày cấp</label>
-                            <div>@Model.IssueDate.ToString("dd/MM/yyyy")</div>
-                        </div>
-                        
-                        <div class="col-12">
-                            <label class="form-label text-muted">Nơi cấp</label>
-                            <div>@Model.IssuePlace</div>
-                        </div>
+                    <div class="p-6">
+                        @if (Model.Documents.Any())
+                        {
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                @foreach (var doc in Model.Documents)
+                                {
+                                    <div class="group relative bg-slate-50 rounded-xl overflow-hidden border border-slate-200 hover:border-sky-300 hover:shadow-md transition-all duration-200 cursor-pointer"
+                                         onclick="openImageViewer('@doc.FileUrl', '@doc.DocumentType')">
+                                        <div class="aspect-[4/3] overflow-hidden">
+                                            <img src="@doc.FileUrl" 
+                                                 class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" 
+                                                 alt="@doc.DocumentType" />
+                                        </div>
+                                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-4">
+                                            <div class="flex items-center space-x-2 text-white">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
+                                                </svg>
+                                                <span class="text-sm font-medium">Phóng to</span>
+                                            </div>
+                                        </div>
+                                        <div class="p-3 bg-white border-t border-slate-200">
+                                            <p class="text-sm font-medium text-slate-700 text-center">@doc.DocumentType</p>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-6 text-center">
+                                <svg class="w-12 h-12 text-amber-500 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                </svg>
+                                <p class="text-amber-800 font-medium">Chưa có tài liệu nào được nộp</p>
+                            </div>
+                        }
                     </div>
                 </div>
             </div>
 
-            <!-- Verification Checklist -->
-            <div class="card mb-4">
-                <div class="card-body">
-                    <h5 class="card-title mb-4">Kiểm tra</h5>
-                    
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" id="check1">
-                        <label class="form-check-label" for="check1">
-                            Ảnh CCCD mặt trước rõ ràng, đầy đủ thông tin
-                        </label>
+            <!-- Right: Information & Actions -->
+            <div class="space-y-6">
+                <!-- User Information -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                        <h2 class="text-lg font-bold text-slate-900 font-heading flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-sky-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                            Thông tin người nộp
+                        </h2>
                     </div>
-                    
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" id="check2">
-                        <label class="form-check-label" for="check2">
-                            Ảnh CCCD mặt sau rõ ràng, đầy đủ thông tin
-                        </label>
+                    <div class="p-6 space-y-4">
+                        <div>
+                            <label class="text-xs font-medium text-slate-500 uppercase tracking-wider">Họ tên</label>
+                            <p class="mt-1 text-slate-900 font-semibold">@Model.FullName</p>
+                        </div>
+                        
+                        <div>
+                            <label class="text-xs font-medium text-slate-500 uppercase tracking-wider">Email</label>
+                            <p class="mt-1 text-slate-700">@Model.UserEmail</p>
+                        </div>
+                        
+                        <div>
+                            <label class="text-xs font-medium text-slate-500 uppercase tracking-wider">CCCD (masked)</label>
+                            <p class="mt-1">
+                                <code class="px-3 py-1.5 bg-slate-100 rounded-lg text-sm font-mono text-slate-700">@Model.CccdMasked</code>
+                            </p>
+                        </div>
                     </div>
-                    
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" id="check3">
-                        <label class="form-check-label" for="check3">
-                            Ảnh chân dung khớp với ảnh trên CCCD
-                        </label>
+                </div>
+
+                <!-- CCCD Information -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                        <h2 class="text-lg font-bold text-slate-900 font-heading flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-sky-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path>
+                            </svg>
+                            Thông tin từ CCCD
+                        </h2>
                     </div>
-                    
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" id="check4">
-                        <label class="form-check-label" for="check4">
-                            Ảnh selfie cầm CCCD rõ ràng, khớp với người nộp
-                        </label>
+                    <div class="p-6">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs font-medium text-slate-500 uppercase tracking-wider">Ngày sinh</label>
+                                <p class="mt-1 text-slate-700">@Model.DateOfBirth.ToString("dd/MM/yyyy")</p>
+                            </div>
+                            
+                            <div>
+                                <label class="text-xs font-medium text-slate-500 uppercase tracking-wider">Giới tính</label>
+                                <p class="mt-1">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @(Model.Gender == "Nam" ? "bg-blue-100 text-blue-800" : "bg-pink-100 text-pink-800")">
+                                        @Model.Gender
+                                    </span>
+                                </p>
+                            </div>
+                            
+                            <div class="col-span-2">
+                                <label class="text-xs font-medium text-slate-500 uppercase tracking-wider">Quốc tịch</label>
+                                <p class="mt-1 text-slate-700">@Model.Nationality</p>
+                            </div>
+                            
+                            <div class="col-span-2">
+                                <label class="text-xs font-medium text-slate-500 uppercase tracking-wider">Quê quán</label>
+                                <p class="mt-1 text-slate-700 text-sm">@Model.PlaceOfOrigin</p>
+                            </div>
+                            
+                            <div class="col-span-2">
+                                <label class="text-xs font-medium text-slate-500 uppercase tracking-wider">Nơi thường trú</label>
+                                <p class="mt-1 text-slate-700 text-sm">@Model.PlaceOfResidence</p>
+                            </div>
+                            
+                            <div>
+                                <label class="text-xs font-medium text-slate-500 uppercase tracking-wider">Ngày cấp</label>
+                                <p class="mt-1 text-slate-700">@Model.IssueDate.ToString("dd/MM/yyyy")</p>
+                            </div>
+                            
+                            <div>
+                                <label class="text-xs font-medium text-slate-500 uppercase tracking-wider">Nơi cấp</label>
+                                <p class="mt-1 text-slate-700 text-sm">@Model.IssuePlace</p>
+                            </div>
+                        </div>
                     </div>
-                    
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" type="checkbox" id="check5">
-                        <label class="form-check-label" for="check5">
-                            Thông tin nhập khớp với thông tin trên CCCD
+                </div>
+
+                <!-- Verification Checklist -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                        <h2 class="text-lg font-bold text-slate-900 font-heading flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-sky-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                            </svg>
+                            Kiểm tra xác minh
+                        </h2>
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <label class="flex items-start space-x-3 cursor-pointer group">
+                            <input type="checkbox" id="check1" class="mt-0.5 w-5 h-5 text-sky-600 border-slate-300 rounded focus:ring-sky-500 focus:ring-offset-0 cursor-pointer">
+                            <span class="text-sm text-slate-700 group-hover:text-slate-900 transition-colors">Ảnh CCCD mặt trước rõ ràng, đầy đủ thông tin</span>
+                        </label>
+                        
+                        <label class="flex items-start space-x-3 cursor-pointer group">
+                            <input type="checkbox" id="check2" class="mt-0.5 w-5 h-5 text-sky-600 border-slate-300 rounded focus:ring-sky-500 focus:ring-offset-0 cursor-pointer">
+                            <span class="text-sm text-slate-700 group-hover:text-slate-900 transition-colors">Ảnh CCCD mặt sau rõ ràng, đầy đủ thông tin</span>
+                        </label>
+                        
+                        <label class="flex items-start space-x-3 cursor-pointer group">
+                            <input type="checkbox" id="check3" class="mt-0.5 w-5 h-5 text-sky-600 border-slate-300 rounded focus:ring-sky-500 focus:ring-offset-0 cursor-pointer">
+                            <span class="text-sm text-slate-700 group-hover:text-slate-900 transition-colors">Ảnh chân dung khớp với ảnh trên CCCD</span>
+                        </label>
+                        
+                        <label class="flex items-start space-x-3 cursor-pointer group">
+                            <input type="checkbox" id="check4" class="mt-0.5 w-5 h-5 text-sky-600 border-slate-300 rounded focus:ring-sky-500 focus:ring-offset-0 cursor-pointer">
+                            <span class="text-sm text-slate-700 group-hover:text-slate-900 transition-colors">Ảnh selfie cầm CCCD rõ ràng, khớp với người nộp</span>
+                        </label>
+                        
+                        <label class="flex items-start space-x-3 cursor-pointer group">
+                            <input type="checkbox" id="check5" class="mt-0.5 w-5 h-5 text-sky-600 border-slate-300 rounded focus:ring-sky-500 focus:ring-offset-0 cursor-pointer">
+                            <span class="text-sm text-slate-700 group-hover:text-slate-900 transition-colors">Thông tin nhập khớp với thông tin trên CCCD</span>
                         </label>
                     </div>
                 </div>
-            </div>
 
-            <!-- Actions -->
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title mb-4">Quyết định</h5>
-                    
-                    <form asp-action="ApproveIdentity" asp-route-id="@Model.Id" method="post" class="mb-3">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-success w-100" onclick="return confirm('Bạn có chắc muốn phê duyệt xác minh này?')">
-                            <i class="bi bi-check-circle"></i> Phê duyệt
+                <!-- Actions -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+                        <h2 class="text-lg font-bold text-slate-900 font-heading flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-sky-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Quyết định
+                        </h2>
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <form asp-action="ApproveIdentity" asp-route-id="@Model.Id" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" 
+                                    onclick="return confirm('Bạn có chắc muốn phê duyệt xác minh này?')"
+                                    class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl transition-colors duration-200 flex items-center justify-center space-x-2 cursor-pointer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span>Phê duyệt</span>
+                            </button>
+                        </form>
+                        
+                        <button type="button" 
+                                onclick="document.getElementById('rejectModal').classList.remove('hidden')"
+                                class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-xl transition-colors duration-200 flex items-center justify-center space-x-2 cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>Từ chối</span>
                         </button>
-                    </form>
-                    
-                    <button type="button" class="btn btn-danger w-100" data-bs-toggle="modal" data-bs-target="#rejectModal">
-                        <i class="bi bi-x-circle"></i> Từ chối
-                    </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -179,24 +248,45 @@
 </div>
 
 <!-- Reject Modal -->
-<div class="modal fade" id="rejectModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Từ chối xác minh</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
+<div id="rejectModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <!-- Background overlay -->
+        <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" onclick="document.getElementById('rejectModal').classList.add('hidden')"></div>
+
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
+
+        <!-- Modal panel -->
+        <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <form asp-action="RejectIdentity" asp-route-id="@Model.Id" method="post">
                 @Html.AntiForgeryToken()
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="rejectReason" class="form-label">Lý do từ chối</label>
-                        <textarea id="rejectReason" name="reason" class="form-control" rows="4" required></textarea>
+                <div class="bg-white px-6 pt-6 pb-4">
+                    <div class="flex items-center space-x-4 mb-6">
+                        <div class="bg-red-100 p-3 rounded-full">
+                            <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 font-heading">Từ chối xác minh</h3>
+                    </div>
+                    
+                    <div>
+                        <label for="rejectReason" class="block text-sm font-medium text-slate-700 mb-2">Lý do từ chối <span class="text-red-500">*</span></label>
+                        <textarea id="rejectReason" name="reason" rows="4" required
+                                  class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all resize-none"
+                                  placeholder="Nhập lý do từ chối xác minh..."></textarea>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-danger">Xác nhận từ chối</button>
+                
+                <div class="bg-slate-50 px-6 py-4 flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-3 space-y-3 space-y-reverse sm:space-y-0">
+                    <button type="button" 
+                            onclick="document.getElementById('rejectModal').classList.add('hidden')"
+                            class="w-full sm:w-auto px-6 py-3 bg-white border border-slate-300 text-slate-700 font-semibold rounded-xl hover:bg-slate-50 transition-colors duration-200 cursor-pointer">
+                        Hủy
+                    </button>
+                    <button type="submit" 
+                            class="w-full sm:w-auto px-6 py-3 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-700 transition-colors duration-200 cursor-pointer">
+                        Xác nhận từ chối
+                    </button>
                 </div>
             </form>
         </div>
@@ -204,15 +294,24 @@
 </div>
 
 <!-- Image Viewer Modal -->
-<div class="modal fade" id="imageViewerModal" tabindex="-1">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="imageViewerTitle"></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<div id="imageViewerModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="image-modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <!-- Background overlay -->
+        <div class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm transition-opacity" onclick="closeImageViewer()"></div>
+
+        <!-- Modal panel -->
+        <div class="relative bg-white rounded-2xl overflow-hidden shadow-2xl max-w-5xl w-full max-h-[90vh]">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 id="imageViewerTitle" class="text-lg font-bold text-slate-900 font-heading"></h3>
+                <button type="button" onclick="closeImageViewer()" 
+                        class="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
             </div>
-            <div class="modal-body text-center">
-                <img id="imageViewerImg" src="" class="img-fluid" alt="Document" style="max-height: 80vh;" />
+            <div class="p-6 flex items-center justify-center bg-slate-100" style="max-height: calc(90vh - 80px); overflow: auto;">
+                <img id="imageViewerImg" src="" alt="Document" class="max-w-full max-h-full object-contain rounded-lg shadow-lg" />
             </div>
         </div>
     </div>
@@ -221,9 +320,23 @@
 @section Scripts {
     <script>
         function openImageViewer(url, title) {
-            $('#imageViewerTitle').text(title);
-            $('#imageViewerImg').attr('src', url);
-            new bootstrap.Modal(document.getElementById('imageViewerModal')).show();
+            document.getElementById('imageViewerTitle').textContent = title;
+            document.getElementById('imageViewerImg').src = url;
+            document.getElementById('imageViewerModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
         }
+        
+        function closeImageViewer() {
+            document.getElementById('imageViewerModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+        
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeImageViewer();
+                document.getElementById('rejectModal').classList.add('hidden');
+            }
+        });
     </script>
 }

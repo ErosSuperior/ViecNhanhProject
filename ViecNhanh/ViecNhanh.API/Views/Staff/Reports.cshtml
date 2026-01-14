@@ -4,124 +4,213 @@
     Layout = "_Layout";
 }
 
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Báo cáo</h1>
-        <a asp-controller="Staff" asp-action="Dashboard" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Quay lại
-        </a>
-    </div>
-
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 rounded-2xl shadow-lg p-8 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-white/10 backdrop-blur-sm p-3 rounded-xl">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-3xl font-bold font-heading">Báo cáo vi phạm</h1>
+                            <p class="text-sky-100 mt-1">Xử lý các báo cáo từ người dùng</p>
+                        </div>
+                    </div>
+                    <a asp-controller="Staff" asp-action="Dashboard" 
+                       class="bg-white/10 hover:bg-white/20 backdrop-blur-sm px-6 py-3 rounded-xl font-medium transition-all duration-200 flex items-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        <span>Quay lại</span>
+                    </a>
+                </div>
+            </div>
         </div>
-    }
 
-    <!-- Status Tabs -->
-    <ul class="nav nav-tabs mb-4" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == null || Model.CurrentStatus == "ALL" ? "active" : "")" 
-                    onclick="filterReports('ALL')">
-                Tất cả <span class="badge bg-secondary">@Model.Reports.Count</span>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == "OPEN" ? "active" : "")" 
-                    onclick="filterReports('OPEN')">
-                Mở <span class="badge bg-danger">@(Model.StatusCounts.GetValueOrDefault("OPEN", 0))</span>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == "IN_REVIEW" ? "active" : "")" 
-                    onclick="filterReports('IN_REVIEW')">
-                Đang xem xét <span class="badge bg-warning">@(Model.StatusCounts.GetValueOrDefault("IN_REVIEW", 0))</span>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == "RESOLVED" ? "active" : "")" 
-                    onclick="filterReports('RESOLVED')">
-                Đã xử lý <span class="badge bg-success">@(Model.StatusCounts.GetValueOrDefault("RESOLVED", 0))</span>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == "REJECTED" ? "active" : "")" 
-                    onclick="filterReports('REJECTED')">
-                Đã từ chối <span class="badge bg-secondary">@(Model.StatusCounts.GetValueOrDefault("REJECTED", 0))</span>
-            </button>
-        </li>
-    </ul>
+        <!-- Success Message -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="mb-6 bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-lg shadow-sm">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 text-emerald-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <p class="text-emerald-800 font-medium">@TempData["SuccessMessage"]</p>
+                </div>
+            </div>
+        }
 
-    @if (Model.Reports.Any())
-    {
-        <div class="row g-4">
-            @foreach (var report in Model.Reports)
-            {
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h6 class="card-title mb-0">@report.ReportType</h6>
-                                <span class="badge @(report.Priority == "HIGH" ? "bg-danger" : report.Priority == "MEDIUM" ? "bg-warning" : "bg-info")">
+        <!-- Status Tabs -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 mb-8">
+            <div class="flex flex-wrap gap-2 p-4">
+                <button onclick="filterReports('ALL')" 
+                        class="flex items-center space-x-2 px-4 py-2.5 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == null || Model.CurrentStatus == "ALL" ? "bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white shadow-md" : "bg-slate-100 text-slate-700 hover:bg-slate-200")">
+                    <span>Tất cả</span>
+                    <span class="@(Model.CurrentStatus == null || Model.CurrentStatus == "ALL" ? "bg-white/20" : "bg-slate-200") px-2 py-0.5 rounded-full text-sm">@Model.Reports.Count</span>
+                </button>
+                
+                <button onclick="filterReports('OPEN')" 
+                        class="flex items-center space-x-2 px-4 py-2.5 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == "OPEN" ? "bg-red-600 text-white shadow-md" : "bg-slate-100 text-slate-700 hover:bg-slate-200")">
+                    <span>Mở</span>
+                    <span class="@(Model.CurrentStatus == "OPEN" ? "bg-white/20" : "bg-red-100 text-red-800") px-2 py-0.5 rounded-full text-sm">@(Model.StatusCounts.GetValueOrDefault("OPEN", 0))</span>
+                </button>
+                
+                <button onclick="filterReports('IN_REVIEW')" 
+                        class="flex items-center space-x-2 px-4 py-2.5 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == "IN_REVIEW" ? "bg-amber-600 text-white shadow-md" : "bg-slate-100 text-slate-700 hover:bg-slate-200")">
+                    <span>Đang xem xét</span>
+                    <span class="@(Model.CurrentStatus == "IN_REVIEW" ? "bg-white/20" : "bg-amber-100 text-amber-800") px-2 py-0.5 rounded-full text-sm">@(Model.StatusCounts.GetValueOrDefault("IN_REVIEW", 0))</span>
+                </button>
+                
+                <button onclick="filterReports('RESOLVED')" 
+                        class="flex items-center space-x-2 px-4 py-2.5 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == "RESOLVED" ? "bg-emerald-600 text-white shadow-md" : "bg-slate-100 text-slate-700 hover:bg-slate-200")">
+                    <span>Đã xử lý</span>
+                    <span class="@(Model.CurrentStatus == "RESOLVED" ? "bg-white/20" : "bg-emerald-100 text-emerald-800") px-2 py-0.5 rounded-full text-sm">@(Model.StatusCounts.GetValueOrDefault("RESOLVED", 0))</span>
+                </button>
+                
+                <button onclick="filterReports('REJECTED')" 
+                        class="flex items-center space-x-2 px-4 py-2.5 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == "REJECTED" ? "bg-slate-600 text-white shadow-md" : "bg-slate-100 text-slate-700 hover:bg-slate-200")">
+                    <span>Đã từ chối</span>
+                    <span class="@(Model.CurrentStatus == "REJECTED" ? "bg-white/20" : "bg-slate-200") px-2 py-0.5 rounded-full text-sm">@(Model.StatusCounts.GetValueOrDefault("REJECTED", 0))</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Reports Grid -->
+        @if (Model.Reports.Any())
+        {
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach (var report in Model.Reports)
+                {
+                    var priorityColor = report.Priority == "HIGH" ? "red" : report.Priority == "MEDIUM" ? "amber" : "sky";
+                    var statusColor = report.Status == "OPEN" ? "red" : report.Status == "IN_REVIEW" ? "amber" : report.Status == "RESOLVED" ? "emerald" : "slate";
+                    
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-lg hover:border-sky-200 transition-all duration-200 flex flex-col">
+                        <div class="p-6 flex-grow">
+                            <!-- Header -->
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="bg-slate-100 p-2 rounded-lg">
+                                        <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"></path>
+                                        </svg>
+                                    </div>
+                                    <span class="font-semibold text-slate-900">@report.ReportType</span>
+                                </div>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-@(priorityColor)-100 text-@(priorityColor)-800">
                                     @report.Priority
                                 </span>
                             </div>
                             
-                            <div class="mb-2">
-                                <small class="text-muted">Báo cáo về:</small>
-                                <div class="fw-bold">@report.TargetPreview</div>
-                                <small class="text-muted">(@report.TargetType)</small>
+                            <!-- Target Info -->
+                            <div class="bg-slate-50 rounded-xl p-4 mb-4">
+                                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">Báo cáo về</p>
+                                <p class="font-semibold text-slate-900 line-clamp-1">@report.TargetPreview</p>
+                                <span class="inline-flex items-center mt-2 px-2 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800">
+                                    @report.TargetType
+                                </span>
                             </div>
                             
-                            <div class="mb-2">
-                                <small class="text-muted">Lý do:</small>
-                                <div>@report.Reason</div>
+                            <!-- Reason -->
+                            <div class="mb-4">
+                                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">Lý do</p>
+                                <p class="text-slate-700 text-sm">@report.Reason</p>
                             </div>
                             
+                            <!-- Description -->
                             @if (!string.IsNullOrEmpty(report.Description))
                             {
-                                <div class="mb-2">
-                                    <small class="text-muted">Mô tả:</small>
-                                    <div class="small">@(report.Description.Length > 100 ? report.Description.Substring(0, 100) + "..." : report.Description)</div>
+                                <div class="mb-4">
+                                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1">Mô tả</p>
+                                    <p class="text-slate-600 text-sm line-clamp-2">@report.Description</p>
                                 </div>
                             }
                             
-                            <div class="mb-2">
-                                <small class="text-muted">Người báo cáo:</small>
-                                <div>@report.ReporterName</div>
-                            </div>
-                            
-                            @if (report.EvidenceCount > 0)
-                            {
-                                <div class="mb-2">
-                                    <small class="text-muted">
-                                        <i class="bi bi-paperclip"></i> @report.EvidenceCount bằng chứng
-                                    </small>
+                            <!-- Reporter -->
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-sky-700 to-sky-600 rounded-lg flex items-center justify-center">
+                                        <span class="text-white font-bold text-xs">
+                                            @(report.ReporterName.Length >= 2 ? report.ReporterName.Substring(0, 2).ToUpper() : report.ReporterName.ToUpper())
+                                        </span>
+                                    </div>
+                                    <span class="text-sm text-slate-700">@report.ReporterName</span>
                                 </div>
-                            }
-                            
-                            <div class="mb-3">
-                                <small class="text-muted">@report.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                                
+                                @if (report.EvidenceCount > 0)
+                                {
+                                    <div class="flex items-center space-x-1 text-slate-500">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                                        </svg>
+                                        <span class="text-xs">@report.EvidenceCount</span>
+                                    </div>
+                                }
                             </div>
                             
-                            @await Html.PartialAsync("_StatusBadge", report.Status)
+                            <!-- Footer -->
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                                <span class="text-xs text-slate-500">@report.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-@(statusColor)-100 text-@(statusColor)-800">
+                                    @switch (report.Status)
+                                    {
+                                        case "OPEN":
+                                            <text>Mở</text>
+                                            break;
+                                        case "IN_REVIEW":
+                                            <text>Đang xem xét</text>
+                                            break;
+                                        case "RESOLVED":
+                                            <text>Đã xử lý</text>
+                                            break;
+                                        case "REJECTED":
+                                            <text>Đã từ chối</text>
+                                            break;
+                                        default:
+                                            @report.Status
+                                            break;
+                                    }
+                                </span>
+                            </div>
                         </div>
-                        <div class="card-footer bg-transparent">
-                            <a asp-action="ReportDetail" asp-route-id="@report.Id" class="btn btn-sm btn-primary w-100">
-                                <i class="bi bi-eye"></i> Xem chi tiết
+                        
+                        <!-- Action Button -->
+                        <div class="px-6 pb-6">
+                            <a asp-action="ReportDetail" asp-route-id="@report.Id"
+                               class="block w-full text-center bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white font-semibold py-3 rounded-xl hover:shadow-lg transition-all duration-200">
+                                <span class="flex items-center justify-center space-x-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                    <span>Xem chi tiết</span>
+                                </span>
                             </a>
                         </div>
                     </div>
+                }
+            </div>
+        }
+        else
+        {
+            <!-- Empty State -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
+                <div class="max-w-md mx-auto">
+                    <div class="bg-slate-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2 font-heading">Không có báo cáo</h3>
+                    <p class="text-slate-600">Không có báo cáo nào trong danh sách này</p>
                 </div>
-            }
-        </div>
-    }
-    else
-    {
-        @await Html.PartialAsync("_EmptyState", ("Không có báo cáo nào", "bi-flag"))
-    }
+            </div>
+        }
+    </div>
 </div>
 
 @section Scripts {

@@ -46,7 +46,7 @@ namespace ViecNhanh.API.Controllers
                 PendingVerifications = items
             };
 
-            return View(viewModel);
+            return View("Staff/IdentityVerifications", viewModel);
         }
 
         [HttpGet("{id}")]
@@ -85,7 +85,7 @@ namespace ViecNhanh.API.Controllers
                 }).ToList()
             };
 
-            return View(viewModel);
+            return View("Staff/IdentityVerificationDetail", viewModel);
         }
 
         [HttpPost("{id}/Approve")]

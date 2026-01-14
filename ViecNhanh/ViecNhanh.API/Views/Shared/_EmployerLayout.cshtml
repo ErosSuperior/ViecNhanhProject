@@ -1,58 +1,59 @@
 @{
     Layout = "_Layout";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 }
 
-@section Styles {
-    <style>
-        .employer-sidebar {
-            background: var(--vn-bg-secondary);
-            border-right: 1px solid var(--vn-border);
-            min-height: calc(100vh - 56px);
-        }
-        .employer-nav-link {
-            color: var(--vn-text-secondary);
-            padding: 0.75rem 1rem;
-            border-radius: var(--vn-radius-sm);
-            transition: all 0.2s;
-        }
-        .employer-nav-link:hover,
-        .employer-nav-link.active {
-            background: var(--vn-primary);
-            color: white;
-        }
-    </style>
-}
-
-<div class="container-fluid">
-    <div class="row">
-        <aside class="col-md-3 col-lg-2 employer-sidebar p-3">
-            <nav class="nav flex-column">
-                <a class="nav-link employer-nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")" 
-                   asp-controller="Employer" asp-action="Dashboard">
-                    <i class="bi bi-speedometer2"></i> Dashboard
-                </a>
-                <a class="nav-link employer-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "EmployerJobs" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" 
-                   asp-controller="EmployerJobs" asp-action="Index">
-                    <i class="bi bi-briefcase"></i> Việc làm của tôi
-                </a>
-                <a class="nav-link employer-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "EmployerJobs" && ViewContext.RouteData.Values["action"]?.ToString() == "Create" ? "active" : "")" 
-                   asp-controller="EmployerJobs" asp-action="Create">
-                    <i class="bi bi-plus-circle"></i> Đăng việc mới
-                </a>
-                <a class="nav-link employer-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "EmployerProfile" ? "active" : "")" 
-                   asp-controller="EmployerProfile" asp-action="Index">
-                    <i class="bi bi-building"></i> Hồ sơ doanh nghiệp
-                </a>
-                <a class="nav-link employer-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Subscription" ? "active" : "")" 
-                   asp-controller="Subscription" asp-action="Index">
-                    <i class="bi bi-credit-card"></i> Gói đăng ký
-                </a>
-            </nav>
-        </aside>
-        <main class="col-md-9 col-lg-10 py-4">
-            @RenderBody()
-        </main>
-    </div>
+<div class="flex min-h-[calc(100vh-64px)]">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-slate-200 hidden lg:block flex-shrink-0">
+        <nav class="p-4 space-y-2">
+            <a href="@Url.Action("Dashboard", "Employer")" 
+               class="flex items-center px-4 py-3 rounded-xl font-medium transition-all @(currentAction == "Dashboard" && currentController == "Employer" ? "bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white shadow-lg" : "text-slate-600 hover:bg-slate-100")">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                </svg>
+                Dashboard
+            </a>
+            
+            <a href="@Url.Action("Index", "EmployerJobs")" 
+               class="flex items-center px-4 py-3 rounded-xl font-medium transition-all @(currentController == "EmployerJobs" && currentAction == "Index" ? "bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white shadow-lg" : "text-slate-600 hover:bg-slate-100")">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+                Việc làm của tôi
+            </a>
+            
+            <a href="@Url.Action("Create", "EmployerJobs")" 
+               class="flex items-center px-4 py-3 rounded-xl font-medium transition-all @(currentController == "EmployerJobs" && currentAction == "Create" ? "bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white shadow-lg" : "text-slate-600 hover:bg-slate-100")">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                Đăng việc mới
+            </a>
+            
+            <a href="@Url.Action("Index", "EmployerProfile")" 
+               class="flex items-center px-4 py-3 rounded-xl font-medium transition-all @(currentController == "EmployerProfile" ? "bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white shadow-lg" : "text-slate-600 hover:bg-slate-100")">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                </svg>
+                Hồ sơ doanh nghiệp
+            </a>
+            
+            <a href="@Url.Action("Index", "Subscription")" 
+               class="flex items-center px-4 py-3 rounded-xl font-medium transition-all @(currentController == "Subscription" ? "bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white shadow-lg" : "text-slate-600 hover:bg-slate-100")">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                </svg>
+                Gói đăng ký
+            </a>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="flex-1 overflow-auto">
+        @RenderBody()
+    </main>
 </div>
 
 @section Scripts {

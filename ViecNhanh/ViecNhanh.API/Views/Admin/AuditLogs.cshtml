@@ -1,140 +1,181 @@
 @{
     ViewData["Title"] = "Audit Logs";
+    Layout = "_Layout";
     var logs = ViewBag.Logs as List<dynamic>;
 }
 
-<style>
-    .filter-bar {
-        background: white;
-        border-radius: 0.5rem;
-        padding: 1.5rem;
-        margin-bottom: 1.5rem;
-        border: 1px solid var(--bs-border-color);
-    }
-    .log-table {
-        width: 100%;
-    }
-    .log-table thead th {
-        background: var(--bs-light);
-        font-weight: 600;
-        padding: 0.875rem 1rem;
-        border-bottom: 2px solid var(--bs-border-color);
-    }
-    .log-table tbody td {
-        padding: 1rem;
-        vertical-align: top;
-    }
-    .log-table tbody tr {
-        transition: background-color 200ms ease;
-    }
-    .log-table tbody tr:hover {
-        background: rgba(var(--bs-primary-rgb), 0.05);
-    }
-    .action-badge {
-        display: inline-block;
-        padding: 0.25rem 0.625rem;
-        border-radius: 0.375rem;
-        font-size: 0.75rem;
-        font-weight: 600;
-        text-transform: uppercase;
-    }
-    .action-user { background: #fff3e0; color: #f57c00; }
-    .action-job { background: #e3f2fd; color: #1976d2; }
-    .action-coupon { background: #f3e5f5; color: #7b1fa2; }
-    .action-verification { background: #e8f5e9; color: #2e7d32; }
-    .action-plan { background: #fce4ec; color: #c2185b; }
-    .timestamp {
-        font-size: 0.875rem;
-        color: var(--bs-secondary);
-    }
-</style>
-
-<div class="container-fluid py-4">
-    <div class="mb-4">
-        <h2 class="mb-1">Audit Logs</h2>
-        <p class="text-muted mb-0">Track all admin and staff actions in the system</p>
-    </div>
-
-    <!-- Filters -->
-    <div class="filter-bar">
-        <form method="get" class="row g-3">
-            <div class="col-md-3">
-                <label class="form-label">Action Type</label>
-                <select class="form-select cursor-pointer" name="action">
-                    <option value="">All Actions</option>
-                    <option>USER_SUSPENDED</option>
-                    <option>JOB_BLOCKED</option>
-                    <option>COUPON_CREATED</option>
-                    <option>VERIFICATION_APPROVED</option>
-                    <option>PLAN_UPDATED</option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">User</label>
-                <input type="text" class="form-control" name="user" placeholder="Email or ID">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label">From Date</label>
-                <input type="date" class="form-control" name="from">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label">To Date</label>
-                <input type="date" class="form-control" name="to">
-            </div>
-            <div class="col-md-2 d-flex align-items-end">
-                <button type="submit" class="btn btn-primary w-100 cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-funnel" viewBox="0 0 16 16">
-                        <path d="M1.5 1.5A.5.5 0 0 1 2 1h12a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.128.334L10 8.692V13.5a.5.5 0 0 1-.342.474l-3 1A.5.5 0 0 1 6 14.5V8.692L1.628 3.834A.5.5 0 0 1 1.5 3.5zm1 .5v1.308l4.372 4.858A.5.5 0 0 1 7 8.5v5.306l2-.666V8.5a.5.5 0 0 1 .128-.334L13.5 3.308V2z"/>
-                    </svg>
-                    Filter
-                </button>
-            </div>
-        </form>
-    </div>
-
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-0">
-            <table class="log-table">
-                <thead>
-                    <tr>
-                        <th style="width: 15%">Timestamp</th>
-                        <th style="width: 15%">User</th>
-                        <th style="width: 15%">Action</th>
-                        <th style="width: 10%">Entity</th>
-                        <th style="width: 35%">Details</th>
-                        <th style="width: 10%">IP Address</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var log in logs)
-                    {
-                        <tr>
-                            <td>
-                                <div class="timestamp">@log.Timestamp.ToString("dd MMM yyyy")</div>
-                                <div class="timestamp">@log.Timestamp.ToString("HH:mm:ss")</div>
-                            </td>
-                            <td>
-                                <small>@log.User</small>
-                            </td>
-                            <td>
-                                <span class="action-badge action-@(log.Action.ToString().Split('_')[0].ToLower())">
-                                    @log.Action
-                                </span>
-                            </td>
-                            <td>
-                                <div class="fw-semibold">@log.Entity</div>
-                                <small class="text-muted">ID: @log.EntityId</small>
-                            </td>
-                            <td>
-                                <small class="text-muted">@log.Details</small>
-                            </td>
-                            <td>
-                                <small class="text-muted">@log.IpAddress</small>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+<!-- Header -->
+<div class="bg-gradient-to-br from-primary via-accent to-sky-600 text-white rounded-xl p-8 mb-8 shadow-lg">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold mb-2 flex items-center gap-2">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                </svg>
+                Audit Logs
+            </h1>
+            <p class="text-sky-100">Theo dõi tất cả hoạt động của admin và staff trong hệ thống</p>
+        </div>
+        <div class="hidden lg:flex items-center gap-3 bg-white/20 backdrop-blur-sm rounded-lg px-4 py-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span class="font-medium">Security Tracking</span>
         </div>
     </div>
 </div>
+
+<!-- Filters -->
+<div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100 mb-8">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+        <div class="lg:col-span-1">
+            <label class="block text-sm font-medium text-slate-700 mb-2">Action Type</label>
+            <select class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors cursor-pointer text-slate-900" name="action">
+                <option value="">All Actions</option>
+                <option>USER_SUSPENDED</option>
+                <option>USER_REACTIVATED</option>
+                <option>JOB_BLOCKED</option>
+                <option>JOB_APPROVED</option>
+                <option>COUPON_CREATED</option>
+                <option>COUPON_DELETED</option>
+                <option>VERIFICATION_APPROVED</option>
+                <option>VERIFICATION_REJECTED</option>
+                <option>PLAN_UPDATED</option>
+                <option>PLAN_CREATED</option>
+            </select>
+        </div>
+
+        <div class="lg:col-span-1">
+            <label class="block text-sm font-medium text-slate-700 mb-2">User</label>
+            <input type="text" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors text-slate-900" name="user" placeholder="Email or ID">
+        </div>
+
+        <div class="lg:col-span-1">
+            <label class="block text-sm font-medium text-slate-700 mb-2">From Date</label>
+            <input type="date" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors text-slate-900" name="from">
+        </div>
+
+        <div class="lg:col-span-1">
+            <label class="block text-sm font-medium text-slate-700 mb-2">To Date</label>
+            <input type="date" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors text-slate-900" name="to">
+        </div>
+
+        <div class="lg:col-span-2 flex items-end">
+            <button type="submit" class="w-full bg-gradient-to-r from-accent to-sky-600 text-white px-6 py-2.5 rounded-lg font-medium hover:from-sky-700 hover:to-accent transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                </svg>
+                Apply Filters
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Logs Table -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="bg-slate-50 border-b border-slate-200">
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Timestamp</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">User</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Action</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Entity</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Details</th>
+                    <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">IP Address</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach (var log in logs)
+                {
+                    <tr class="hover:bg-slate-50 transition-colors duration-200">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-slate-900">@log.Timestamp.ToString("dd MMM yyyy")</div>
+                            <div class="text-xs text-slate-500">@log.Timestamp.ToString("HH:mm:ss")</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <div class="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-accent to-sky-600 rounded-full flex items-center justify-center text-white text-xs font-semibold">
+                                    @(log.User.ToString().Substring(0, 2).ToUpper())
+                                </div>
+                                <div class="text-sm text-slate-900 font-medium">@log.User</div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            @{
+                                var actionType = log.Action.ToString().Split('_')[0].ToLower();
+                                var badgeColors = new Dictionary<string, string> {
+                                    { "user", "bg-amber-100 text-amber-700" },
+                                    { "job", "bg-blue-100 text-blue-700" },
+                                    { "coupon", "bg-purple-100 text-purple-700" },
+                                    { "verification", "bg-emerald-100 text-emerald-700" },
+                                    { "plan", "bg-pink-100 text-pink-700" }
+                                };
+                                var badgeClass = badgeColors.ContainsKey(actionType) ? badgeColors[actionType] : "bg-slate-100 text-slate-700";
+                            }
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold @badgeClass">
+                                @log.Action
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm font-semibold text-slate-900">@log.Entity</div>
+                            <div class="text-xs text-slate-500">ID: @log.EntityId</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm text-slate-600 max-w-md">@log.Details</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+                                </svg>
+                                <span class="text-sm text-slate-600 font-mono">@log.IpAddress</span>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Empty State -->
+    @if (logs == null || !logs.Any())
+    {
+        <div class="py-16 text-center">
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-slate-100 rounded-full mb-4">
+                <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900 mb-2">No Audit Logs Found</h3>
+            <p class="text-slate-600">Không có log nào phù hợp với bộ lọc hiện tại</p>
+        </div>
+    }
+</div>
+
+<!-- Pagination (if needed) -->
+@if (logs != null && logs.Any())
+{
+    <div class="mt-8 flex items-center justify-between">
+        <div class="text-sm text-slate-600">
+            Showing <span class="font-semibold text-slate-900">@logs.Count</span> logs
+        </div>
+        <div class="flex items-center gap-2">
+            <button class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <div class="flex items-center gap-1">
+                <button class="px-4 py-2 bg-accent text-white rounded-lg font-medium cursor-pointer">1</button>
+                <button class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">2</button>
+                <button class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">3</button>
+            </div>
+            <button class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+}

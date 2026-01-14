@@ -1,218 +1,197 @@
 @{
-    ViewData["Title"] = "Deep Analytics";
+    ViewData["Title"] = "Phân tích chuyên sâu";
+    Layout = "_Layout";
 }
 
-<style>
-    .analytics-tabs {
-        display: flex;
-        gap: 0.5rem;
-        margin-bottom: 2rem;
-        border-bottom: 2px solid var(--bs-border-color);
-    }
-    .analytics-tab {
-        padding: 1rem 1.5rem;
-        cursor: pointer;
-        border: none;
-        background: transparent;
-        border-bottom: 3px solid transparent;
-        transition: all 200ms ease;
-        font-weight: 500;
-        color: var(--bs-secondary);
-    }
-    .analytics-tab:hover {
-        color: var(--bs-primary);
-    }
-    .analytics-tab.active {
-        color: var(--bs-primary);
-        border-bottom-color: var(--bs-primary);
-    }
-    .chart-card {
-        background: white;
-        border-radius: 0.5rem;
-        padding: 1.5rem;
-        margin-bottom: 1.5rem;
-        border: 1px solid var(--bs-border-color);
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    .chart-title {
-        font-size: 1.125rem;
-        font-weight: 600;
-        margin-bottom: 1rem;
-    }
-    .stat-card {
-        background: linear-gradient(135deg, var(--bs-primary), var(--bs-info));
-        color: white;
-        border-radius: 0.5rem;
-        padding: 1.5rem;
-        text-align: center;
-    }
-    .stat-number {
-        font-size: 2.5rem;
-        font-weight: 700;
-        margin-bottom: 0.25rem;
-    }
-    .stat-label {
-        font-size: 0.875rem;
-        opacity: 0.9;
-    }
-    .metric-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 0.75rem 0;
-        border-bottom: 1px solid var(--bs-border-color);
-    }
-    .metric-item:last-child {
-        border-bottom: none;
-    }
-    .metric-bar {
-        height: 8px;
-        background: var(--bs-light);
-        border-radius: 4px;
-        overflow: hidden;
-        margin-top: 0.5rem;
-    }
-    .metric-bar-fill {
-        height: 100%;
-        background: linear-gradient(90deg, var(--bs-primary), var(--bs-info));
-        transition: width 300ms ease;
-    }
-</style>
-
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="mb-1">Deep Analytics</h2>
-            <p class="text-muted mb-0">Comprehensive platform insights and trends</p>
-        </div>
-        <div>
-            <select class="form-select cursor-pointer" id="dateRange">
-                <option>Last 7 days</option>
-                <option selected>Last 30 days</option>
-                <option>Last 90 days</option>
-                <option>Last 12 months</option>
-            </select>
-        </div>
-    </div>
-
-    <!-- Tabs -->
-    <div class="analytics-tabs">
-        <button class="analytics-tab active" data-tab="overview">Overview</button>
-        <button class="analytics-tab" data-tab="users">Users</button>
-        <button class="analytics-tab" data-tab="jobs">Jobs</button>
-        <button class="analytics-tab" data-tab="revenue">Revenue</button>
-        <button class="analytics-tab" data-tab="performance">Performance</button>
-    </div>
-
-    <!-- Overview Tab -->
-    <div id="overview-content">
-        <!-- Key Metrics -->
-        <div class="row mb-4">
-            <div class="col-md-3 mb-3">
-                <div class="stat-card">
-                    <div class="stat-number">2,847</div>
-                    <div class="stat-label">Total Users</div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="stat-card" style="background: linear-gradient(135deg, #f57c00, #ff9800);">
-                    <div class="stat-number">1,523</div>
-                    <div class="stat-label">Active Jobs</div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="stat-card" style="background: linear-gradient(135deg, #2e7d32, #4caf50);">
-                    <div class="stat-number">8,456</div>
-                    <div class="stat-label">Applications</div>
-                </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="stat-card" style="background: linear-gradient(135deg, #c2185b, #e91e63);">
-                    <div class="stat-number">₫127M</div>
-                    <div class="stat-label">Monthly Revenue</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="row">
-            <!-- User Growth Chart -->
-            <div class="col-md-8 mb-3">
-                <div class="chart-card">
-                    <h3 class="chart-title">User Growth Trend</h3>
-                    <canvas id="userGrowthChart" height="80"></canvas>
-                </div>
-            </div>
-
-            <!-- Top Job Categories -->
-            <div class="col-md-4 mb-3">
-                <div class="chart-card">
-                    <h3 class="chart-title">Top Job Categories</h3>
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 rounded-2xl shadow-lg p-8 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-white/10 backdrop-blur-sm p-3 rounded-xl">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-3xl font-bold font-heading">Phân tích chuyên sâu</h1>
+                            <p class="text-sky-100 mt-1">Thông tin chi tiết và xu hướng nền tảng</p>
+                        </div>
+                    </div>
                     <div>
-                        <div class="metric-item">
-                            <span>IT & Software</span>
-                            <span class="fw-bold">485 jobs</span>
-                        </div>
-                        <div class="metric-bar">
-                            <div class="metric-bar-fill" style="width: 95%"></div>
-                        </div>
-
-                        <div class="metric-item">
-                            <span>Marketing</span>
-                            <span class="fw-bold">342 jobs</span>
-                        </div>
-                        <div class="metric-bar">
-                            <div class="metric-bar-fill" style="width: 70%"></div>
-                        </div>
-
-                        <div class="metric-item">
-                            <span>Sales</span>
-                            <span class="fw-bold">298 jobs</span>
-                        </div>
-                        <div class="metric-bar">
-                            <div class="metric-bar-fill" style="width: 60%"></div>
-                        </div>
-
-                        <div class="metric-item">
-                            <span>Customer Service</span>
-                            <span class="fw-bold">234 jobs</span>
-                        </div>
-                        <div class="metric-bar">
-                            <div class="metric-bar-fill" style="width: 48%"></div>
-                        </div>
-
-                        <div class="metric-item">
-                            <span>Finance</span>
-                            <span class="fw-bold">164 jobs</span>
-                        </div>
-                        <div class="metric-bar">
-                            <div class="metric-bar-fill" style="width: 33%"></div>
-                        </div>
+                        <select id="dateRange" class="bg-white/10 backdrop-blur-sm border border-white/20 text-white px-4 py-2 rounded-xl focus:outline-none cursor-pointer">
+                            <option value="7" class="text-slate-900">7 ngày qua</option>
+                            <option value="30" selected class="text-slate-900">30 ngày qua</option>
+                            <option value="90" class="text-slate-900">90 ngày qua</option>
+                            <option value="365" class="text-slate-900">12 tháng qua</option>
+                        </select>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="row">
-            <!-- Application Success Rate -->
-            <div class="col-md-4 mb-3">
-                <div class="chart-card">
-                    <h3 class="chart-title">Application Status Distribution</h3>
+        <!-- Tabs -->
+        <div class="mb-8 border-b border-slate-200">
+            <nav class="flex space-x-8" aria-label="Tabs">
+                <button data-tab="overview" class="analytics-tab active py-4 px-1 border-b-2 border-sky-500 font-medium text-sm text-sky-600">
+                    Tổng quan
+                </button>
+                <button data-tab="users" class="analytics-tab py-4 px-1 border-b-2 border-transparent font-medium text-sm text-slate-500 hover:text-slate-700 hover:border-slate-300">
+                    Người dùng
+                </button>
+                <button data-tab="jobs" class="analytics-tab py-4 px-1 border-b-2 border-transparent font-medium text-sm text-slate-500 hover:text-slate-700 hover:border-slate-300">
+                    Công việc
+                </button>
+                <button data-tab="revenue" class="analytics-tab py-4 px-1 border-b-2 border-transparent font-medium text-sm text-slate-500 hover:text-slate-700 hover:border-slate-300">
+                    Doanh thu
+                </button>
+                <button data-tab="performance" class="analytics-tab py-4 px-1 border-b-2 border-transparent font-medium text-sm text-slate-500 hover:text-slate-700 hover:border-slate-300">
+                    Hiệu suất
+                </button>
+            </nav>
+        </div>
+
+        <!-- Overview Tab Content -->
+        <div id="overview-content">
+            <!-- Key Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-gradient-to-br from-slate-900 to-sky-800 rounded-2xl p-6 text-white shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-white/10 p-3 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                            </svg>
+                        </div>
+                        <span class="text-sm text-sky-100">+12.5%</span>
+                    </div>
+                    <p class="text-4xl font-bold">2,847</p>
+                    <p class="text-sky-100 mt-1">Tổng người dùng</p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-6 text-white shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-white/10 p-3 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <span class="text-sm text-orange-100">+8.3%</span>
+                    </div>
+                    <p class="text-4xl font-bold">1,523</p>
+                    <p class="text-orange-100 mt-1">Việc làm đang tuyển</p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl p-6 text-white shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-white/10 p-3 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <span class="text-sm text-green-100">+23.1%</span>
+                    </div>
+                    <p class="text-4xl font-bold">8,456</p>
+                    <p class="text-green-100 mt-1">Đơn ứng tuyển</p>
+                </div>
+                
+                <div class="bg-gradient-to-br from-pink-500 to-rose-600 rounded-2xl p-6 text-white shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="bg-white/10 p-3 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <span class="text-sm text-rose-100">+15.7%</span>
+                    </div>
+                    <p class="text-4xl font-bold">₫127M</p>
+                    <p class="text-rose-100 mt-1">Doanh thu tháng</p>
+                </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- User Growth Chart -->
+                <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Xu hướng tăng trưởng người dùng</h3>
+                    <canvas id="userGrowthChart" height="100"></canvas>
+                </div>
+
+                <!-- Top Job Categories -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Ngành nghề phổ biến</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-sm text-slate-700">IT & Phần mềm</span>
+                                <span class="text-sm font-semibold text-slate-900">485 tin</span>
+                            </div>
+                            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-slate-900 to-sky-600 rounded-full" style="width: 95%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-sm text-slate-700">Marketing</span>
+                                <span class="text-sm font-semibold text-slate-900">342 tin</span>
+                            </div>
+                            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-slate-900 to-sky-600 rounded-full" style="width: 70%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-sm text-slate-700">Kinh doanh</span>
+                                <span class="text-sm font-semibold text-slate-900">298 tin</span>
+                            </div>
+                            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-slate-900 to-sky-600 rounded-full" style="width: 60%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-sm text-slate-700">Chăm sóc khách hàng</span>
+                                <span class="text-sm font-semibold text-slate-900">234 tin</span>
+                            </div>
+                            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-slate-900 to-sky-600 rounded-full" style="width: 48%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-sm text-slate-700">Tài chính</span>
+                                <span class="text-sm font-semibold text-slate-900">164 tin</span>
+                            </div>
+                            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-slate-900 to-sky-600 rounded-full" style="width: 33%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Application Status Distribution -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Trạng thái ứng tuyển</h3>
                     <canvas id="applicationStatusChart"></canvas>
                 </div>
-            </div>
 
-            <!-- Revenue by Plan -->
-            <div class="col-md-4 mb-3">
-                <div class="chart-card">
-                    <h3 class="chart-title">Revenue by Subscription Plan</h3>
+                <!-- Revenue by Plan -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Doanh thu theo gói</h3>
                     <canvas id="revenuePlanChart"></canvas>
                 </div>
-            </div>
 
-            <!-- Active Users Timeline -->
-            <div class="col-md-4 mb-3">
-                <div class="chart-card">
-                    <h3 class="chart-title">Daily Active Users (Last 7 Days)</h3>
+                <!-- Daily Active Users -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Người dùng hoạt động (7 ngày)</h3>
                     <canvas id="dauChart"></canvas>
                 </div>
             </div>
@@ -222,18 +201,33 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
+// Tab switching
+document.querySelectorAll('.analytics-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+        document.querySelectorAll('.analytics-tab').forEach(t => {
+            t.classList.remove('active', 'text-sky-600', 'border-sky-500');
+            t.classList.add('text-slate-500', 'border-transparent');
+        });
+        this.classList.add('active', 'text-sky-600', 'border-sky-500');
+        this.classList.remove('text-slate-500', 'border-transparent');
+    });
+});
+
 // User Growth Chart
 new Chart(document.getElementById('userGrowthChart'), {
     type: 'line',
     data: {
-        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+        labels: ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4', 'Tuần 5', 'Tuần 6'],
         datasets: [{
-            label: 'New Users',
+            label: 'Người dùng mới',
             data: [120, 185, 230, 278, 315, 387],
-            borderColor: '#1976d2',
-            backgroundColor: 'rgba(25, 118, 210, 0.1)',
+            borderColor: '#0369A1',
+            backgroundColor: 'rgba(3, 105, 161, 0.1)',
             fill: true,
-            tension: 0.4
+            tension: 0.4,
+            pointBackgroundColor: '#0369A1',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2
         }]
     },
     options: {
@@ -241,6 +235,15 @@ new Chart(document.getElementById('userGrowthChart'), {
         maintainAspectRatio: true,
         plugins: {
             legend: { display: false }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: { color: 'rgba(0,0,0,0.05)' }
+            },
+            x: {
+                grid: { display: false }
+            }
         }
     }
 });
@@ -249,15 +252,27 @@ new Chart(document.getElementById('userGrowthChart'), {
 new Chart(document.getElementById('applicationStatusChart'), {
     type: 'doughnut',
     data: {
-        labels: ['Accepted', 'Pending', 'Rejected'],
+        labels: ['Đã nhận', 'Đang chờ', 'Từ chối'],
         datasets: [{
             data: [32, 48, 20],
-            backgroundColor: ['#4caf50', '#ff9800', '#f44336']
+            backgroundColor: ['#10B981', '#F59E0B', '#EF4444'],
+            borderWidth: 0
         }]
     },
     options: {
         responsive: true,
-        maintainAspectRatio: true
+        maintainAspectRatio: true,
+        cutout: '65%',
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: { 
+                    usePointStyle: true, 
+                    padding: 20,
+                    font: { size: 12 }
+                }
+            }
+        }
     }
 });
 
@@ -268,12 +283,23 @@ new Chart(document.getElementById('revenuePlanChart'), {
         labels: ['PRO', 'PREMIUM', 'BASIC', 'FREE'],
         datasets: [{
             data: [45, 30, 20, 5],
-            backgroundColor: ['#1976d2', '#7b1fa2', '#f57c00', '#9e9e9e']
+            backgroundColor: ['#0F172A', '#0369A1', '#38BDF8', '#94A3B8'],
+            borderWidth: 0
         }]
     },
     options: {
         responsive: true,
-        maintainAspectRatio: true
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: { 
+                    usePointStyle: true, 
+                    padding: 20,
+                    font: { size: 12 }
+                }
+            }
+        }
     }
 });
 
@@ -281,11 +307,12 @@ new Chart(document.getElementById('revenuePlanChart'), {
 new Chart(document.getElementById('dauChart'), {
     type: 'bar',
     data: {
-        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        labels: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
         datasets: [{
-            label: 'Active Users',
+            label: 'Người hoạt động',
             data: [842, 956, 1023, 987, 1145, 756, 623],
-            backgroundColor: '#1976d2'
+            backgroundColor: 'rgba(3, 105, 161, 0.8)',
+            borderRadius: 6
         }]
     },
     options: {
@@ -293,16 +320,16 @@ new Chart(document.getElementById('dauChart'), {
         maintainAspectRatio: true,
         plugins: {
             legend: { display: false }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: { color: 'rgba(0,0,0,0.05)' }
+            },
+            x: {
+                grid: { display: false }
+            }
         }
     }
-});
-
-// Tab switching
-document.querySelectorAll('.analytics-tab').forEach(tab => {
-    tab.addEventListener('click', function() {
-        document.querySelectorAll('.analytics-tab').forEach(t => t.classList.remove('active'));
-        this.classList.add('active');
-        // In production, load different data for each tab
-    });
 });
 </script>

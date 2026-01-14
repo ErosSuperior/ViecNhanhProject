@@ -1,140 +1,225 @@
 @model ViecNhanh.API.ViewComponents.NavigationViewModel
 
-<nav class="navbar navbar-expand-lg navbar-light fixed-top floating-navbar">
-    <div class="container-fluid">
-        <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
-            <i class="bi bi-briefcase-fill text-primary"></i> ViecNhanh
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
-                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" asp-controller="Home" asp-action="Index">
-                        <i class="bi bi-house"></i> Trang chủ
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" asp-controller="Jobs" asp-action="Search">
-                        <i class="bi bi-search"></i> Tìm việc
-                    </a>
-                </li>
+<nav class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <!-- Logo -->
+            <a asp-controller="Home" asp-action="Index" class="flex items-center gap-2 text-slate-900 font-bold text-xl hover:text-sky-700 transition-colors">
+                <svg class="w-8 h-8 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                ViecNhanh
+            </a>
+            
+            <!-- Desktop Menu -->
+            <div class="hidden lg:flex items-center gap-1">
+                <a asp-controller="Home" asp-action="Index" 
+                   class="px-4 py-2 text-slate-600 hover:text-sky-700 hover:bg-sky-50 rounded-lg font-medium transition-colors flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                    </svg>
+                    Trang chủ
+                </a>
+                <a asp-controller="Jobs" asp-action="Search"
+                   class="px-4 py-2 text-slate-600 hover:text-sky-700 hover:bg-sky-50 rounded-lg font-medium transition-colors flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    Tìm việc
+                </a>
+                
                 @if (Model.IsAuthenticated && Model.UserRole == "EMPLOYER")
                 {
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="EmployerJobs" asp-action="Index">
-                            <i class="bi bi-briefcase"></i> Công việc của tôi
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="Applications" asp-action="Index">
-                            <i class="bi bi-file-earmark-text"></i> Ứng viên
-                        </a>
-                    </li>
+                    <a asp-controller="EmployerJobs" asp-action="Index"
+                       class="px-4 py-2 text-slate-600 hover:text-sky-700 hover:bg-sky-50 rounded-lg font-medium transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                        Công việc của tôi
+                    </a>
+                    <a asp-controller="Applications" asp-action="Index"
+                       class="px-4 py-2 text-slate-600 hover:text-sky-700 hover:bg-sky-50 rounded-lg font-medium transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        Ứng viên
+                    </a>
                 }
+                
                 @if (Model.IsAuthenticated && Model.UserRole == "JOB_SEEKER")
                 {
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="Applications" asp-action="Index">
-                            <i class="bi bi-file-earmark-text"></i> Ứng tuyển của tôi
-                        </a>
-                    </li>
+                    <a asp-controller="Applications" asp-action="Index"
+                       class="px-4 py-2 text-slate-600 hover:text-sky-700 hover:bg-sky-50 rounded-lg font-medium transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        Ứng tuyển của tôi
+                    </a>
                 }
+                
                 @if (Model.IsAuthenticated && (Model.UserRole == "STAFF" || Model.UserRole == "ADMIN"))
                 {
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="Staff" asp-action="Dashboard">
-                            <i class="bi bi-speedometer2"></i> Quản trị
-                        </a>
-                    </li>
+                    <a asp-controller="Staff" asp-action="Dashboard"
+                       class="px-4 py-2 text-slate-600 hover:text-sky-700 hover:bg-sky-50 rounded-lg font-medium transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        Quản trị
+                    </a>
                 }
-            </ul>
-            <ul class="navbar-nav">
+            </div>
+            
+            <!-- Right Side -->
+            <div class="flex items-center gap-3">
                 @if (Model.IsAuthenticated)
                 {
-                    <li class="nav-item position-relative">
-                        <a class="nav-link" asp-controller="Notifications" asp-action="Index">
-                            <i class="bi bi-bell fs-5"></i>
-                            @if (Model.UnreadNotificationCount > 0)
-                            {
-                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                    @(Model.UnreadNotificationCount > 99 ? "99+" : Model.UnreadNotificationCount.ToString())
-                                    <span class="visually-hidden">unread notifications</span>
-                                </span>
-                            }
-                        </a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" 
-                           data-bs-toggle="dropdown" aria-expanded="false">
+                    <!-- Notification Bell -->
+                    <a asp-controller="Notifications" asp-action="Index" class="relative p-2 text-slate-600 hover:text-sky-700 hover:bg-sky-50 rounded-lg transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        @if (Model.UnreadNotificationCount > 0)
+                        {
+                            <span class="absolute top-0 right-0 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full">
+                                @(Model.UnreadNotificationCount > 99 ? "99+" : Model.UnreadNotificationCount.ToString())
+                            </span>
+                        }
+                    </a>
+                    
+                    <!-- User Dropdown -->
+                    <div class="relative" x-data="{ open: false }">
+                        <button @@click="open = !open" class="flex items-center gap-2 px-3 py-2 text-slate-600 hover:text-sky-700 hover:bg-sky-50 rounded-lg transition-colors">
                             @if (!string.IsNullOrEmpty(Model.UserAvatar))
                             {
-                                <img src="@Model.UserAvatar" alt="Avatar" class="rounded-circle me-2" 
-                                     style="width: 32px; height: 32px; object-fit: cover;">
+                                <img src="@Model.UserAvatar" alt="Avatar" class="w-8 h-8 rounded-full object-cover ring-2 ring-slate-100" />
                             }
                             else
                             {
-                                <i class="bi bi-person-circle fs-5 me-2"></i>
+                                <div class="w-8 h-8 bg-gradient-to-br from-sky-500 to-sky-600 rounded-full flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                    </svg>
+                                </div>
                             }
-                            <span class="d-none d-lg-inline">@Model.UserName</span>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userDropdown">
-                            <li class="px-3 py-2 border-bottom">
-                                <small class="text-muted">@Model.UserRole</small>
-                            </li>
-                            <li>
-                                <a class="dropdown-item cursor-pointer" asp-controller="Dashboard" asp-action="Index">
-                                    <i class="bi bi-speedometer2 me-2"></i> Dashboard
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item cursor-pointer" asp-controller="Profile" asp-action="Index">
-                                    <i class="bi bi-person me-2"></i> Hồ sơ
-                                </a>
-                            </li>
+                            <span class="hidden lg:block font-medium">@Model.UserName</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        
+                        <div x-show="open" @@click.away="open = false" x-transition
+                             class="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
+                            <div class="px-4 py-2 border-b border-slate-100">
+                                <p class="text-xs text-slate-400">@Model.UserRole</p>
+                            </div>
+                            
+                            <a asp-controller="Dashboard" asp-action="Index" class="flex items-center gap-2 px-4 py-2.5 text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                </svg>
+                                Dashboard
+                            </a>
+                            <a asp-controller="Profile" asp-action="Index" class="flex items-center gap-2 px-4 py-2.5 text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                                Hồ sơ
+                            </a>
+                            
                             @if (Model.UserRole == "EMPLOYER")
                             {
-                                <li>
-                                    <a class="dropdown-item cursor-pointer" asp-controller="EmployerProfile" asp-action="Index">
-                                        <i class="bi bi-building me-2"></i> Hồ sơ doanh nghiệp
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item cursor-pointer" asp-controller="Subscription" asp-action="Index">
-                                        <i class="bi bi-credit-card me-2"></i> Gói dịch vụ
-                                    </a>
-                                </li>
+                                <a asp-controller="EmployerProfile" asp-action="Index" class="flex items-center gap-2 px-4 py-2.5 text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                    </svg>
+                                    Hồ sơ doanh nghiệp
+                                </a>
+                                <a asp-controller="Subscription" asp-action="Index" class="flex items-center gap-2 px-4 py-2.5 text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                                    </svg>
+                                    Gói dịch vụ
+                                </a>
                             }
-                            <li>
-                                <a class="dropdown-item cursor-pointer" asp-controller="Notifications" asp-action="Settings">
-                                    <i class="bi bi-gear me-2"></i> Cài đặt
-                                </a>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item cursor-pointer text-danger" asp-controller="Auth" asp-action="Logout">
-                                    <i class="bi bi-box-arrow-right me-2"></i> Đăng xuất
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
+                            
+                            <a asp-controller="Notifications" asp-action="Settings" class="flex items-center gap-2 px-4 py-2.5 text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                Cài đặt
+                            </a>
+                            
+                            <div class="border-t border-slate-100 my-2"></div>
+                            
+                            <a asp-controller="Auth" asp-action="Logout" class="flex items-center gap-2 px-4 py-2.5 text-red-600 hover:bg-red-50 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                </svg>
+                                Đăng xuất
+                            </a>
+                        </div>
+                    </div>
                 }
                 else
                 {
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="Auth" asp-action="Login">
-                            <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="btn btn-primary ms-2" asp-controller="Auth" asp-action="Register">
-                            <i class="bi bi-person-plus"></i> Đăng ký
-                        </a>
-                    </li>
+                    <a asp-controller="Auth" asp-action="Login" 
+                       class="px-4 py-2 text-slate-600 hover:text-sky-700 font-medium transition-colors hidden sm:block">
+                        Đăng nhập
+                    </a>
+                    <a asp-controller="Auth" asp-action="Register"
+                       class="px-5 py-2 bg-gradient-to-r from-sky-600 to-sky-700 text-white font-medium rounded-lg hover:from-sky-700 hover:to-sky-800 transition-all shadow-sm hover:shadow flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                        </svg>
+                        Đăng ký
+                    </a>
                 }
-            </ul>
+                
+                <!-- Mobile menu button -->
+                <button type="button" class="lg:hidden p-2 text-slate-600 hover:text-sky-700 hover:bg-sky-50 rounded-lg transition-colors"
+                        onclick="document.getElementById('mobileMenu').classList.toggle('hidden')">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200 bg-white">
+        <div class="px-4 py-4 space-y-2">
+            <a asp-controller="Home" asp-action="Index" class="flex items-center gap-2 px-4 py-3 text-slate-600 hover:text-sky-700 hover:bg-sky-50 rounded-lg font-medium transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+                Trang chủ
+            </a>
+            <a asp-controller="Jobs" asp-action="Search" class="flex items-center gap-2 px-4 py-3 text-slate-600 hover:text-sky-700 hover:bg-sky-50 rounded-lg font-medium transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                Tìm việc
+            </a>
+            
+            @if (!Model.IsAuthenticated)
+            {
+                <div class="pt-4 border-t border-slate-100 space-y-2">
+                    <a asp-controller="Auth" asp-action="Login" class="flex items-center justify-center gap-2 px-4 py-3 text-slate-600 border border-slate-300 rounded-lg font-medium hover:bg-slate-50 transition-colors">
+                        Đăng nhập
+                    </a>
+                    <a asp-controller="Auth" asp-action="Register" class="flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-sky-600 to-sky-700 text-white rounded-lg font-medium hover:from-sky-700 hover:to-sky-800 transition-all">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                        </svg>
+                        Đăng ký
+                    </a>
+                </div>
+            }
         </div>
     </div>
 </nav>
+
+<!-- Spacer for fixed nav -->
+<div class="h-16"></div>

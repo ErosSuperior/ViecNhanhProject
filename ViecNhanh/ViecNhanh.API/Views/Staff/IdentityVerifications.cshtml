@@ -4,50 +4,164 @@
     Layout = "_Layout";
 }
 
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Xác minh CCCD</h1>
-        <a asp-controller="Staff" asp-action="Dashboard" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Quay lại
+<!-- Header -->
+<div class="bg-gradient-to-br from-primary via-accent to-sky-600 text-white rounded-xl p-8 mb-8 shadow-lg">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold mb-2 flex items-center gap-2">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
+                </svg>
+                Xác minh CCCD
+            </h1>
+            <p class="text-sky-100">Kiểm duyệt và phê duyệt giấy tờ định danh người dùng</p>
+        </div>
+        <a asp-controller="Staff" asp-action="Dashboard" class="hidden md:flex items-center gap-2 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white px-4 py-2 rounded-lg transition-all duration-300 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Quay lại
         </a>
     </div>
+</div>
 
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+<!-- Success Message -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-4 mb-6 flex items-start gap-3">
+        <svg class="w-6 h-6 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <div class="flex-1">
+            <p class="font-medium">@TempData["SuccessMessage"]</p>
         </div>
-    }
+        <button onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-800 transition-colors cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+    </div>
+}
 
-    @if (Model.PendingVerifications.Any())
-    {
-        <div class="table-responsive">
-            <table class="table table-hover">
+@if (Model.PendingVerifications.Any())
+{
+    <!-- Stats Banner -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 mb-8">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="flex items-center justify-center w-12 h-12 bg-amber-100 rounded-lg">
+                    <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-sm text-slate-600">Yêu cầu đang chờ</div>
+                    <div class="text-2xl font-bold text-slate-900">@Model.PendingVerifications.Count</div>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center gap-6">
+                <div class="text-center">
+                    <div class="text-sm text-slate-600">Thời gian chờ TB</div>
+                    <div class="text-lg font-semibold text-slate-900">
+                        @if (Model.PendingVerifications.Any())
+                        {
+                            var avgMinutes = Model.PendingVerifications.Average(v => (DateTime.Now - v.CreatedAt).TotalMinutes);
+                            if (avgMinutes < 60)
+                            {
+                                @($"{avgMinutes:0} phút")
+                            }
+                            else
+                            {
+                                @($"{avgMinutes / 60:0.1} giờ")
+                            }
+                        }
+                        else
+                        {
+                            @("0 phút")
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verifications Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
                 <thead>
-                    <tr>
-                        <th>Họ tên</th>
-                        <th>Email</th>
-                        <th>CCCD (masked)</th>
-                        <th>Nộp hồ sơ</th>
-                        <th>Thời gian chờ</th>
-                        <th>Số tài liệu</th>
-                        <th>Thao tác</th>
+                    <tr class="bg-slate-50 border-b border-slate-200">
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Người dùng</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Email</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">CCCD</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Nộp hồ sơ</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Thời gian chờ</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Tài liệu</th>
+                        <th class="px-6 py-4 text-right text-xs font-semibold text-slate-700 uppercase tracking-wider">Thao tác</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="divide-y divide-slate-100">
                     @foreach (var item in Model.PendingVerifications)
                     {
-                        <tr>
-                            <td><strong>@item.FullName</strong></td>
-                            <td>@item.UserEmail</td>
-                            <td>@item.CccdMasked</td>
-                            <td>@item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
-                            <td><span class="badge bg-warning">@item.WaitTime</span></td>
-                            <td>@item.DocumentCount</td>
-                            <td>
-                                <a asp-action="IdentityVerificationDetail" asp-route-id="@item.Id" class="btn btn-sm btn-primary">
-                                    <i class="bi bi-eye"></i> Xem chi tiết
+                        <tr class="hover:bg-slate-50 transition-colors duration-200">
+                            <!-- User -->
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-accent to-sky-600 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                                        @(item.FullName.Substring(0, Math.Min(2, item.FullName.Length)).ToUpper())
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-semibold text-slate-900">@item.FullName</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Email -->
+                            <td class="px-6 py-4">
+                                <span class="text-sm text-slate-700">@item.UserEmail</span>
+                            </td>
+
+                            <!-- CCCD Masked -->
+                            <td class="px-6 py-4">
+                                <span class="font-mono text-sm text-slate-600 bg-slate-50 px-2 py-1 rounded">@item.CccdMasked</span>
+                            </td>
+
+                            <!-- Submitted Date -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-slate-900">@item.CreatedAt.ToString("dd/MM/yyyy")</div>
+                                <div class="text-xs text-slate-500">@item.CreatedAt.ToString("HH:mm")</div>
+                            </td>
+
+                            <!-- Wait Time -->
+                            <td class="px-6 py-4">
+                                @{
+                                    var waitMinutes = (DateTime.Now - item.CreatedAt).TotalMinutes;
+                                    var badgeClass = waitMinutes > 1440 ? "bg-red-100 text-red-700" : waitMinutes > 480 ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700";
+                                }
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold @badgeClass">
+                                    @item.WaitTime
+                                </span>
+                            </td>
+
+                            <!-- Document Count -->
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                    </svg>
+                                    <span class="text-sm font-medium text-slate-900">@item.DocumentCount</span>
+                                </div>
+                            </td>
+
+                            <!-- Actions -->
+                            <td class="px-6 py-4 text-right">
+                                <a asp-action="IdentityVerificationDetail" asp-route-id="@item.Id" 
+                                   class="inline-flex items-center gap-2 bg-gradient-to-r from-accent to-sky-600 text-white px-4 py-2 rounded-lg font-medium hover:from-sky-700 hover:to-accent transition-all duration-300 shadow-md hover:shadow-lg cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                    Xem chi tiết
                                 </a>
                             </td>
                         </tr>
@@ -55,9 +169,18 @@
                 </tbody>
             </table>
         </div>
-    }
-    else
-    {
-        @await Html.PartialAsync("_EmptyState", ("Không có yêu cầu xác minh nào đang chờ", "bi-check-circle"))
-    }
-</div>
+    </div>
+}
+else
+{
+    <!-- Empty State -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-100 py-16 text-center">
+        <div class="inline-flex items-center justify-center w-24 h-24 bg-emerald-100 rounded-full mb-6">
+            <svg class="w-12 h-12 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <h3 class="text-xl font-semibold text-slate-900 mb-2">Không có yêu cầu xác minh nào đang chờ</h3>
+        <p class="text-slate-600">Tất cả yêu cầu xác minh CCCD đã được xử lý</p>
+    </div>
+}

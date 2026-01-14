@@ -1,142 +1,144 @@
 @model ViecNhanh.API.ViewModels.Admin.NotificationTemplateDetailViewModel
-
 @{
-    ViewData["Title"] = "Edit Template: " + Model.TemplateName;
+    ViewData["Title"] = "Chỉnh sửa mẫu: " + Model.TemplateName;
+    Layout = "_Layout";
 }
 
-<style>
-    .form-section {
-        background: white;
-        border-radius: 0.5rem;
-        padding: 1.5rem;
-        margin-bottom: 1.5rem;
-        border: 1px solid var(--bs-border-color);
-    }
-    .form-section-title {
-        font-size: 1.125rem;
-        font-weight: 600;
-        margin-bottom: 1.25rem;
-        padding-bottom: 0.75rem;
-        border-bottom: 2px solid var(--bs-light);
-    }
-    .variable-chip {
-        display: inline-block;
-        background: var(--bs-light);
-        padding: 0.375rem 0.75rem;
-        border-radius: 0.375rem;
-        font-family: 'Courier New', monospace;
-        font-size: 0.875rem;
-        margin: 0.25rem;
-        cursor: pointer;
-        transition: all 200ms ease;
-    }
-    .variable-chip:hover {
-        background: var(--bs-primary);
-        color: white;
-    }
-    .editor-toolbar {
-        background: var(--bs-light);
-        padding: 0.5rem;
-        border-radius: 0.375rem 0.375rem 0 0;
-        border: 1px solid var(--bs-border-color);
-        border-bottom: none;
-    }
-    .form-control {
-        transition: border-color 200ms ease, box-shadow 200ms ease;
-    }
-    .form-control:focus {
-        border-color: var(--bs-primary);
-        box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.15);
-    }
-</style>
-
-<div class="container py-4" style="max-width: 900px;">
-    <div class="d-flex align-items-center mb-4">
-        <a href="@Url.Action("Index")" class="btn btn-link text-decoration-none cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
-                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Back Link -->
+        <a href="@Url.Action("Index")" class="inline-flex items-center text-sky-700 hover:text-sky-800 font-medium mb-6 cursor-pointer">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
             </svg>
-            Back to Templates
+            Quay lại danh sách
         </a>
-    </div>
 
-    <h2 class="mb-1">@ViewData["Title"]</h2>
-    <p class="text-muted mb-4">Template Key: <code>@Model.TemplateKey</code></p>
-
-    <form method="post" action="@Url.Action("Save", new { key = Model.TemplateKey })">
-        @Html.AntiForgeryToken()
-
-        <!-- Subject (Email only) -->
-        @if (Model.Channel == "EMAIL")
-        {
-            <div class="form-section">
-                <h3 class="form-section-title">Email Subject</h3>
-                <input type="text" 
-                       class="form-control" 
-                       name="Subject" 
-                       value="@Model.Subject"
-                       placeholder="Subject line"
-                       required>
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 rounded-2xl shadow-lg p-8 text-white">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-white/10 backdrop-blur-sm p-3 rounded-xl">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold font-heading">@Model.TemplateName</h1>
+                        <p class="text-sky-100 mt-1">
+                            Template Key: <code class="bg-white/10 px-2 py-0.5 rounded">@Model.TemplateKey</code>
+                        </p>
+                    </div>
+                </div>
             </div>
-        }
+        </div>
 
-        <!-- Template Body -->
-        <div class="form-section">
-            <h3 class="form-section-title">Template Content</h3>
-            
-            <div class="editor-toolbar">
-                <small class="text-muted fw-semibold">Available Variables (click to copy):</small>
-                <div class="mt-2">
-                    @foreach (var variable in Model.AvailableVariables)
-                    {
-                        <span class="variable-chip" onclick="copyToClipboard('@variable')" title="Click to copy">
-                            @variable
-                        </span>
-                    }
+        <form method="post" action="@Url.Action("Save", new { key = Model.TemplateKey })">
+            @Html.AntiForgeryToken()
+
+            <!-- Subject (Email only) -->
+            @if (Model.Channel == "EMAIL")
+            {
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-slate-900 pb-4 border-b border-slate-100 mb-6">Tiêu đề Email</h3>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2" for="Subject">
+                            Tiêu đề <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" 
+                               id="Subject"
+                               name="Subject" 
+                               value="@Model.Subject"
+                               placeholder="Nhập tiêu đề email..."
+                               required
+                               class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all">
+                    </div>
+                </div>
+            }
+
+            <!-- Template Content -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                <h3 class="text-lg font-semibold text-slate-900 pb-4 border-b border-slate-100 mb-6">Nội dung mẫu</h3>
+                
+                <!-- Variables Section -->
+                <div class="bg-slate-50 rounded-xl p-4 mb-4">
+                    <p class="text-sm font-medium text-slate-700 mb-3">
+                        <svg class="w-4 h-4 inline-block mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                        </svg>
+                        Biến có sẵn (nhấn để sao chép):
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach (var variable in Model.AvailableVariables)
+                        {
+                            <button type="button"
+                                    onclick="copyToClipboard('@variable')"
+                                    class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-sm font-mono text-slate-700 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-700 transition-colors cursor-pointer">
+                                @variable
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <!-- Editor -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2" for="Body">
+                        Nội dung <span class="text-red-500">*</span>
+                    </label>
+                    <textarea id="Body"
+                              name="Body" 
+                              rows="14"
+                              placeholder="Nhập nội dung mẫu..."
+                              required
+                              class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all font-mono text-sm">@Model.Body</textarea>
                 </div>
             </div>
 
-            <textarea class="form-control" 
-                      name="Body" 
-                      rows="12"
-                      style="border-radius: 0 0 0.375rem 0.375rem; font-family: 'Courier New', monospace;"
-                      placeholder="Template content..."
-                      required>@Model.Body</textarea>
-        </div>
-
-        <!-- Status -->
-        <div class="form-section">
-            <div class="form-check form-switch">
-                <input class="form-check-input cursor-pointer" 
-                       type="checkbox" 
-                       role="switch"
-                       name="IsActive" 
-                       value="true"
-                       @(Model.IsActive ? "checked" : "")>
-                <label class="form-check-label cursor-pointer">
-                    Active (template will be used for notifications)
-                </label>
+            <!-- Status -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                <div class="flex items-center">
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" 
+                               name="IsActive" 
+                               value="true"
+                               @(Model.IsActive ? "checked" : "")
+                               class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-sky-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-600"></div>
+                        <span class="ms-3 text-sm font-medium text-slate-700">Hoạt động (mẫu sẽ được sử dụng để gửi thông báo)</span>
+                    </label>
+                </div>
             </div>
-        </div>
 
-        <!-- Actions -->
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary cursor-pointer">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
-                    <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/>
-                </svg>
-                Save Template
-            </button>
-            <a href="@Url.Action("Index")" class="btn btn-outline-secondary cursor-pointer">Cancel</a>
-        </div>
-    </form>
+            <!-- Actions -->
+            <div class="flex items-center space-x-4">
+                <button type="submit" 
+                        class="bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white font-semibold py-3 px-8 rounded-xl hover:shadow-lg transition-all duration-200 flex items-center cursor-pointer">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    Lưu mẫu
+                </button>
+                <a href="@Url.Action("Index")" 
+                   class="bg-white border border-slate-300 text-slate-700 font-semibold py-3 px-8 rounded-xl hover:bg-slate-50 transition-all duration-200 cursor-pointer">
+                    Hủy
+                </a>
+            </div>
+        </form>
+    </div>
 </div>
 
 <script>
 function copyToClipboard(text) {
     navigator.clipboard.writeText(text).then(function() {
-        // Optional: Show toast notification
-        console.log('Copied:', text);
+        // Show temporary tooltip or change button appearance
+        const btn = event.target;
+        const originalText = btn.textContent;
+        btn.textContent = '✓ Đã sao chép';
+        btn.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-300');
+        setTimeout(() => {
+            btn.textContent = originalText;
+            btn.classList.remove('bg-emerald-50', 'text-emerald-700', 'border-emerald-300');
+        }, 1500);
     });
 }
 </script>

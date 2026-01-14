@@ -1,0 +1,398 @@
+@model ViecNhanh.API.ViewModels.Profile.VerifyIdentityViewModel
+@{
+    ViewData["Title"] = "Xác minh danh tính";
+    Layout = "_Layout";
+}
+
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 py-8">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="flex items-center space-x-4 mb-8">
+            <div class="bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 p-3 rounded-xl">
+                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900 font-heading">Xác minh danh tính</h1>
+                <p class="text-slate-500">Hoàn tất xác minh để tăng độ tin cậy</p>
+            </div>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between">
+                @for (int step = 1; step <= Model.TotalSteps; step++)
+                {
+                    var isActive = step == Model.CurrentStep;
+                    var isCompleted = step < Model.CurrentStep;
+                    
+                    <div class="flex-1 @(step < Model.TotalSteps ? "relative" : "")">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold
+                                        @(isCompleted ? "bg-emerald-500 text-white" : isActive ? "bg-sky-600 text-white" : "bg-slate-200 text-slate-500")">
+                                @if (isCompleted)
+                                {
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                }
+                                else
+                                {
+                                    @step
+                                }
+                            </div>
+                            @if (step < Model.TotalSteps)
+                            {
+                                <div class="flex-1 h-1 mx-2 @(isCompleted ? "bg-emerald-500" : "bg-slate-200")"></div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="flex justify-between mt-2">
+                <span class="text-xs text-slate-500">Giới thiệu</span>
+                <span class="text-xs text-slate-500">Tải ảnh</span>
+                <span class="text-xs text-slate-500">Thông tin</span>
+                <span class="text-xs text-slate-500">Xác nhận</span>
+                <span class="text-xs text-slate-500">Hoàn tất</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+            @if (Model.CurrentStep == 1)
+            {
+                <!-- Step 1: Introduction -->
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-sky-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-10 h-10 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-xl font-bold text-slate-900 mb-4">Xác minh danh tính của bạn</h2>
+                    <p class="text-slate-600 mb-6">
+                        Để đảm bảo an toàn cho cộng đồng, chúng tôi cần xác minh danh tính của bạn thông qua CCCD/CMND.
+                        Thông tin của bạn sẽ được bảo mật tuyệt đối.
+                    </p>
+                    
+                    <div class="grid md:grid-cols-3 gap-4 mb-8 text-left">
+                        <div class="p-4 bg-slate-50 rounded-xl">
+                            <div class="w-10 h-10 bg-sky-100 rounded-lg flex items-center justify-center mb-3">
+                                <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="font-semibold text-slate-900 mb-1">Chụp CCCD</h3>
+                            <p class="text-sm text-slate-500">Mặt trước và sau của CCCD</p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl">
+                            <div class="w-10 h-10 bg-sky-100 rounded-lg flex items-center justify-center mb-3">
+                                <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="font-semibold text-slate-900 mb-1">Ảnh chân dung</h3>
+                            <p class="text-sm text-slate-500">Chụp ảnh chân dung rõ mặt</p>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-xl">
+                            <div class="w-10 h-10 bg-sky-100 rounded-lg flex items-center justify-center mb-3">
+                                <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="font-semibold text-slate-900 mb-1">Xác nhận</h3>
+                            <p class="text-sm text-slate-500">Kiểm tra và xác nhận thông tin</p>
+                        </div>
+                    </div>
+                    
+                    <a href="@Url.Action("Index", new { step = 2 })" 
+                       class="inline-flex items-center bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white font-semibold py-3 px-8 rounded-xl hover:shadow-lg transition-all duration-200">
+                        Bắt đầu xác minh
+                        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </a>
+                </div>
+            }
+            else if (Model.CurrentStep == 2)
+            {
+                <!-- Step 2: Upload Documents -->
+                <h2 class="text-xl font-bold text-slate-900 mb-6">Tải ảnh giấy tờ</h2>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- CCCD Front -->
+                    <div class="upload-area" data-type="CCCD_FRONT">
+                        <div class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-sky-500 transition-colors cursor-pointer" 
+                             onclick="document.getElementById('file_CCCD_FRONT').click()">
+                            @if (!string.IsNullOrEmpty(Model.FileUploads?.CccdFrontUrl))
+                            {
+                                <img src="@Model.FileUploads.CccdFrontUrl" alt="CCCD Front" class="w-full h-32 object-cover rounded-lg mb-2" />
+                                <p class="text-emerald-600 text-sm font-medium">✓ Đã tải lên</p>
+                            }
+                            else
+                            {
+                                <svg class="w-12 h-12 text-slate-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                <p class="text-slate-700 font-medium">Mặt trước CCCD</p>
+                                <p class="text-slate-500 text-sm">Kéo thả hoặc click để tải</p>
+                            }
+                            <input type="file" id="file_CCCD_FRONT" class="hidden" accept="image/*" onchange="uploadDocument(this, 'CCCD_FRONT')">
+                        </div>
+                    </div>
+                    
+                    <!-- CCCD Back -->
+                    <div class="upload-area" data-type="CCCD_BACK">
+                        <div class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-sky-500 transition-colors cursor-pointer"
+                             onclick="document.getElementById('file_CCCD_BACK').click()">
+                            @if (!string.IsNullOrEmpty(Model.FileUploads?.CccdBackUrl))
+                            {
+                                <img src="@Model.FileUploads.CccdBackUrl" alt="CCCD Back" class="w-full h-32 object-cover rounded-lg mb-2" />
+                                <p class="text-emerald-600 text-sm font-medium">✓ Đã tải lên</p>
+                            }
+                            else
+                            {
+                                <svg class="w-12 h-12 text-slate-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                <p class="text-slate-700 font-medium">Mặt sau CCCD</p>
+                                <p class="text-slate-500 text-sm">Kéo thả hoặc click để tải</p>
+                            }
+                            <input type="file" id="file_CCCD_BACK" class="hidden" accept="image/*" onchange="uploadDocument(this, 'CCCD_BACK')">
+                        </div>
+                    </div>
+                    
+                    <!-- Portrait -->
+                    <div class="upload-area" data-type="PORTRAIT">
+                        <div class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-sky-500 transition-colors cursor-pointer"
+                             onclick="document.getElementById('file_PORTRAIT').click()">
+                            @if (!string.IsNullOrEmpty(Model.FileUploads?.PortraitUrl))
+                            {
+                                <img src="@Model.FileUploads.PortraitUrl" alt="Portrait" class="w-full h-32 object-cover rounded-lg mb-2" />
+                                <p class="text-emerald-600 text-sm font-medium">✓ Đã tải lên</p>
+                            }
+                            else
+                            {
+                                <svg class="w-12 h-12 text-slate-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                                <p class="text-slate-700 font-medium">Ảnh chân dung</p>
+                                <p class="text-slate-500 text-sm">Nhìn thẳng, rõ mặt</p>
+                            }
+                            <input type="file" id="file_PORTRAIT" class="hidden" accept="image/*" onchange="uploadDocument(this, 'PORTRAIT')">
+                        </div>
+                    </div>
+                    
+                    <!-- Selfie -->
+                    <div class="upload-area" data-type="SELFIE">
+                        <div class="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:border-sky-500 transition-colors cursor-pointer"
+                             onclick="document.getElementById('file_SELFIE').click()">
+                            @if (!string.IsNullOrEmpty(Model.FileUploads?.SelfieUrl))
+                            {
+                                <img src="@Model.FileUploads.SelfieUrl" alt="Selfie" class="w-full h-32 object-cover rounded-lg mb-2" />
+                                <p class="text-emerald-600 text-sm font-medium">✓ Đã tải lên</p>
+                            }
+                            else
+                            {
+                                <svg class="w-12 h-12 text-slate-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                <p class="text-slate-700 font-medium">Ảnh selfie cầm CCCD</p>
+                                <p class="text-slate-500 text-sm">Cầm CCCD bên cạnh khuôn mặt</p>
+                            }
+                            <input type="file" id="file_SELFIE" class="hidden" accept="image/*" onchange="uploadDocument(this, 'SELFIE')">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between mt-8">
+                    <a href="@Url.Action("Index", new { step = 1 })" class="text-slate-600 hover:text-slate-900 font-medium">
+                        ← Quay lại
+                    </a>
+                    <a href="@Url.Action("Index", new { step = 3 })" 
+                       id="nextStepBtn"
+                       class="inline-flex items-center bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white font-semibold py-3 px-6 rounded-xl hover:shadow-lg transition-all duration-200 @(Model.FileUploads?.AllUploaded == true ? "" : "opacity-50 pointer-events-none")">
+                        Tiếp tục
+                        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </a>
+                </div>
+            }
+            else if (Model.CurrentStep == 3)
+            {
+                <!-- Step 3: Enter Information -->
+                <h2 class="text-xl font-bold text-slate-900 mb-6">Nhập thông tin cá nhân</h2>
+                
+                <form asp-action="SubmitVerification" method="post">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Họ và tên *</label>
+                            <input type="text" name="FullName" required
+                                   class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
+                                   placeholder="Nguyễn Văn A">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Số CCCD *</label>
+                            <input type="text" name="CccdNumber" required maxlength="12"
+                                   class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
+                                   placeholder="012345678901">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Ngày sinh *</label>
+                            <input type="date" name="DateOfBirth" required
+                                   class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Giới tính *</label>
+                            <select name="Gender" required
+                                    class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all">
+                                <option value="">Chọn giới tính</option>
+                                <option value="MALE">Nam</option>
+                                <option value="FEMALE">Nữ</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Quốc tịch *</label>
+                            <input type="text" name="Nationality" value="Việt Nam" required
+                                   class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Ngày cấp *</label>
+                            <input type="date" name="IssueDate" required
+                                   class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all">
+                        </div>
+                        
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Nơi cấp *</label>
+                            <input type="text" name="IssuePlace" required
+                                   class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
+                                   placeholder="Cục Cảnh sát ĐKQL cư trú và DLQG về dân cư">
+                        </div>
+                        
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Quê quán *</label>
+                            <input type="text" name="PlaceOfOrigin" required
+                                   class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
+                                   placeholder="Xã ABC, Huyện XYZ, Tỉnh DEF">
+                        </div>
+                        
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Nơi thường trú *</label>
+                            <input type="text" name="PlaceOfResidence" required
+                                   class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
+                                   placeholder="Số 123, Đường ABC, Phường XYZ, Quận DEF, TP. GHI">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between mt-8">
+                        <a href="@Url.Action("Index", new { step = 2 })" class="text-slate-600 hover:text-slate-900 font-medium">
+                            ← Quay lại
+                        </a>
+                        <button type="submit" 
+                                class="inline-flex items-center bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white font-semibold py-3 px-6 rounded-xl hover:shadow-lg transition-all duration-200">
+                            Gửi xác minh
+                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            }
+            else if (Model.CurrentStep == 5)
+            {
+                <!-- Step 5: Status -->
+                <div class="text-center">
+                    @if (Model.VerificationStatus == "PENDING")
+                    {
+                        <div class="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-10 h-10 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900 mb-4">Đang chờ xác minh</h2>
+                        <p class="text-slate-600 mb-6">
+                            Yêu cầu xác minh của bạn đã được gửi và đang được xử lý.
+                            Chúng tôi sẽ thông báo kết quả trong vòng 1-2 ngày làm việc.
+                        </p>
+                    }
+                    else if (Model.VerificationStatus == "APPROVED")
+                    {
+                        <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-10 h-10 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900 mb-4">Xác minh thành công!</h2>
+                        <p class="text-slate-600 mb-6">
+                            Danh tính của bạn đã được xác minh. Bạn sẽ thấy huy hiệu xác minh trên hồ sơ của mình.
+                        </p>
+                        <div class="inline-flex items-center bg-emerald-100 text-emerald-700 px-4 py-2 rounded-full font-medium">
+                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                            </svg>
+                            Đã xác minh
+                        </div>
+                    }
+                    else if (Model.VerificationStatus == "REJECTED")
+                    {
+                        <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-10 h-10 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900 mb-4">Xác minh không thành công</h2>
+                        <p class="text-slate-600 mb-6">
+                            Rất tiếc, yêu cầu xác minh của bạn không được chấp nhận.
+                            Vui lòng kiểm tra lại thông tin và thử lại.
+                        </p>
+                        <a href="@Url.Action("Index", new { step = 1 })" 
+                           class="inline-flex items-center bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white font-semibold py-3 px-6 rounded-xl hover:shadow-lg transition-all duration-200">
+                            Thử lại
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+async function uploadDocument(input, documentType) {
+    const file = input.files[0];
+    if (!file) return;
+    
+    const formData = new FormData();
+    formData.append('documentType', documentType);
+    formData.append('file', file);
+    
+    try {
+        const response = await fetch('/VerifyIdentity/UploadDocument', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+            // Reload to show uploaded image
+            location.reload();
+        } else {
+            alert(result.message || 'Có lỗi xảy ra');
+        }
+    } catch (error) {
+        alert('Có lỗi xảy ra khi tải file');
+    }
+}
+</script>
+}

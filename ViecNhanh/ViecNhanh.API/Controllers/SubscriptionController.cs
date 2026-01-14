@@ -102,7 +102,7 @@ namespace ViecNhanh.API.Controllers
                 FinalAmount = plan.PriceVnd
             };
 
-            return View(viewModel);
+            return View("Employer/Checkout", viewModel);
         }
 
         [HttpPost("ApplyCoupon")]
