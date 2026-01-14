@@ -1,0 +1,17 @@
+@model ViecNhanh.Domain.Entities.TrustScoreCache
+
+@{
+    var (badgeClass, icon, levelText) = Model.TrustLevel switch
+    {
+        "EXCELLENT" => ("trust-badge excellent", "bi-star-fill", "Xuất sắc"),
+        "GOOD" => ("trust-badge good", "bi-check-circle-fill", "Tốt"),
+        "NEUTRAL" => ("trust-badge neutral", "bi-dash-circle", "Bình thường"),
+        "LOW" => ("trust-badge low", "bi-exclamation-triangle-fill", "Thấp"),
+        _ => ("trust-badge neutral", "bi-question-circle", "Chưa đánh giá")
+    };
+}
+
+<span class="@badgeClass" data-bs-toggle="tooltip" 
+      title="@levelText: @Model.TrustScore.ToString("0.0")/100">
+    <i class="bi @icon"></i> @levelText
+</span>

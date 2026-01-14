@@ -1,54 +1,58 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class AuthOtp : BaseEntity
+[Table("auth_otps")]
+[Index("ToValue", "Purpose", "ExpiresAt", Name = "idx_otp_to_purpose")]
+[Index("UserId", "Purpose", "ExpiresAt", Name = "idx_otp_user")]
+public partial class AuthOtp
 {
-    public long? UserId { get; private set; }
-    public OtpChannel Channel { get; private set; }
-    public OtpPurpose Purpose { get; private set; }
-    public string ToValue { get; private set; } = string.Empty;
-    
-    public string OtpHash { get; private set; } = string.Empty;
-    public DateTime ExpiresAt { get; private set; }
-    public DateTime? ConsumedAt { get; private set; }
-    
-    public int Attempts { get; private set; }
-    public int MaxAttempts { get; private set; } = 5;
-    
-    public string? CreatedIp { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    private AuthOtp() : base() { }
+    [Column("user_id")]
+    public ulong? UserId { get; set; }
 
-    public AuthOtp(long? userId, OtpChannel channel, OtpPurpose purpose, string toValue, 
-                   string otpHash, DateTime expiresAt, string? createdIp = null)
-    {
-        UserId = userId;
-        Channel = channel;
-        Purpose = purpose;
-        ToValue = toValue;
-        OtpHash = otpHash;
-        ExpiresAt = expiresAt;
-        CreatedIp = createdIp;
-    }
+    [Column("channel")]
+    [StringLength(10)]
+    public string Channel { get; set; } = null!;
 
-    public bool CanAttempt() => Attempts < MaxAttempts && !IsExpired() && !IsConsumed();
+    [Column("purpose")]
+    [StringLength(20)]
+    public string Purpose { get; set; } = null!;
 
-    public bool IsExpired() => DateTime.UtcNow > ExpiresAt;
+    [Column("to_value")]
+    public string ToValue { get; set; } = null!;
 
-    public bool IsConsumed() => ConsumedAt.HasValue;
+    [Column("otp_hash")]
+    [StringLength(64)]
+    public string OtpHash { get; set; } = null!;
 
-    public void IncrementAttempt()
-    {
-        Attempts++;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("expires_at", TypeName = "datetime")]
+    public DateTime ExpiresAt { get; set; }
 
-    public void Consume()
-    {
-        ConsumedAt = DateTime.UtcNow;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("consumed_at", TypeName = "datetime")]
+    public DateTime? ConsumedAt { get; set; }
+
+    [Column("attempts")]
+    public int Attempts { get; set; }
+
+    [Column("max_attempts")]
+    public int MaxAttempts { get; set; }
+
+    [Column("created_ip")]
+    [StringLength(45)]
+    public string? CreatedIp { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [ForeignKey("UserId")]
+    [InverseProperty("AuthOtps")]
+    public virtual User? User { get; set; }
 }
-

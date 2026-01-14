@@ -1,0 +1,24 @@
+@model ViecNhanh.API.ViewModels.Dashboard.ApplicationCardViewModel
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+            <div class="flex-grow-1">
+                <h6 class="card-title mb-1">
+                    <a asp-controller="JobsMvc" asp-action="Details" asp-route-id="@Model.JobId" class="text-decoration-none">
+                        @Model.JobTitle
+                    </a>
+                </h6>
+                <p class="text-muted small mb-2">
+                    <i class="bi bi-building"></i> @Model.EmployerName
+                </p>
+                <small class="text-muted">
+                    <i class="bi bi-clock"></i> @Model.TimeAgo
+                </small>
+            </div>
+            <div>
+                @await Html.PartialAsync("_StatusBadge", Model.Status)
+            </div>
+        </div>
+    </div>
+</div>

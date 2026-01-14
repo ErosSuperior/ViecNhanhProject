@@ -1,26 +1,34 @@
-using ViecNhanh.Domain.Common;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class ReportEvidence : BaseEntity
+[Table("report_evidence")]
+[Index("ReportId", Name = "idx_report_evidence_report")]
+public partial class ReportEvidence
 {
-    public long ReportId { get; private set; }
-    public string Url { get; private set; } = string.Empty;
-    public string? Note { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public Report Report { get; private set; } = null!;
+    [Column("report_id")]
+    public ulong ReportId { get; set; }
 
-    private ReportEvidence() : base() { }
+    [Column("url")]
+    [StringLength(800)]
+    public string Url { get; set; } = null!;
 
-    public ReportEvidence(long reportId, string url, string? note = null)
-    {
-        if (string.IsNullOrWhiteSpace(url))
-            throw new ArgumentException("URL is required", nameof(url));
+    [Column("note")]
+    [StringLength(255)]
+    public string? Note { get; set; }
 
-        ReportId = reportId;
-        Url = url;
-        Note = note;
-    }
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [ForeignKey("ReportId")]
+    [InverseProperty("ReportEvidences")]
+    public virtual Report Report { get; set; } = null!;
 }
-

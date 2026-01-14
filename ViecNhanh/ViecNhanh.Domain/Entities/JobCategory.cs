@@ -1,32 +1,31 @@
-using ViecNhanh.Domain.Common;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class JobCategory : BaseEntity
+[Table("job_categories")]
+[Index("IsActive", Name = "idx_job_categories_active")]
+[Index("Name", Name = "uq_job_categories_name", IsUnique = true)]
+public partial class JobCategory
 {
-    public string Name { get; private set; } = string.Empty;
-    public bool IsActive { get; private set; } = true;
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    private JobCategory() : base() { }
+    [Column("name")]
+    [StringLength(120)]
+    public string Name { get; set; } = null!;
 
-    public JobCategory(string name)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Category name is required", nameof(name));
+    [Required]
+    [Column("is_active")]
+    public bool? IsActive { get; set; }
 
-        Name = name;
-    }
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
 
-    public void Deactivate()
-    {
-        IsActive = false;
-        UpdatedAt = DateTime.UtcNow;
-    }
-
-    public void Activate()
-    {
-        IsActive = true;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [InverseProperty("Category")]
+    public virtual ICollection<Job> Jobs { get; set; } = new List<Job>();
 }
-

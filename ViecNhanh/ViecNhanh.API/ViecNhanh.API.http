@@ -1,6 +1,0 @@
-@ViecNhanh.API_HostAddress = http://localhost:5097
-
-GET {{ViecNhanh.API_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

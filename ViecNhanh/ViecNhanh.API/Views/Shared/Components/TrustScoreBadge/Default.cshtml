@@ -1,0 +1,25 @@
+@model dynamic
+@{
+    var trustScore = (decimal)Model.TrustScore;
+    var level = (string)Model.Level;
+    
+    var bgClass = level switch
+    {
+        "EXCELLENT" => "bg-success",
+        "GOOD" => "bg-info",
+        "NEUTRAL" => "bg-warning",
+        _ => "bg-secondary"
+    };
+    
+    var textClass = level switch
+    {
+        "EXCELLENT" => "text-white",
+        "GOOD" => "text-white",
+        "NEUTRAL" => "text-dark",
+        _ => "text-white"
+    };
+}
+
+<span class="badge @bgClass @textClass" title="Trust Score: @trustScore.ToString("0.0")">
+    <i class="bi bi-shield-check"></i> @trustScore.ToString("0.0")
+</span>

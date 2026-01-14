@@ -1,0 +1,378 @@
+@model ViecNhanh.API.ViewModels.Admin.AdminJobsViewModel
+@{
+    ViewData["Title"] = "Quản lý tin tuyển dụng";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <style>
+        .search-bar {
+            background: white;
+            border: 1px solid var(--vn-border-color);
+            border-radius: var(--vn-border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .job-table {
+            background: white;
+            border: 1px solid var(--vn-border-color);
+            border-radius: var(--vn-border-radius);
+            overflow: hidden;
+        }
+        
+        .job-table th {
+            background: #f8fafc;
+            font-weight: 600;
+            padding: 1rem;
+            border-bottom: 2px solid var(--vn-border-color);
+        }
+        
+        .job-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--vn-border-color);
+        }
+        
+        .job-table tbody tr:hover {
+            background: #f8fafc;
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .status-ACTIVE { background: #d1fae5; color: #065f46; }
+        .status-CLOSED { background: #fee2e2; color: #991b1b; }
+        .status-EXPIRED { background: #e7e5e4; color: #292524; }
+        
+        .type-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .type-FULL_TIME { background: #dbeafe; color: #1e40af; }
+        .type-PART_TIME { background: #fef3c7; color: #92400e; }
+        .type-FREELANCE { background: #e7e5e4; color: #292524; }
+        
+        .flash-badge {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .action-btn {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+            border-radius: 6px;
+            border: 1px solid var(--vn-border-color);
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .action-btn-danger {
+            border-color: var(--vn-danger);
+            color: var(--vn-danger);
+        }
+        
+        .action-btn-danger:hover {
+            background: var(--vn-danger);
+            color: white;
+        }
+        
+        .action-btn-warning {
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+        
+        .action-btn-warning:hover {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .verified-icon {
+            color: #10b981;
+        }
+        
+        .flagged-badge {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+    </style>
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-briefcase-fill me-2"></i>
+            Quản lý tin tuyển dụng
+        </h1>
+        <div class="text-muted">
+            <strong>@Model.FilteredRecords</strong> / @Model.TotalRecords tin tuyển dụng
+        </div>
+    </div>
+    
+    @* Search and Filters *@
+    <div class="search-bar">
+        <form method="get" action="@Url.Action("Index", "AdminJobs")">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label">Tìm kiếm</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" 
+                               name="search" 
+                               class="form-control" 
+                               placeholder="Tên công việc, mô tả..."
+                               value="@Model.SearchQuery">
+                    </div>
+                </div>
+                
+                <div class="col-md-2">
+                    <label class="form-label">Trạng thái</label>
+                    <select name="status" class="form-select">
+                        <option value="ALL">Tất cả</option>
+                        <option value="ACTIVE" selected="@(Model.Status == "ACTIVE")">Đang tuyển</option>
+                        <option value="CLOSED" selected="@(Model.Status == "CLOSED")">Đã đóng</option>
+                        <option value="EXPIRED" selected="@(Model.Status == "EXPIRED")">Hết hạn</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-2">
+                    <label class="form-label">Kiểm duyệt</label>
+                    <select name="moderationStatus" class="form-select">
+                        <option value="">Tất cả</option>
+                        <option value="FLAGGED" selected="@(Model.ModerationStatus == "FLAGGED")">Đánh dấu</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel me-2"></i>
+                        Lọc
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    @* Jobs Table *@
+    <div class="job-table">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Công việc</th>
+                    <th>Nhà tuyển dụng</th>
+                    <th>Loại</th>
+                    <th>Trạng thái</th>
+                    <th>Lương</th>
+                    <th>Thống kê</th>
+                    <th>Ngày tạo</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Jobs.Any())
+                {
+                    @foreach (var job in Model.Jobs)
+                    {
+                        <tr>
+                            <td>
+                                <code class="text-muted">#@job.JobId</code>
+                            </td>
+                            <td>
+                                <div class="fw-bold mb-1">@job.Title</div>
+                                <small class="text-muted">
+                                    <i class="bi bi-geo-alt me-1"></i>
+                                    @job.District, @job.City
+                                </small>
+                                @if (job.IsFlash)
+                                {
+                                    <div class="mt-1">
+                                        <span class="flash-badge">
+                                            <i class="bi bi-lightning-charge-fill"></i>
+                                            FLASH
+                                        </span>
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <div>
+                                    @job.EmployerName
+                                    @if (job.EmployerVerified)
+                                    {
+                                        <i class="bi bi-patch-check-fill verified-icon ms-1"></i>
+                                    }
+                                </div>
+                                <small class="text-muted">ID: @job.EmployerId</small>
+                            </td>
+                            <td>
+                                <span class="type-badge type-@job.Type">
+                                    @(job.Type switch {
+                                        "FULL_TIME" => "Toàn thời gian",
+                                        "PART_TIME" => "Bán thời gian",
+                                        "FREELANCE" => "Tự do",
+                                        _ => job.Type
+                                    })
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-@job.Status">
+                                    @(job.Status switch {
+                                        "ACTIVE" => "Đang tuyển",
+                                        "CLOSED" => "Đã đóng",
+                                        "EXPIRED" => "Hết hạn",
+                                        _ => job.Status
+                                    })
+                                </span>
+                                @if (job.IsFlagged)
+                                {
+                                    <div class="mt-1">
+                                        <span class="flagged-badge">
+                                            <i class="bi bi-flag-fill me-1"></i>
+                                            Đánh dấu
+                                        </span>
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <strong>@job.Salary.ToString("N0")</strong>
+                                <small class="text-muted d-block">VND</small>
+                            </td>
+                            <td>
+                                <div class="text-muted small">
+                                    <div>
+                                        <i class="bi bi-eye me-1"></i>
+                                        @job.ViewCount lượt xem
+                                    </div>
+                                    <div>
+                                        <i class="bi bi-file-earmark-text me-1"></i>
+                                        @job.ApplicationCount ứng tuyển
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <small>@job.CreatedAt.ToString("dd/MM/yyyy")</small>
+                                @if (job.ExpiresAt.HasValue)
+                                {
+                                    <br>
+                                    <small class="text-muted">Hết: @job.ExpiresAt.Value.ToString("dd/MM/yyyy")</small>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a href="/jobs/@job.JobId" 
+                                       target="_blank"
+                                       class="action-btn"
+                                       title="Xem">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    
+                                    @if (job.Status == "ACTIVE")
+                                    {
+                                        <form method="post" action="@Url.Action("BlockJob", "AdminJobs", new { id = job.JobId })" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="reason" value="Admin blocked">
+                                            <button type="submit" 
+                                                    class="action-btn action-btn-danger"
+                                                    onclick="return confirm('Chặn tin tuyển dụng này?')"
+                                                    title="Chặn">
+                                                <i class="bi bi-lock"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (job.Status == "CLOSED")
+                                    {
+                                        <form method="post" action="@Url.Action("UnblockJob", "AdminJobs", new { id = job.JobId })" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" 
+                                                    class="action-btn"
+                                                    onclick="return confirm('Mở khóa tin này?')"
+                                                    title="Mở khóa">
+                                                <i class="bi bi-unlock"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    
+                                    @if (!job.IsFlagged)
+                                    {
+                                        <form method="post" action="@Url.Action("FlagJob", "AdminJobs", new { id = job.JobId })" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="reason" value="Suspicious content">
+                                            <button type="submit" 
+                                                    class="action-btn action-btn-warning"
+                                                    title="Đánh dấu nghi ngờ">
+                                                <i class="bi bi-flag"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p class="mb-0 mt-2">Không tìm thấy tin tuyển dụng</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    
+    @* Pagination *@
+    @if (Model.Jobs.Any() && Model.TotalPages > 1)
+    {
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                    <a class="page-link" href="?page=@(Model.CurrentPage - 1)&search=@Model.SearchQuery&status=@Model.Status">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                
+                @for (int i = 1; i <= Model.TotalPages && i <= 5; i++)
+                {
+                    <li class="page-item @(Model.CurrentPage == i ? "active" : "")">
+                        <a class="page-link" href="?page=@i&search=@Model.SearchQuery&status=@Model.Status">@i</a>
+                    </li>
+                }
+                
+                <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                    <a class="page-link" href="?page=@(Model.CurrentPage + 1)&search=@Model.SearchQuery&status=@Model.Status">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>

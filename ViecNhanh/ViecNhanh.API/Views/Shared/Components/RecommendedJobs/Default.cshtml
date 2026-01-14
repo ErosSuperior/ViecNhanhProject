@@ -1,0 +1,18 @@
+@model List<ViecNhanh.API.ViewModels.Shared.JobCardViewModel>
+
+@if (Model.Any())
+{
+    <div class="recommended-jobs">
+        <h5 class="mb-3">
+            <i class="bi bi-star-fill text-warning"></i> Việc làm đề xuất
+        </h5>
+        <div class="row g-3">
+            @foreach (var job in Model)
+            {
+                <div class="col-md-6">
+                    @await Html.PartialAsync("_JobCard", job)
+                </div>
+            }
+        </div>
+    </div>
+}

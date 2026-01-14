@@ -1,0 +1,106 @@
+@model ViecNhanh.API.ViewComponents.JobCardComponentViewModel
+
+<div class="card job-card @(Model.ViewMode == "expanded" ? "job-card-expanded" : "") card-clickable h-100" 
+     onclick="window.location.href='/JobsMvc/Details/@Model.Job.Id'" style="cursor: pointer;">
+    <div class="card-body">
+        <div class="job-card-header d-flex justify-content-between align-items-start mb-2">
+            <h5 class="job-card-title mb-0 flex-grow-1">@Model.Job.Title</h5>
+            <div class="d-flex gap-2">
+                @if (Model.Job.IsFlashJob)
+                {
+                    <span class="badge bg-danger flash-badge">
+                        <i class="bi bi-lightning-fill"></i> FLASH
+                    </span>
+                }
+                @if (Model.SkillMatchPercentage > 0)
+                {
+                    <span class="badge bg-info" title="Độ phù hợp kỹ năng">
+                        <i class="bi bi-star-fill"></i> @Model.SkillMatchPercentage%
+                    </span>
+                }
+            </div>
+        </div>
+        
+        <p class="job-card-employer mb-2 text-muted small">
+            <i class="bi bi-building"></i> @Model.Job.EmployerName
+            @if (Model.Job.EmployerVerified)
+            {
+                <i class="bi bi-patch-check-fill text-success" title="Đã xác minh" data-bs-toggle="tooltip"></i>
+            }
+            @if (Model.Job.EmployerRating.HasValue)
+            {
+                <span class="text-warning ms-2">
+                    <i class="bi bi-star-fill"></i> @Model.Job.EmployerRating.Value.ToString("0.0")
+                </span>
+            }
+        </p>
+        
+        @if (Model.ViewMode == "expanded")
+        {
+            <p class="job-card-description mb-3">@Model.Job.ShortDescription</p>
+        }
+        else
+        {
+            <p class="job-card-description text-truncate mb-3">@Model.Job.ShortDescription</p>
+        }
+        
+        <div class="job-card-meta d-flex flex-wrap gap-2 mb-3">
+            @if (!string.IsNullOrEmpty(Model.Job.SalaryDisplay))
+            {
+                <span class="badge bg-success">
+                    <i class="bi bi-cash"></i> @Model.Job.SalaryDisplay
+                </span>
+            }
+            @if (Model.Job.DistanceKm.HasValue)
+            {
+                <span class="badge bg-secondary">
+                    <i class="bi bi-geo-alt"></i> @Model.Job.DistanceKm.Value.ToString("0.0")km
+                </span>
+            }
+            @if (Model.Job.PositionsAvailable > 0)
+            {
+                var percentFilled = Model.Job.PositionsAvailable > 0 
+                    ? (int)((double)Model.Job.PositionsFilled / Model.Job.PositionsAvailable * 100) 
+                    : 0;
+                var badgeClass = percentFilled >= 80 ? "bg-warning" : "bg-info";
+                
+                <span class="badge @badgeClass">
+                    <i class="bi bi-people"></i> @Model.Job.PositionsFilled/@Model.Job.PositionsAvailable vị trí
+                </span>
+            }
+        </div>
+        
+        <div class="job-card-footer d-flex justify-content-between align-items-center text-muted small">
+            <span>
+                <i class="bi bi-clock"></i> @Model.Job.TimeAgo
+            </span>
+            @if (Model.ShowActions)
+            {
+                <div class="btn-group btn-group-sm" onclick="event.stopPropagation();">
+                    <button type="button" class="btn btn-outline-primary btn-sm" 
+                            onclick="window.location.href='/JobsMvc/Details/@Model.Job.Id'">
+                        <i class="bi bi-eye"></i> Xem
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm"
+                            onclick="quickApply(@Model.Job.Id)">
+                        <i class="bi bi-send"></i> Ứng tuyển
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function quickApply(jobId) {
+            // Quick apply modal logic
+            window.location.href = '/JobsMvc/QuickApply/' + jobId;
+        }
+        
+        // Enable Bootstrap tooltips
+        $(document).ready(function(){
+            $('[data-bs-toggle="tooltip"]').tooltip();
+        });
+    </script>
+}

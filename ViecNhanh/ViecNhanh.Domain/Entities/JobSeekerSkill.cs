@@ -1,36 +1,35 @@
-using ViecNhanh.Domain.Common;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class JobSeekerSkill : BaseEntity
+[PrimaryKey("UserId", "SkillId")]
+[Table("job_seeker_skills")]
+[Index("SkillId", Name = "idx_js_skill_skill")]
+public partial class JobSeekerSkill
 {
-    public long UserId { get; private set; }
-    public long SkillId { get; private set; }
-    public byte? Level { get; private set; } // 1-5
+    [Key]
+    [Column("user_id")]
+    public ulong UserId { get; set; }
 
-    // Navigation
-    public User User { get; private set; } = null!;
-    public Skill Skill { get; private set; } = null!;
+    [Key]
+    [Column("skill_id")]
+    public ulong SkillId { get; set; }
 
-    private JobSeekerSkill() : base() { }
+    [Column("level")]
+    public byte? Level { get; set; }
 
-    public JobSeekerSkill(long userId, long skillId, byte? level = null)
-    {
-        if (level.HasValue && (level.Value < 1 || level.Value > 5))
-            throw new ArgumentException("Skill level must be between 1 and 5", nameof(level));
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
 
-        UserId = userId;
-        SkillId = skillId;
-        Level = level;
-    }
+    [ForeignKey("SkillId")]
+    [InverseProperty("JobSeekerSkills")]
+    public virtual Skill Skill { get; set; } = null!;
 
-    public void SetLevel(byte level)
-    {
-        if (level < 1 || level > 5)
-            throw new ArgumentException("Skill level must be between 1 and 5", nameof(level));
-        
-        Level = level;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [ForeignKey("UserId")]
+    [InverseProperty("JobSeekerSkills")]
+    public virtual User User { get; set; } = null!;
 }
-

@@ -1,55 +1,63 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
-using ViecNhanh.Domain.ValueObjects;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class Plan : BaseEntity
+[Table("plans")]
+[Index("IsActive", Name = "idx_plans_active")]
+[Index("Code", Name = "uq_plans_code", IsUnique = true)]
+public partial class Plan
 {
-    public string Code { get; private set; } = string.Empty;
-    public string Name { get; private set; } = string.Empty;
-    public string? Description { get; private set; }
-    
-    public UserRole TargetRole { get; private set; } = UserRole.EMPLOYER;
-    public BillingPeriod BillingPeriod { get; private set; }
-    public int PeriodCount { get; private set; } = 1;
-    
-    public Money Price { get; private set; } = null!;
-    public bool IsActive { get; private set; } = true;
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public ICollection<PlanFeature> Features { get; private set; } = new List<PlanFeature>();
-    public ICollection<Subscription> Subscriptions { get; private set; } = new List<Subscription>();
+    [Column("code")]
+    [StringLength(40)]
+    public string Code { get; set; } = null!;
 
-    private Plan() : base() { }
+    [Column("name")]
+    [StringLength(120)]
+    public string Name { get; set; } = null!;
 
-    public Plan(string code, string name, UserRole targetRole, BillingPeriod billingPeriod, 
-                int periodCount, Money price)
-    {
-        if (string.IsNullOrWhiteSpace(code))
-            throw new ArgumentException("Code is required", nameof(code));
-        
-        if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Name is required", nameof(name));
+    [Column("description")]
+    [StringLength(500)]
+    public string? Description { get; set; }
 
-        Code = code;
-        Name = name;
-        TargetRole = targetRole;
-        BillingPeriod = billingPeriod;
-        PeriodCount = periodCount;
-        Price = price ?? throw new ArgumentNullException(nameof(price));
-    }
+    [Column("target_role")]
+    [StringLength(20)]
+    public string TargetRole { get; set; } = null!;
 
-    public void Deactivate()
-    {
-        IsActive = false;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("billing_period")]
+    [StringLength(10)]
+    public string BillingPeriod { get; set; } = null!;
 
-    public void Activate()
-    {
-        IsActive = true;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("period_count")]
+    public uint PeriodCount { get; set; }
+
+    [Column("price_vnd")]
+    [Precision(12, 2)]
+    public decimal PriceVnd { get; set; }
+
+    [Required]
+    [Column("is_active")]
+    public bool? IsActive { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [Column("updated_at", TypeName = "datetime")]
+    public DateTime UpdatedAt { get; set; }
+
+    [InverseProperty("Plan")]
+    public virtual ICollection<BillingOrder> BillingOrders { get; set; } = new List<BillingOrder>();
+
+    [InverseProperty("Plan")]
+    public virtual ICollection<PlanFeature> PlanFeatures { get; set; } = new List<PlanFeature>();
+
+    [InverseProperty("Plan")]
+    public virtual ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
 }
-

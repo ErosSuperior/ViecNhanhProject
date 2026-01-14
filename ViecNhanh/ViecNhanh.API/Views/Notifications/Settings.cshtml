@@ -1,0 +1,189 @@
+@model ViecNhanh.API.ViewModels.Notifications.NotificationSettingsViewModel
+@{
+    ViewData["Title"] = "Cài đặt thông báo";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <h1 class="h3 mb-4">
+                <i class="bi bi-bell"></i> Cài đặt thông báo
+            </h1>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <form asp-action="Settings" method="post">
+                @Html.AntiForgeryToken()
+
+                <!-- Email Notifications -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-envelope"></i> Thông báo qua Email
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" asp-for="Email.ApplicationUpdates" id="emailAppUpdates">
+                            <label class="form-check-label" for="emailAppUpdates">
+                                Cập nhật đơn ứng tuyển
+                            </label>
+                            <small class="d-block text-muted">Nhận email khi đơn ứng tuyển của bạn có cập nhật</small>
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" asp-for="Email.JobRecommendations" id="emailJobRecs">
+                            <label class="form-check-label" for="emailJobRecs">
+                                Gợi ý việc làm
+                            </label>
+                            <small class="d-block text-muted">Nhận email về các việc làm phù hợp với bạn</small>
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" asp-for="Email.SystemAlerts" id="emailSystemAlerts">
+                            <label class="form-check-label" for="emailSystemAlerts">
+                                Cảnh báo hệ thống
+                            </label>
+                            <small class="d-block text-muted">Nhận email về các thay đổi quan trọng của hệ thống</small>
+                        </div>
+
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" asp-for="Email.MarketingEmails" id="emailMarketing">
+                            <label class="form-check-label" for="emailMarketing">
+                                Email marketing
+                            </label>
+                            <small class="d-block text-muted">Nhận email về các chương trình khuyến mãi và tin tức</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Push Notifications -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-bell-fill"></i> Thông báo đẩy (Push)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" asp-for="Push.ApplicationUpdates" id="pushAppUpdates">
+                            <label class="form-check-label" for="pushAppUpdates">
+                                Cập nhật đơn ứng tuyển
+                            </label>
+                            <small class="d-block text-muted">Nhận thông báo đẩy khi đơn ứng tuyển có cập nhật</small>
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" asp-for="Push.JobRecommendations" id="pushJobRecs">
+                            <label class="form-check-label" for="pushJobRecs">
+                                Gợi ý việc làm
+                            </label>
+                            <small class="d-block text-muted">Nhận thông báo về các việc làm phù hợp</small>
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" asp-for="Push.SystemAlerts" id="pushSystemAlerts">
+                            <label class="form-check-label" for="pushSystemAlerts">
+                                Cảnh báo hệ thống
+                            </label>
+                            <small class="d-block text-muted">Nhận thông báo về các thay đổi quan trọng</small>
+                        </div>
+
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" asp-for="Push.FlashJobs" id="pushFlashJobs">
+                            <label class="form-check-label" for="pushFlashJobs">
+                                Flash Jobs
+                            </label>
+                            <small class="d-block text-muted">Nhận thông báo về các Flash Jobs mới</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notification Types -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="bi bi-list-check"></i> Loại thông báo
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" asp-for="Types.JobApplicationReceived" id="typeAppReceived">
+                                    <label class="form-check-label" for="typeAppReceived">
+                                        Nhận đơn ứng tuyển
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" asp-for="Types.JobApplicationAccepted" id="typeAppAccepted">
+                                    <label class="form-check-label" for="typeAppAccepted">
+                                        Chấp nhận đơn ứng tuyển
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" asp-for="Types.JobApplicationRejected" id="typeAppRejected">
+                                    <label class="form-check-label" for="typeAppRejected">
+                                        Từ chối đơn ứng tuyển
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" asp-for="Types.JobApplicationCompleted" id="typeAppCompleted">
+                                    <label class="form-check-label" for="typeAppCompleted">
+                                        Hoàn thành công việc
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" asp-for="Types.NewJobMatch" id="typeJobMatch">
+                                    <label class="form-check-label" for="typeJobMatch">
+                                        Việc làm phù hợp mới
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" asp-for="Types.FlashJobAlert" id="typeFlashJob">
+                                    <label class="form-check-label" for="typeFlashJob">
+                                        Cảnh báo Flash Job
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" asp-for="Types.SystemMaintenance" id="typeSystemMaintenance">
+                                    <label class="form-check-label" for="typeSystemMaintenance">
+                                        Bảo trì hệ thống
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" asp-for="Types.ProfileVerificationStatus" id="typeVerification">
+                                    <label class="form-check-label" for="typeVerification">
+                                        Trạng thái xác minh hồ sơ
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Lưu cài đặt
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

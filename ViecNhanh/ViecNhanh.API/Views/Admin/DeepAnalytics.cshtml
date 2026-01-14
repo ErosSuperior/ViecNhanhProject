@@ -1,0 +1,308 @@
+@{
+    ViewData["Title"] = "Deep Analytics";
+}
+
+<style>
+    .analytics-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        border-bottom: 2px solid var(--bs-border-color);
+    }
+    .analytics-tab {
+        padding: 1rem 1.5rem;
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        border-bottom: 3px solid transparent;
+        transition: all 200ms ease;
+        font-weight: 500;
+        color: var(--bs-secondary);
+    }
+    .analytics-tab:hover {
+        color: var(--bs-primary);
+    }
+    .analytics-tab.active {
+        color: var(--bs-primary);
+        border-bottom-color: var(--bs-primary);
+    }
+    .chart-card {
+        background: white;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--bs-border-color);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .chart-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+    .stat-card {
+        background: linear-gradient(135deg, var(--bs-primary), var(--bs-info));
+        color: white;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        text-align: center;
+    }
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    .stat-label {
+        font-size: 0.875rem;
+        opacity: 0.9;
+    }
+    .metric-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+    .metric-item:last-child {
+        border-bottom: none;
+    }
+    .metric-bar {
+        height: 8px;
+        background: var(--bs-light);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 0.5rem;
+    }
+    .metric-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--bs-primary), var(--bs-info));
+        transition: width 300ms ease;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Deep Analytics</h2>
+            <p class="text-muted mb-0">Comprehensive platform insights and trends</p>
+        </div>
+        <div>
+            <select class="form-select cursor-pointer" id="dateRange">
+                <option>Last 7 days</option>
+                <option selected>Last 30 days</option>
+                <option>Last 90 days</option>
+                <option>Last 12 months</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="analytics-tabs">
+        <button class="analytics-tab active" data-tab="overview">Overview</button>
+        <button class="analytics-tab" data-tab="users">Users</button>
+        <button class="analytics-tab" data-tab="jobs">Jobs</button>
+        <button class="analytics-tab" data-tab="revenue">Revenue</button>
+        <button class="analytics-tab" data-tab="performance">Performance</button>
+    </div>
+
+    <!-- Overview Tab -->
+    <div id="overview-content">
+        <!-- Key Metrics -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="stat-card">
+                    <div class="stat-number">2,847</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card" style="background: linear-gradient(135deg, #f57c00, #ff9800);">
+                    <div class="stat-number">1,523</div>
+                    <div class="stat-label">Active Jobs</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card" style="background: linear-gradient(135deg, #2e7d32, #4caf50);">
+                    <div class="stat-number">8,456</div>
+                    <div class="stat-label">Applications</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card" style="background: linear-gradient(135deg, #c2185b, #e91e63);">
+                    <div class="stat-number">₫127M</div>
+                    <div class="stat-label">Monthly Revenue</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- User Growth Chart -->
+            <div class="col-md-8 mb-3">
+                <div class="chart-card">
+                    <h3 class="chart-title">User Growth Trend</h3>
+                    <canvas id="userGrowthChart" height="80"></canvas>
+                </div>
+            </div>
+
+            <!-- Top Job Categories -->
+            <div class="col-md-4 mb-3">
+                <div class="chart-card">
+                    <h3 class="chart-title">Top Job Categories</h3>
+                    <div>
+                        <div class="metric-item">
+                            <span>IT & Software</span>
+                            <span class="fw-bold">485 jobs</span>
+                        </div>
+                        <div class="metric-bar">
+                            <div class="metric-bar-fill" style="width: 95%"></div>
+                        </div>
+
+                        <div class="metric-item">
+                            <span>Marketing</span>
+                            <span class="fw-bold">342 jobs</span>
+                        </div>
+                        <div class="metric-bar">
+                            <div class="metric-bar-fill" style="width: 70%"></div>
+                        </div>
+
+                        <div class="metric-item">
+                            <span>Sales</span>
+                            <span class="fw-bold">298 jobs</span>
+                        </div>
+                        <div class="metric-bar">
+                            <div class="metric-bar-fill" style="width: 60%"></div>
+                        </div>
+
+                        <div class="metric-item">
+                            <span>Customer Service</span>
+                            <span class="fw-bold">234 jobs</span>
+                        </div>
+                        <div class="metric-bar">
+                            <div class="metric-bar-fill" style="width: 48%"></div>
+                        </div>
+
+                        <div class="metric-item">
+                            <span>Finance</span>
+                            <span class="fw-bold">164 jobs</span>
+                        </div>
+                        <div class="metric-bar">
+                            <div class="metric-bar-fill" style="width: 33%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Application Success Rate -->
+            <div class="col-md-4 mb-3">
+                <div class="chart-card">
+                    <h3 class="chart-title">Application Status Distribution</h3>
+                    <canvas id="applicationStatusChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Revenue by Plan -->
+            <div class="col-md-4 mb-3">
+                <div class="chart-card">
+                    <h3 class="chart-title">Revenue by Subscription Plan</h3>
+                    <canvas id="revenuePlanChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Active Users Timeline -->
+            <div class="col-md-4 mb-3">
+                <div class="chart-card">
+                    <h3 class="chart-title">Daily Active Users (Last 7 Days)</h3>
+                    <canvas id="dauChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// User Growth Chart
+new Chart(document.getElementById('userGrowthChart'), {
+    type: 'line',
+    data: {
+        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+        datasets: [{
+            label: 'New Users',
+            data: [120, 185, 230, 278, 315, 387],
+            borderColor: '#1976d2',
+            backgroundColor: 'rgba(25, 118, 210, 0.1)',
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: { display: false }
+        }
+    }
+});
+
+// Application Status Chart
+new Chart(document.getElementById('applicationStatusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Accepted', 'Pending', 'Rejected'],
+        datasets: [{
+            data: [32, 48, 20],
+            backgroundColor: ['#4caf50', '#ff9800', '#f44336']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true
+    }
+});
+
+// Revenue by Plan Chart
+new Chart(document.getElementById('revenuePlanChart'), {
+    type: 'pie',
+    data: {
+        labels: ['PRO', 'PREMIUM', 'BASIC', 'FREE'],
+        datasets: [{
+            data: [45, 30, 20, 5],
+            backgroundColor: ['#1976d2', '#7b1fa2', '#f57c00', '#9e9e9e']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true
+    }
+});
+
+// Daily Active Users Chart
+new Chart(document.getElementById('dauChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [{
+            label: 'Active Users',
+            data: [842, 956, 1023, 987, 1145, 756, 623],
+            backgroundColor: '#1976d2'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: { display: false }
+        }
+    }
+});
+
+// Tab switching
+document.querySelectorAll('.analytics-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+        document.querySelectorAll('.analytics-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        // In production, load different data for each tab
+    });
+});
+</script>

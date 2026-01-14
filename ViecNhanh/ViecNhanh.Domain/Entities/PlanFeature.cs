@@ -1,61 +1,49 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class PlanFeature : BaseEntity
+[Table("plan_features")]
+[Index("FeatureKey", Name = "idx_plan_feature_key")]
+[Index("PlanId", "FeatureKey", Name = "uq_plan_feature", IsUnique = true)]
+public partial class PlanFeature
 {
-    public long PlanId { get; private set; }
-    public string FeatureKey { get; private set; } = string.Empty;
-    
-    public FeatureValueType ValueType { get; private set; }
-    public bool? ValueBool { get; private set; }
-    public int? ValueInt { get; private set; }
-    public string? ValueStr { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public Plan Plan { get; private set; } = null!;
-    public FeatureDefinition FeatureDefinition { get; private set; } = null!;
+    [Column("plan_id")]
+    public ulong PlanId { get; set; }
 
-    private PlanFeature() : base() { }
+    [Column("feature_key")]
+    [StringLength(60)]
+    public string FeatureKey { get; set; } = null!;
 
-    public PlanFeature(long planId, string featureKey, FeatureValueType valueType)
-    {
-        PlanId = planId;
-        FeatureKey = featureKey;
-        ValueType = valueType;
-    }
+    [Column("value_type")]
+    [StringLength(10)]
+    public string ValueType { get; set; } = null!;
 
-    public void SetValue(bool value)
-    {
-        if (ValueType != FeatureValueType.BOOL)
-            throw new InvalidOperationException("Feature type is not BOOL");
-        
-        ValueBool = value;
-    }
+    [Column("value_bool")]
+    public bool? ValueBool { get; set; }
 
-    public void SetValue(int value)
-    {
-        if (ValueType != FeatureValueType.INT)
-            throw new InvalidOperationException("Feature type is not INT");
-        
-        ValueInt = value;
-    }
+    [Column("value_int")]
+    public int? ValueInt { get; set; }
 
-    public void SetValue(string value)
-    {
-        if (ValueType != FeatureValueType.STRING)
-            throw new InvalidOperationException("Feature type is not STRING");
-        
-        ValueStr = value;
-    }
+    [Column("value_str")]
+    [StringLength(255)]
+    public string? ValueStr { get; set; }
 
-    public object? GetValue() => ValueType switch
-    {
-        FeatureValueType.BOOL => ValueBool,
-        FeatureValueType.INT => ValueInt,
-        FeatureValueType.STRING => ValueStr,
-        _ => null
-    };
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [ForeignKey("FeatureKey")]
+    [InverseProperty("PlanFeatures")]
+    public virtual FeatureDefinition FeatureKeyNavigation { get; set; } = null!;
+
+    [ForeignKey("PlanId")]
+    [InverseProperty("PlanFeatures")]
+    public virtual Plan Plan { get; set; } = null!;
 }
-

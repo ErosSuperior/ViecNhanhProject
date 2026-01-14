@@ -1,75 +1,53 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
-using ViecNhanh.Domain.ValueObjects;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class Coupon : BaseEntity
+[Table("coupons")]
+[Index("Code", Name = "uq_coupons_code", IsUnique = true)]
+public partial class Coupon
 {
-    public string Code { get; private set; } = string.Empty;
-    
-    public DiscountType DiscountType { get; private set; }
-    public decimal DiscountValue { get; private set; }
-    
-    public int? MaxRedemptions { get; private set; }
-    public int RedeemedCount { get; private set; }
-    
-    public DateTime? ValidFrom { get; private set; }
-    public DateTime? ValidTo { get; private set; }
-    public bool IsActive { get; private set; } = true;
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public ICollection<CouponRedemption> Redemptions { get; private set; } = new List<CouponRedemption>();
+    [Column("code")]
+    [StringLength(40)]
+    public string Code { get; set; } = null!;
 
-    private Coupon() : base() { }
+    [Column("discount_type")]
+    [StringLength(10)]
+    public string DiscountType { get; set; } = null!;
 
-    public Coupon(string code, DiscountType discountType, decimal discountValue, 
-                  int? maxRedemptions = null, DateTime? validFrom = null, DateTime? validTo = null)
-    {
-        if (string.IsNullOrWhiteSpace(code))
-            throw new ArgumentException("Code is required", nameof(code));
-        
-        if (discountValue <= 0)
-            throw new ArgumentException("Discount value must be positive", nameof(discountValue));
+    [Column("discount_value")]
+    [Precision(12, 2)]
+    public decimal DiscountValue { get; set; }
 
-        Code = code.ToUpperInvariant();
-        DiscountType = discountType;
-        DiscountValue = discountValue;
-        MaxRedemptions = maxRedemptions;
-        ValidFrom = validFrom;
-        ValidTo = validTo;
-    }
+    [Column("max_redemptions")]
+    public uint? MaxRedemptions { get; set; }
 
-    public bool IsValid()
-    {
-        if (!IsActive) return false;
-        
-        var now = DateTime.UtcNow;
-        if (ValidFrom.HasValue && now < ValidFrom.Value) return false;
-        if (ValidTo.HasValue && now > ValidTo.Value) return false;
-        
-        if (MaxRedemptions.HasValue && RedeemedCount >= MaxRedemptions.Value) return false;
-        
-        return true;
-    }
+    [Column("redeemed_count")]
+    public uint RedeemedCount { get; set; }
 
-    public void IncrementRedemption()
-    {
-        RedeemedCount++;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("valid_from", TypeName = "datetime")]
+    public DateTime? ValidFrom { get; set; }
 
-    public Money CalculateDiscount(Money originalAmount)
-    {
-        if (DiscountType == DiscountType.PERCENT)
-        {
-            return originalAmount.Multiply(DiscountValue / 100);
-        }
-        else
-        {
-            var discountMoney = new Money(DiscountValue, originalAmount.Currency);
-            return originalAmount.IsGreaterThan(discountMoney) ? discountMoney : originalAmount;
-        }
-    }
+    [Column("valid_to", TypeName = "datetime")]
+    public DateTime? ValidTo { get; set; }
+
+    [Required]
+    [Column("is_active")]
+    public bool? IsActive { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [InverseProperty("Coupon")]
+    public virtual ICollection<BillingOrder> BillingOrders { get; set; } = new List<BillingOrder>();
+
+    [InverseProperty("Coupon")]
+    public virtual ICollection<CouponRedemption> CouponRedemptions { get; set; } = new List<CouponRedemption>();
 }
-

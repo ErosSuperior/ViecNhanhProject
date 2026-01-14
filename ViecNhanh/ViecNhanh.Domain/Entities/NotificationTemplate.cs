@@ -1,44 +1,49 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class NotificationTemplate : BaseEntity
+[Table("notification_templates")]
+[Index("IsActive", "Type", Name = "idx_noti_template_active")]
+[Index("TemplateKey", Name = "uq_noti_template_key", IsUnique = true)]
+public partial class NotificationTemplate
 {
-    public string TemplateKey { get; private set; } = string.Empty;
-    public string TitleTemplate { get; private set; } = string.Empty;
-    public string BodyTemplate { get; private set; } = string.Empty;
-    
-    public NotificationType Type { get; private set; }
-    public NotificationChannel Channels { get; private set; } = NotificationChannel.IN_APP;
-    
-    public bool IsActive { get; private set; } = true;
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    private NotificationTemplate() : base() { }
+    [Column("template_key")]
+    [StringLength(60)]
+    public string TemplateKey { get; set; } = null!;
 
-    public NotificationTemplate(string templateKey, string titleTemplate, string bodyTemplate, 
-                                NotificationType type, NotificationChannel channels)
-    {
-        if (string.IsNullOrWhiteSpace(templateKey))
-            throw new ArgumentException("Template key is required", nameof(templateKey));
+    [Column("title_template")]
+    [StringLength(255)]
+    public string TitleTemplate { get; set; } = null!;
 
-        TemplateKey = templateKey;
-        TitleTemplate = titleTemplate;
-        BodyTemplate = bodyTemplate;
-        Type = type;
-        Channels = channels;
-    }
+    [Column("body_template", TypeName = "text")]
+    public string BodyTemplate { get; set; } = null!;
 
-    public void Deactivate()
-    {
-        IsActive = false;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("type")]
+    [StringLength(50)]
+    public string Type { get; set; } = null!;
 
-    public void Activate()
-    {
-        IsActive = true;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("channels")]
+    [StringLength(100)]
+    public string Channels { get; set; } = null!;
+
+    [Required]
+    [Column("is_active")]
+    public bool? IsActive { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [Column("updated_at", TypeName = "datetime")]
+    public DateTime UpdatedAt { get; set; }
+
+    [InverseProperty("TemplateKeyNavigation")]
+    public virtual ICollection<Notification> Notifications { get; set; } = new List<Notification>();
 }
-

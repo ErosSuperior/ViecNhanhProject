@@ -1,65 +1,39 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.ValueObjects;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class JobSeekerProfile : BaseEntity
+[Table("job_seeker_profiles")]
+public partial class JobSeekerProfile
 {
-    public long UserId { get; private set; }
-    
-    public string? Bio { get; private set; }
-    public string? EducationSummary { get; private set; }
-    
-    public int PreferredRadiusKm { get; private set; } = 5;
-    public bool IsAvailable { get; private set; } = true;
-    
-    public Location? BaseLocation { get; private set; } // User sets location after registration
+    [Key]
+    [Column("user_id")]
+    public ulong UserId { get; set; }
 
-    // Navigation
-    public User User { get; private set; } = null!;
-    public ICollection<JobSeekerSkill> Skills { get; private set; } = new List<JobSeekerSkill>();
-    public ICollection<JobSeekerAvailability> Availability { get; private set; } = new List<JobSeekerAvailability>();
+    [Column("bio", TypeName = "text")]
+    public string? Bio { get; set; }
 
-    private JobSeekerProfile() : base() { }
+    [Column("education_summary")]
+    [StringLength(255)]
+    public string? EducationSummary { get; set; }
 
-    public JobSeekerProfile(long userId)
-    {
-        UserId = userId;
-        PreferredRadiusKm = 5;
-        IsAvailable = true;
-    }
+    [Column("preferred_radius_km")]
+    public int PreferredRadiusKm { get; set; }
 
-    public void UpdateBio(string? bio)
-    {
-        Bio = bio;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Required]
+    [Column("is_available")]
+    public bool? IsAvailable { get; set; }
 
-    public void UpdateEducation(string? educationSummary)
-    {
-        EducationSummary = educationSummary;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
 
-    public void SetBaseLocation(Location location)
-    {
-        BaseLocation = location ?? throw new ArgumentNullException(nameof(location));
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("updated_at", TypeName = "datetime")]
+    public DateTime UpdatedAt { get; set; }
 
-    public void SetPreferredRadius(int radiusKm)
-    {
-        if (radiusKm < 1 || radiusKm > 50)
-            throw new ArgumentException("Radius must be between 1 and 50 km", nameof(radiusKm));
-        
-        PreferredRadiusKm = radiusKm;
-        UpdatedAt = DateTime.UtcNow;
-    }
-
-    public void SetAvailability(bool isAvailable)
-    {
-        IsAvailable = isAvailable;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [ForeignKey("UserId")]
+    [InverseProperty("JobSeekerProfile")]
+    public virtual User User { get; set; } = null!;
 }
-

@@ -1,45 +1,53 @@
-using ViecNhanh.Domain.Common;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class AuthRefreshToken : BaseEntity
+[Table("auth_refresh_tokens")]
+[Index("FamilyId", Name = "idx_refresh_family")]
+[Index("UserId", "ExpiresAt", Name = "idx_refresh_user")]
+[Index("TokenHash", Name = "uq_refresh_token_hash", IsUnique = true)]
+public partial class AuthRefreshToken
 {
-    public long UserId { get; private set; }
-    
-    public string TokenHash { get; private set; } = string.Empty;
-    public string FamilyId { get; private set; } = string.Empty;
-    public DateTime IssuedAt { get; private set; } = DateTime.UtcNow;
-    public DateTime ExpiresAt { get; private set; }
-    
-    public DateTime? RevokedAt { get; private set; }
-    public string? RevokeReason { get; private set; }
-    
-    public string? CreatedIp { get; private set; }
-    public string? UserAgent { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public User User { get; private set; } = null!;
+    [Column("user_id")]
+    public ulong UserId { get; set; }
 
-    private AuthRefreshToken() : base() { }
+    [Column("token_hash")]
+    [StringLength(64)]
+    public string TokenHash { get; set; } = null!;
 
-    public AuthRefreshToken(long userId, string tokenHash, string familyId, DateTime expiresAt, 
-                            string? createdIp = null, string? userAgent = null)
-    {
-        UserId = userId;
-        TokenHash = tokenHash;
-        FamilyId = familyId;
-        ExpiresAt = expiresAt;
-        CreatedIp = createdIp;
-        UserAgent = userAgent;
-    }
+    [Column("family_id")]
+    public Guid FamilyId { get; set; }
 
-    public void Revoke(string reason)
-    {
-        RevokedAt = DateTime.UtcNow;
-        RevokeReason = reason;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("issued_at", TypeName = "datetime")]
+    public DateTime IssuedAt { get; set; }
 
-    public bool IsValid() => !RevokedAt.HasValue && DateTime.UtcNow < ExpiresAt;
+    [Column("expires_at", TypeName = "datetime")]
+    public DateTime ExpiresAt { get; set; }
+
+    [Column("revoked_at", TypeName = "datetime")]
+    public DateTime? RevokedAt { get; set; }
+
+    [Column("revoke_reason")]
+    [StringLength(120)]
+    public string? RevokeReason { get; set; }
+
+    [Column("created_ip")]
+    [StringLength(45)]
+    public string? CreatedIp { get; set; }
+
+    [Column("user_agent")]
+    [StringLength(255)]
+    public string? UserAgent { get; set; }
+
+    [ForeignKey("UserId")]
+    [InverseProperty("AuthRefreshTokens")]
+    public virtual User User { get; set; } = null!;
 }
-

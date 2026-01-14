@@ -1,0 +1,187 @@
+@model ViecNhanh.API.Controllers.MyJobsViewModel
+@{
+    ViewData["Title"] = "Việc làm của tôi";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Việc làm của tôi</h1>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Đăng việc làm mới
+        </a>
+    </div>
+
+    <!-- Status Tabs -->
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == null || Model.CurrentStatus == "ALL" ? "active" : "")" 
+                    onclick="filterJobs('ALL')">
+                Tất cả <span class="badge bg-secondary">@Model.Jobs.Count</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == "OPEN" ? "active" : "")" 
+                    onclick="filterJobs('OPEN')">
+                Đang mở <span class="badge bg-success">@(Model.StatusCounts.GetValueOrDefault("OPEN", 0))</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == "CLOSED" ? "active" : "")" 
+                    onclick="filterJobs('CLOSED')">
+                Đã đóng <span class="badge bg-secondary">@(Model.StatusCounts.GetValueOrDefault("CLOSED", 0))</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == "EXPIRED" ? "active" : "")" 
+                    onclick="filterJobs('EXPIRED')">
+                Hết hạn <span class="badge bg-warning">@(Model.StatusCounts.GetValueOrDefault("EXPIRED", 0))</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == "DRAFT" ? "active" : "")" 
+                    onclick="filterJobs('DRAFT')">
+                Nháp <span class="badge bg-info">@(Model.StatusCounts.GetValueOrDefault("DRAFT", 0))</span>
+            </button>
+        </li>
+    </ul>
+
+    <!-- Jobs List -->
+    @if (Model.Jobs.Any())
+    {
+        <div class="row g-4">
+            @foreach (var job in Model.Jobs)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title mb-0">
+                                    <a asp-action="Details" asp-route-id="@job.Id" class="text-decoration-none">
+                                        @job.Title
+                                    </a>
+                                </h5>
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-three-dots"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-action="Details" asp-route-id="@job.Id">
+                                            <i class="bi bi-eye"></i> Xem chi tiết
+                                        </a></li>
+                                        <li><a class="dropdown-item" asp-action="Applications" asp-route-jobId="@job.Id">
+                                            <i class="bi bi-file-earmark-text"></i> Ứng tuyển (@job.ApplicationsCount)
+                                        </a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item text-warning" href="#" onclick="closeJob(@job.Id)">
+                                            <i class="bi bi-x-circle"></i> Đóng việc làm
+                                        </a></li>
+                                        <li><a class="dropdown-item text-danger" href="#" onclick="deleteJob(@job.Id)">
+                                            <i class="bi bi-trash"></i> Xóa
+                                        </a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            @await Html.PartialAsync("_StatusBadge", job.Status)
+                            
+                            @if (job.IsFlashJob)
+                            {
+                                <span class="badge bg-danger ms-2">Flash</span>
+                            }
+                            
+                            <div class="mt-3">
+                                <div class="d-flex justify-content-between small text-muted mb-2">
+                                    <span><i class="bi bi-people"></i> Vị trí: @job.PositionsFilled/@job.PositionsAvailable</span>
+                                    <span><i class="bi bi-file-earmark-text"></i> @job.ApplicationsCount ứng tuyển</span>
+                                </div>
+                                
+                                @if (job.PendingApplicationsCount > 0)
+                                {
+                                    <div class="alert alert-warning alert-sm py-2 mb-2">
+                                        <i class="bi bi-exclamation-triangle"></i> 
+                                        <strong>@job.PendingApplicationsCount</strong> ứng tuyển chờ duyệt
+                                    </div>
+                                }
+                                
+                                <div class="progress mb-2" style="height: 6px;">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: @((job.PositionsAvailable > 0 ? (double)job.PositionsFilled / job.PositionsAvailable : 0) * 100)%">
+                                    </div>
+                                </div>
+                                
+                                <div class="small text-muted">
+                                    <i class="bi bi-calendar"></i> Đăng: @job.CreatedAt.ToString("dd/MM/yyyy")
+                                    @if (job.ExpiresAt.HasValue)
+                                    {
+                                        <br><i class="bi bi-clock"></i> <text>Hết hạn:</text> @job.ExpiresAt.Value.ToString("dd/MM/yyyy")
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a asp-action="Applications" asp-route-jobId="@job.Id" class="btn btn-sm btn-outline-primary w-100">
+                                <i class="bi bi-file-earmark-text"></i> Xem ứng tuyển
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        @await Html.PartialAsync("_EmptyState", ("Chưa có việc làm nào", "bi-briefcase"))
+        <div class="text-center mt-3">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Đăng việc làm đầu tiên
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function filterJobs(status) {
+            window.location.href = '@Url.Action("Index")?status=' + status;
+        }
+        
+        function closeJob(jobId) {
+            if (confirm('Bạn có chắc muốn đóng việc làm này?')) {
+                fetch('/api/jobs/' + jobId + '/close', {
+                    method: 'PUT',
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    }
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert(data.message || 'Có lỗi xảy ra');
+                    }
+                });
+            }
+        }
+        
+        function deleteJob(jobId) {
+            if (confirm('Bạn có chắc muốn xóa việc làm này? Hành động này không thể hoàn tác.')) {
+                fetch('/api/jobs/' + jobId, {
+                    method: 'DELETE',
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    }
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert(data.message || 'Có lỗi xảy ra');
+                    }
+                });
+            }
+        }
+    </script>
+}

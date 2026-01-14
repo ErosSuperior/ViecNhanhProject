@@ -1,41 +1,42 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class DeviceToken : BaseEntity
+[Table("device_tokens")]
+[Index("UserId", "IsActive", Name = "idx_device_user")]
+[Index("Token", Name = "uq_device_token", IsUnique = true)]
+public partial class DeviceToken
 {
-    public long UserId { get; private set; }
-    public DevicePlatform Platform { get; private set; }
-    public string Token { get; private set; } = string.Empty;
-    public bool IsActive { get; private set; } = true;
-    public DateTime? LastSeenAt { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public User User { get; private set; } = null!;
+    [Column("user_id")]
+    public ulong UserId { get; set; }
 
-    private DeviceToken() : base() { }
+    [Column("platform")]
+    [StringLength(10)]
+    public string Platform { get; set; } = null!;
 
-    public DeviceToken(long userId, DevicePlatform platform, string token)
-    {
-        if (string.IsNullOrWhiteSpace(token))
-            throw new ArgumentException("Token is required", nameof(token));
+    [Column("token")]
+    [StringLength(512)]
+    public string Token { get; set; } = null!;
 
-        UserId = userId;
-        Platform = platform;
-        Token = token;
-    }
+    [Required]
+    [Column("is_active")]
+    public bool? IsActive { get; set; }
 
-    public void UpdateLastSeen()
-    {
-        LastSeenAt = DateTime.UtcNow;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("last_seen_at", TypeName = "datetime")]
+    public DateTime? LastSeenAt { get; set; }
 
-    public void Deactivate()
-    {
-        IsActive = false;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [ForeignKey("UserId")]
+    [InverseProperty("DeviceTokens")]
+    public virtual User User { get; set; } = null!;
 }
-

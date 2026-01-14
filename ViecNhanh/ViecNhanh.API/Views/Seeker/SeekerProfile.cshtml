@@ -1,0 +1,566 @@
+@model ViecNhanh.API.ViewModels.Profile.JobSeekerProfileViewModel
+@{
+    ViewData["Title"] = "Hồ sơ của tôi";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4">
+    <h1 class="h3 mb-4">Hồ sơ của tôi</h1>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.ActiveTab == "basic" ? "active" : "")" 
+                    data-bs-toggle="tab" data-bs-target="#basic" type="button">
+                <i class="bi bi-person"></i> Thông tin cơ bản
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.ActiveTab == "skills" ? "active" : "")" 
+                    data-bs-toggle="tab" data-bs-target="#skills" type="button">
+                <i class="bi bi-star"></i> Kỹ năng
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.ActiveTab == "availability" ? "active" : "")" 
+                    data-bs-toggle="tab" data-bs-target="#availability" type="button">
+                <i class="bi bi-calendar"></i> Thời gian rảnh
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.ActiveTab == "location" ? "active" : "")" 
+                    data-bs-toggle="tab" data-bs-target="#location" type="button">
+                <i class="bi bi-geo-alt"></i> Vị trí
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.ActiveTab == "history" ? "active" : "")" 
+                    data-bs-toggle="tab" data-bs-target="#history" type="button">
+                <i class="bi bi-clock-history"></i> Lịch sử làm việc
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <!-- Tab 1: Basic Info -->
+        <div class="tab-pane fade @(Model.ActiveTab == "basic" ? "show active" : "")" id="basic">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="card-title mb-0">Thông tin cơ bản</h5>
+                        @if (!Model.UserVerifiedBadge)
+                        {
+                            <a asp-controller="VerifyIdentity" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-shield-check"></i> Xác minh danh tính
+                            </a>
+                        }
+                        else
+                        {
+                            @await Html.PartialAsync("_VerifiedBadge")
+                        }
+                    </div>
+                    
+                    <form asp-action="UpdateBasicInfo" method="post" id="basicInfoForm">
+                        @Html.AntiForgeryToken()
+                        
+                        <!-- Avatar Upload -->
+                        <div class="mb-4 text-center">
+                            <div class="mb-3">
+                                @if (!string.IsNullOrEmpty(Model.BasicInfo.AvatarUrl))
+                                {
+                                    <img src="@Model.BasicInfo.AvatarUrl" id="avatarPreview" 
+                                         class="rounded-circle" width="120" height="120" 
+                                         style="object-fit: cover;" alt="Avatar" />
+                                }
+                                else
+                                {
+                                    <div class="rounded-circle bg-secondary d-inline-flex align-items-center justify-content-center" 
+                                         id="avatarPreview" 
+                                         style="width: 120px; height: 120px;">
+                                        <i class="bi bi-person fs-1 text-white"></i>
+                                    </div>
+                                }
+                            </div>
+                            <label for="avatarInput" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-camera"></i> Thay đổi ảnh đại diện
+                            </label>
+                            <input type="file" id="avatarInput" accept="image/*" class="d-none" />
+                            <div class="small text-muted mt-2">JPG, PNG hoặc WEBP (tối đa 5MB)</div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="BasicInfo.DisplayName" class="form-label"></label>
+                                <input asp-for="BasicInfo.DisplayName" class="form-control" />
+                                <span asp-validation-for="BasicInfo.DisplayName" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label asp-for="BasicInfo.Email" class="form-label"></label>
+                                <input asp-for="BasicInfo.Email" class="form-control" readonly />
+                                <small class="text-muted">Email không thể thay đổi</small>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label asp-for="BasicInfo.Phone" class="form-label"></label>
+                                <input asp-for="BasicInfo.Phone" class="form-control" />
+                                <span asp-validation-for="BasicInfo.Phone" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-12">
+                                <label asp-for="BasicInfo.Bio" class="form-label"></label>
+                                <textarea asp-for="BasicInfo.Bio" class="form-control" rows="4" 
+                                          placeholder="Giới thiệu về bản thân, kinh nghiệm, sở thích..."></textarea>
+                                <span asp-validation-for="BasicInfo.Bio" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-12">
+                                <label asp-for="BasicInfo.EducationSummary" class="form-label"></label>
+                                <input asp-for="BasicInfo.EducationSummary" class="form-control" 
+                                       placeholder="Ví dụ: Đại học Bách Khoa, Khoa Công nghệ thông tin" />
+                                <span asp-validation-for="BasicInfo.EducationSummary" class="text-danger"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary" id="saveBasicBtn">
+                                <span class="btn-text">Lưu thay đổi</span>
+                                <span class="btn-spinner d-none">
+                                    <span class="spinner-border spinner-border-sm"></span> Đang lưu...
+                                </span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Skills -->
+        <div class="tab-pane fade @(Model.ActiveTab == "skills" ? "show active" : "")" id="skills">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Kỹ năng của bạn</h5>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Thêm kỹ năng</label>
+                        <select id="skillSelect" class="form-select" style="width: 100%;">
+                            <option></option>
+                            @foreach (var skill in Model.Skills.AvailableSkills)
+                            {
+                                <option value="@skill.Id">@skill.Name</option>
+                            }
+                        </select>
+                        <small class="text-muted">Tối đa 20 kỹ năng</small>
+                    </div>
+
+                    <div id="userSkillsList">
+                        @if (Model.Skills.UserSkills.Any())
+                        {
+                            @foreach (var skill in Model.Skills.UserSkills)
+                            {
+                                <div class="d-flex align-items-center justify-content-between mb-2 p-3 border rounded" data-skill-id="@skill.SkillId">
+                                    <div>
+                                                <strong>@skill.SkillName</strong>
+                                                <span class="badge bg-secondary ms-2">@skill.LevelDisplay</span>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-skill" data-skill-id="@skill.SkillId">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted">Chưa có kỹ năng nào. Hãy thêm kỹ năng của bạn!</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Availability -->
+        <div class="tab-pane fade @(Model.ActiveTab == "availability" ? "show active" : "")" id="availability">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Thời gian rảnh</h5>
+                    
+                    <div class="row g-3">
+                        @foreach (var slot in Model.Availability.Slots)
+                        {
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card @(slot.IsActive ? "border-primary" : "")">
+                                    <div class="card-body">
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input availability-toggle" 
+                                                   type="checkbox" 
+                                                   data-day="@slot.DayOfWeek"
+                                                   @(slot.IsActive ? "checked" : "") />
+                                            <label class="form-check-label fw-bold">@slot.DayName</label>
+                                        </div>
+                                        
+                                        <div class="availability-times @(slot.IsActive ? "" : "d-none")">
+                                            <div class="mb-2">
+                                                <label class="form-label small">Từ</label>
+                                            <input type="time" class="form-control form-control-sm start-time" 
+                                                   data-day="@slot.DayOfWeek"
+                                                   value="@(slot.StartTime?.ToString("HH:mm"))" />
+                                            </div>
+                                            <div>
+                                                <label class="form-label small">Đến</label>
+                                            <input type="time" class="form-control form-control-sm end-time" 
+                                                   data-day="@slot.DayOfWeek"
+                                                   value="@(slot.EndTime?.ToString("HH:mm"))" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button type="button" class="btn btn-primary" id="saveAvailabilityBtn">
+                            <span class="btn-text">Lưu thời gian rảnh</span>
+                            <span class="btn-spinner d-none">
+                                <span class="spinner-border spinner-border-sm"></span> Đang lưu...
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Location -->
+        <div class="tab-pane fade @(Model.ActiveTab == "location" ? "show active" : "")" id="location">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Vị trí tìm việc</h5>
+                    
+                    <div class="mb-4">
+                        <label asp-for="Location.PreferredRadiusKm" class="form-label"></label>
+                        <input type="range" asp-for="Location.PreferredRadiusKm" class="form-range" 
+                               min="1" max="50" step="1" id="radiusSlider" />
+                        <div class="d-flex justify-content-between">
+                            <small>1 km</small>
+                            <strong id="radiusValue">@Model.Location.PreferredRadiusKm km</strong>
+                            <small>50 km</small>
+                        </div>
+                    </div>
+                    
+                    <div id="map" style="height: 400px; border-radius: var(--vn-radius-md);"></div>
+                    
+                    <div class="mt-4">
+                        <button type="button" class="btn btn-primary" id="saveLocationBtn">
+                            <span class="btn-text">Lưu vị trí</span>
+                            <span class="btn-spinner d-none">
+                                <span class="spinner-border spinner-border-sm"></span> Đang lưu...
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 5: Work History -->
+        <div class="tab-pane fade @(Model.ActiveTab == "history" ? "show active" : "")" id="history">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Lịch sử làm việc</h5>
+                    
+                    @if (Model.WorkHistory.CompletedApplications.Any() || Model.WorkHistory.Reviews.Any())
+                    {
+                        <div class="mb-4">
+                            <h6>Ứng tuyển đã hoàn thành</h6>
+                            <div class="list-group">
+                                @foreach (var app in Model.WorkHistory.CompletedApplications)
+                                {
+                                    <div class="list-group-item">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <strong>@app.JobTitle</strong>
+                                                <p class="text-muted small mb-0">@app.EmployerName</p>
+                                            </div>
+                                            <small class="text-muted">@app.CompletedAt.ToString("dd/MM/yyyy")</small>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h6>Đánh giá đã nhận</h6>
+                            <div class="list-group">
+                                @foreach (var review in Model.WorkHistory.Reviews)
+                                {
+                                    <div class="list-group-item">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <strong>@review.JobTitle</strong>
+                                                <div class="mb-1">
+                                                    @for (int i = 1; i <= 5; i++)
+                                                    {
+                                                        <i class="bi @(i <= review.Rating ? "bi-star-fill text-warning" : "bi-star text-muted")"></i>
+                                                    }
+                                                </div>
+                                                @if (!string.IsNullOrEmpty(review.Comment))
+                                                {
+                                                    <p class="text-muted small mb-0">@review.Comment</p>
+                                                }
+                                            </div>
+                                            <small class="text-muted">@review.CreatedAt.ToString("dd/MM/yyyy")</small>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        @await Html.PartialAsync("_EmptyState", ("Chưa có lịch sử làm việc", "bi-clock-history"))
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Avatar Upload
+        document.getElementById('avatarInput')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File không được vượt quá 5MB');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('avatarPreview');
+                    if (preview.tagName === 'IMG') {
+                        preview.src = e.target.result;
+                    } else {
+                        preview.outerHTML = `<img src="${e.target.result}" id="avatarPreview" class="rounded-circle" width="120" height="120" style="object-fit: cover;" alt="Avatar" />`;
+                    }
+                };
+                reader.readAsDataURL(file);
+                
+                // Upload immediately
+                const formData = new FormData();
+                formData.append('avatar', file);
+                
+                fetch('/Profile/UploadAvatar', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    }
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        // Success - already updated preview
+                    }
+                });
+            }
+        });
+        
+        // Select2 for Skills
+        $('#skillSelect').select2({
+            placeholder: 'Chọn kỹ năng...',
+            allowClear: true
+        });
+        
+        $('#skillSelect').on('select2:select', function(e) {
+            const skillId = e.params.data.id;
+            const skillName = e.params.data.text;
+            
+            fetch('/Profile/AddSkill', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify({ skillId: skillId, level: 'BEGINNER' })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    const skillHtml = `
+                        <div class="d-flex align-items-center justify-content-between mb-2 p-3 border rounded" data-skill-id="${data.skill.id}">
+                            <div>
+                                <strong>${data.skill.name}</strong>
+                                <span class="badge bg-secondary ms-2">${data.skill.level}</span>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-skill" data-skill-id="${data.skill.id}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                    $('#userSkillsList').append(skillHtml);
+                    $('#skillSelect').val(null).trigger('change');
+                } else {
+                    alert(data.message || 'Có lỗi xảy ra');
+                }
+            });
+        });
+        
+        // Remove Skill
+        $(document).on('click', '.remove-skill', function() {
+            const skillId = $(this).data('skill-id');
+            if (confirm('Bạn có chắc muốn xóa kỹ năng này?')) {
+                fetch(`/Profile/RemoveSkill?skillId=${skillId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    }
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        $(`[data-skill-id="${skillId}"]`).remove();
+                    }
+                });
+            }
+        });
+        
+        // Availability Toggle
+        $('.availability-toggle').on('change', function() {
+            const day = $(this).data('day');
+            const timesDiv = $(this).closest('.card-body').find('.availability-times');
+            if ($(this).is(':checked')) {
+                timesDiv.removeClass('d-none');
+            } else {
+                timesDiv.addClass('d-none');
+            }
+        });
+        
+        // Save Availability
+        $('#saveAvailabilityBtn').on('click', function() {
+            const btn = $(this);
+            btn.find('.btn-text').addClass('d-none');
+            btn.find('.btn-spinner').removeClass('d-none');
+            btn.prop('disabled', true);
+            
+            const updates = [];
+            $('.availability-toggle').each(function() {
+                const day = $(this).data('day');
+                const isActive = $(this).is(':checked');
+                const startTime = $(this).closest('.card-body').find('.start-time').val();
+                const endTime = $(this).closest('.card-body').find('.end-time').val();
+                
+                updates.push({
+                    dayOfWeek: day,
+                    isActive: isActive,
+                    startTime: isActive && startTime ? startTime : null,
+                    endTime: isActive && endTime ? endTime : null
+                });
+            });
+            
+            // Save all updates
+            Promise.all(updates.map(update => 
+                fetch('/Profile/UpdateAvailability', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    },
+                    body: JSON.stringify(update)
+                })
+            ))
+            .then(() => {
+                alert('Đã lưu thời gian rảnh');
+                btn.find('.btn-text').removeClass('d-none');
+                btn.find('.btn-spinner').addClass('d-none');
+                btn.prop('disabled', false);
+            });
+        });
+        
+        // Radius Slider
+        $('#radiusSlider').on('input', function() {
+            $('#radiusValue').text($(this).val() + ' km');
+        });
+        
+        // Map (Location Tab)
+        @if (Model.Location.Latitude.HasValue && Model.Location.Longitude.HasValue)
+        {
+            <text>
+            const map = L.map('map').setView([@Model.Location.Latitude.Value, @Model.Location.Longitude.Value], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            const marker = L.marker([@Model.Location.Latitude.Value, @Model.Location.Longitude.Value], { draggable: true }).addTo(map);
+            marker.on('dragend', function(e) {
+                const pos = e.target.getLatLng();
+                // Update location
+            });
+            </text>
+        }
+        else
+        {
+            <text>
+            const map = L.map('map').setView([10.7769, 106.7009], 13); // Ho Chi Minh City
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            const marker = L.marker([10.7769, 106.7009], { draggable: true }).addTo(map);
+            marker.on('dragend', function(e) {
+                const pos = e.target.getLatLng();
+                // Update location
+            });
+            </text>
+        }
+        
+        // Save Location
+        $('#saveLocationBtn').on('click', function() {
+            const btn = $(this);
+            const pos = marker.getLatLng();
+            
+            fetch('/Profile/UpdateLocation', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify({
+                    latitude: pos.lat,
+                    longitude: pos.lng,
+                    preferredRadiusKm: parseInt($('#radiusSlider').val())
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Đã lưu vị trí');
+                }
+            });
+        });
+        
+        // Form loading states
+        $('#basicInfoForm').on('submit', function() {
+            const btn = $('#saveBasicBtn');
+            btn.find('.btn-text').addClass('d-none');
+            btn.find('.btn-spinner').removeClass('d-none');
+            btn.prop('disabled', true);
+        });
+    </script>
+}

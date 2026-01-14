@@ -22,34 +22,302 @@ build_property._RazorSourceGeneratorDebug =
 build_property.EffectiveAnalysisLevelStyle = 8.0
 build_property.EnableCodeStyleSeverity = 
 
-[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Pages/Auth/Login.cshtml]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQXV0aFxMb2dpbi5jc2h0bWw=
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/AuditLogs.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQXVkaXRMb2dzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Pages/Auth/Register.cshtml]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQXV0aFxSZWdpc3Rlci5jc2h0bWw=
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/CouponEdit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ291cG9uRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Pages/Index.cshtml]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW5kZXguY3NodG1s
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/CouponManagement.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cQ291cG9uTWFuYWdlbWVudC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Pages/Jobs/Index.cshtml]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSm9ic1xJbmRleC5jc2h0bWw=
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/Dashboard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRGFzaGJvYXJkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Pages/Shared/_Layout.cshtml]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/DeepAnalytics.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRGVlcEFuYWx5dGljcy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Pages/Shared/_ValidationScriptsPartial.cshtml]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/FeatureDefinitionEdit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRmVhdHVyZURlZmluaXRpb25FZGl0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Pages/_ViewImports.cshtml]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/FeatureDefinitions.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cRmVhdHVyZURlZmluaXRpb25zLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Pages/_ViewStart.cshtml]
-build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdTdGFydC5jc2h0bWw=
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/JobManagement.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cSm9iTWFuYWdlbWVudC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/NotificationTemplateEdit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cTm90aWZpY2F0aW9uVGVtcGxhdGVFZGl0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/NotificationTemplates.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cTm90aWZpY2F0aW9uVGVtcGxhdGVzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/SubscriptionPlanEdit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cU3Vic2NyaXB0aW9uUGxhbkVkaXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/SubscriptionPlans.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cU3Vic2NyaXB0aW9uUGxhbnMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/SystemSettings.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cU3lzdGVtU2V0dGluZ3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/UserDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cVXNlckRldGFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Admin/UserManagement.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWRtaW5cVXNlck1hbmFnZW1lbnQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Auth/ForgotPassword.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxGb3Jnb3RQYXNzd29yZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Auth/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxMb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Auth/Register.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxSZWdpc3Rlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Auth/ResetPassword.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxSZXNldFBhc3N3b3JkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Auth/VerifyEmail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxWZXJpZnlFbWFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Employer/Analytics.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJcQW5hbHl0aWNzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Employer/Dashboard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJcRGFzaGJvYXJkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Employer/JobApplications.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJcSm9iQXBwbGljYXRpb25zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Employer/JobCreate.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJcSm9iQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Employer/JobDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJcSm9iRGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Employer/JobList.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJcSm9iTGlzdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Employer/MySubscription.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJcTXlTdWJzY3JpcHRpb24uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Employer/ProfileEdit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJcUHJvZmlsZUVkaXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Employer/ViewApplicant.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRW1wbG95ZXJcVmlld0FwcGxpY2FudC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Error/AccessDenied.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXJyb3JcQWNjZXNzRGVuaWVkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Error/ErrorPage.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXJyb3JcRXJyb3JQYWdlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Error/NotFound.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcRXJyb3JcTm90Rm91bmQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Home/Homepage.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxIb21lcGFnZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Jobs/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm9ic1xEZXRhaWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Jobs/Recommended.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm9ic1xSZWNvbW1lbmRlZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Jobs/Saved.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm9ic1xTYXZlZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Jobs/Search.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSm9ic1xTZWFyY2guY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Notifications/NotificationList.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTm90aWZpY2F0aW9uc1xOb3RpZmljYXRpb25MaXN0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Notifications/Settings.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTm90aWZpY2F0aW9uc1xTZXR0aW5ncy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Notifications/_NotificationList.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTm90aWZpY2F0aW9uc1xfTm90aWZpY2F0aW9uTGlzdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Reviews/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmV2aWV3c1xDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Reviews/ReviewList.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmV2aWV3c1xSZXZpZXdMaXN0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Seeker/MyApplications.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2Vla2VyXE15QXBwbGljYXRpb25zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Seeker/SeekerDashboard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2Vla2VyXFNlZWtlckRhc2hib2FyZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Seeker/SeekerProfile.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2Vla2VyXFNlZWtlclByb2ZpbGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Components/JobCard/Default.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXENvbXBvbmVudHNcSm9iQ2FyZFxEZWZhdWx0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Components/Navigation/Default.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXENvbXBvbmVudHNcTmF2aWdhdGlvblxEZWZhdWx0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Components/NotificationBell/Default.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXENvbXBvbmVudHNcTm90aWZpY2F0aW9uQmVsbFxEZWZhdWx0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Components/RecommendedJobs/Default.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXENvbXBvbmVudHNcUmVjb21tZW5kZWRKb2JzXERlZmF1bHQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Components/TrustScoreBadge/Default.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXENvbXBvbmVudHNcVHJ1c3RTY29yZUJhZGdlXERlZmF1bHQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Partials/_ApplicationCard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXFBhcnRpYWxzXF9BcHBsaWNhdGlvbkNhcmQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Partials/_EmptyState.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXFBhcnRpYWxzXF9FbXB0eVN0YXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Partials/_JobCard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXFBhcnRpYWxzXF9Kb2JDYXJkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Partials/_LoadingSpinner.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXFBhcnRpYWxzXF9Mb2FkaW5nU3Bpbm5lci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Partials/_Pagination.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXFBhcnRpYWxzXF9QYWdpbmF0aW9uLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Partials/_QuickApplyModal.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXFBhcnRpYWxzXF9RdWlja0FwcGx5TW9kYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Partials/_StatusBadge.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXFBhcnRpYWxzXF9TdGF0dXNCYWRnZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Partials/_TrustScoreBadge.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXFBhcnRpYWxzXF9UcnVzdFNjb3JlQmFkZ2UuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/Partials/_VerifiedBadge.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXFBhcnRpYWxzXF9WZXJpZmllZEJhZGdlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/_AdminLayout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BZG1pbkxheW91dC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/_AuthLayout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9BdXRoTGF5b3V0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/_EmployerLayout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9FbXBsb3llckxheW91dC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Shared/_StaffLayout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9TdGFmZkxheW91dC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Staff/BusinessVerificationDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQnVzaW5lc3NWZXJpZmljYXRpb25EZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Staff/BusinessVerifications.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcQnVzaW5lc3NWZXJpZmljYXRpb25zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Staff/Dashboard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcRGFzaGJvYXJkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Staff/IdentityVerificationDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcSWRlbnRpdHlWZXJpZmljYXRpb25EZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Staff/IdentityVerifications.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcSWRlbnRpdHlWZXJpZmljYXRpb25zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Staff/JobModerationDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcSm9iTW9kZXJhdGlvbkRldGFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Staff/JobModerations.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcSm9iTW9kZXJhdGlvbnMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Staff/ReportDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcUmVwb3J0RGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/Staff/Reports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3RhZmZcUmVwb3J0cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[c:/Users/baluc/OneDrive/Desktop/ViecNhanhProject/ViecNhanh/ViecNhanh.API/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 

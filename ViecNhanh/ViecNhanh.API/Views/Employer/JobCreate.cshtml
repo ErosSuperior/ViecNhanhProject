@@ -1,0 +1,463 @@
+@model ViecNhanh.API.ViewModels.Employer.CreateJobViewModel
+@{
+    ViewData["Title"] = "Đăng việc làm mới";
+    Layout = "_Layout";
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-4">Đăng việc làm mới</h1>
+
+    <!-- Progress Indicator -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                @for (int i = 1; i <= 7; i++)
+                {
+                    <div class="d-flex flex-column align-items-center" style="flex: 1;">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center mb-2 step-indicator" 
+                             data-step="@i"
+                             style="width: 40px; height: 40px; background-color: #e9ecef; color: #6c757d;">
+                            @i
+                        </div>
+                        <small class="text-center step-label text-muted" style="font-size: 0.75rem;">
+                            @(i switch {
+                                1 => "Thông tin cơ bản",
+                                2 => "Lương thưởng",
+                                3 => "Lịch làm việc",
+                                4 => "Yêu cầu",
+                                5 => "Địa điểm",
+                                6 => "Hình ảnh",
+                                7 => "Tùy chọn",
+                                _ => $"Bước {i}"
+                            })
+                        </small>
+                    </div>
+                    @if (i < 7)
+                    {
+                        <div class="flex-grow-1 mx-2">
+                            <hr class="step-connector" style="border-color: #e9ecef;" />
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" id="postJobForm" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        
+        <!-- Step 1: Basic Info -->
+        <div class="form-step card mb-4" data-step="1">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Thông tin cơ bản</h5>
+                
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" placeholder="VD: Tuyển nhân viên phục vụ part-time" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="CategoryId" class="form-label"></label>
+                        <select asp-for="CategoryId" class="form-select">
+                            <option value="">Chọn danh mục...</option>
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category.Id">@category.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label asp-for="JobType" class="form-label"></label>
+                        <select asp-for="JobType" class="form-select">
+                            <option value="">Chọn loại việc...</option>
+                            <option value="FULL_TIME">Toàn thời gian</option>
+                            <option value="PART_TIME">Bán thời gian</option>
+                            <option value="CONTRACT">Hợp đồng</option>
+                            <option value="FREELANCE">Freelance</option>
+                        </select>
+                        <span asp-validation-for="JobType" class="text-danger"></span>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="6" 
+                              placeholder="Mô tả chi tiết về công việc, yêu cầu, quyền lợi..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                    <small class="text-muted">Tối thiểu 100 ký tự</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Compensation -->
+        <div class="form-step card mb-4" data-step="2" style="display: none;">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Lương thưởng</h5>
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="SalaryMin" class="form-label"></label>
+                        <div class="input-group">
+                            <input asp-for="SalaryMin" type="number" class="form-control" placeholder="0" />
+                            <span class="input-group-text">VND</span>
+                        </div>
+                        <span asp-validation-for="SalaryMin" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label asp-for="SalaryMax" class="form-label"></label>
+                        <div class="input-group">
+                            <input asp-for="SalaryMax" type="number" class="form-control" placeholder="0" />
+                            <span class="input-group-text">VND</span>
+                        </div>
+                        <span asp-validation-for="SalaryMax" class="text-danger"></span>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-info-circle"></i> 
+                    <strong>Lưu ý:</strong> Để trống nếu lương thỏa thuận. Có thể chỉ nhập lương tối thiểu hoặc tối đa.
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Schedule -->
+        <div class="form-step card mb-4" data-step="3" style="display: none;">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Lịch làm việc</h5>
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="ShiftStart" class="form-label"></label>
+                        <input asp-for="ShiftStart" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="ShiftStart" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label asp-for="ShiftEnd" class="form-label"></label>
+                        <input asp-for="ShiftEnd" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="ShiftEnd" class="text-danger"></span>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-info-circle"></i> 
+                    Có thể để trống nếu linh hoạt theo thỏa thuận.
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: Requirements -->
+        <div class="form-step card mb-4" data-step="4" style="display: none;">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Yêu cầu</h5>
+                
+                <div class="mb-3">
+                    <label asp-for="PositionsAvailable" class="form-label"></label>
+                    <input asp-for="PositionsAvailable" type="number" min="1" max="100" class="form-control" />
+                    <span asp-validation-for="PositionsAvailable" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Kỹ năng yêu cầu</label>
+                    <select id="requiredSkills" class="form-select" multiple size="8">
+                        @foreach (var skill in Model.AvailableSkills)
+                        {
+                            <option value="@skill.Id">@skill.Name</option>
+                        }
+                    </select>
+                    <small class="text-muted">Giữ Ctrl/Cmd để chọn nhiều kỹ năng</small>
+                    <div id="selectedSkills" class="mt-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5: Location -->
+        <div class="form-step card mb-4" data-step="5" style="display: none;">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Địa điểm</h5>
+                
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input asp-for="UseBusinessLocation" class="form-check-input" type="checkbox" id="useBusinessLocation" />
+                        <label class="form-check-label" for="useBusinessLocation">
+                            Sử dụng địa chỉ doanh nghiệp
+                        </label>
+                    </div>
+                </div>
+                
+                <div id="customLocationSection" style="display: none;">
+                    <div class="mb-3">
+                        <label asp-for="CustomAddress" class="form-label"></label>
+                        <input asp-for="CustomAddress" class="form-control" placeholder="Nhập địa chỉ..." />
+                        <span asp-validation-for="CustomAddress" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div id="locationMap" style="height: 300px; border: 1px solid #dee2e6; border-radius: 0.375rem;"></div>
+                        <small class="text-muted">Kéo marker để chọn vị trí chính xác</small>
+                    </div>
+                    
+                    <input type="hidden" asp-for="Latitude" id="latitude" />
+                    <input type="hidden" asp-for="Longitude" id="longitude" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 6: Media -->
+        <div class="form-step card mb-4" data-step="6" style="display: none;">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Hình ảnh</h5>
+                
+                <div class="mb-3">
+                    <label asp-for="Photos" class="form-label"></label>
+                    <input asp-for="Photos" type="file" class="form-control" multiple accept="image/*" />
+                    <span asp-validation-for="Photos" class="text-danger"></span>
+                    <small class="text-muted">Tối đa 5 ảnh, mỗi ảnh tối đa 5MB (JPG, PNG, WEBP)</small>
+                </div>
+                
+                <div id="imagePreview" class="row g-3 mt-3"></div>
+            </div>
+        </div>
+
+        <!-- Step 7: Options -->
+        <div class="form-step card mb-4" data-step="7" style="display: none;">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Tùy chọn</h5>
+                
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input asp-for="IsFlashJob" class="form-check-input" type="checkbox" id="isFlashJob" />
+                        <label class="form-check-label" for="isFlashJob">
+                            Việc làm Flash (cần tuyển gấp)
+                        </label>
+                    </div>
+                    <small class="text-muted">Việc làm Flash sẽ được ưu tiên hiển thị</small>
+                </div>
+                
+                <div id="flashDeadlineSection" style="display: none;">
+                    <div class="mb-3">
+                        <label asp-for="FlashDeadlineAt" class="form-label"></label>
+                        <input asp-for="FlashDeadlineAt" type="datetime-local" class="form-control" />
+                        <span asp-validation-for="FlashDeadlineAt" class="text-danger"></span>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="ExpiryDays" class="form-label"></label>
+                    <input asp-for="ExpiryDays" type="number" min="1" max="90" class="form-control" />
+                    <span asp-validation-for="ExpiryDays" class="text-danger"></span>
+                    <small class="text-muted">Số ngày việc làm sẽ tự động hết hạn (1-90 ngày)</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary" id="btnPrev" style="display: none;">
+                <i class="bi bi-arrow-left"></i> Quay lại
+            </button>
+            <div class="ms-auto">
+                <button type="button" class="btn btn-primary" id="btnNext">
+                    Tiếp tục <i class="bi bi-arrow-right"></i>
+                </button>
+                <button type="submit" class="btn btn-success" id="btnSubmit" style="display: none;">
+                    <i class="bi bi-check-circle"></i> Đăng việc làm
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script>
+        let currentStep = 1;
+        const totalSteps = 7;
+        let map = null;
+        let marker = null;
+
+        // Initialize step indicators
+        function updateStepIndicators() {
+            $('.step-indicator').each(function() {
+                const step = parseInt($(this).data('step'));
+                if (step < currentStep) {
+                    $(this).html('<i class="bi bi-check"></i>').removeClass('bg-secondary text-white').addClass('bg-success text-white');
+                } else if (step === currentStep) {
+                    $(this).removeClass('bg-secondary text-white').addClass('bg-primary text-white');
+                } else {
+                    $(this).html(step).removeClass('bg-primary text-white bg-success text-white').addClass('bg-secondary text-white');
+                }
+            });
+            
+            $('.step-connector').each(function(index) {
+                if (index + 1 < currentStep) {
+                    $(this).removeClass('border-secondary').addClass('border-success');
+                } else {
+                    $(this).removeClass('border-success').addClass('border-secondary');
+                }
+            });
+        }
+
+        // Show/hide steps
+        function showStep(step) {
+            $('.form-step').hide();
+            $(`.form-step[data-step="${step}"]`).show();
+            
+            $('#btnPrev').toggle(step > 1);
+            $('#btnNext').toggle(step < totalSteps);
+            $('#btnSubmit').toggle(step === totalSteps);
+        }
+
+        // Validate current step
+        function validateStep(step) {
+            const form = $('#postJobForm')[0];
+            const stepElement = $(`.form-step[data-step="${step}"]`);
+            
+            // Get all inputs in current step
+            const inputs = stepElement.find('input[required], select[required], textarea[required]');
+            let isValid = true;
+            
+            inputs.each(function() {
+                if (!this.value.trim()) {
+                    isValid = false;
+                    $(this).addClass('is-invalid');
+                } else {
+                    $(this).removeClass('is-invalid');
+                }
+            });
+            
+            // Special validations
+            if (step === 1) {
+                if ($('#Description').val().length < 100) {
+                    isValid = false;
+                    $('#Description').addClass('is-invalid');
+                }
+            }
+            
+            if (step === 2) {
+                const min = parseFloat($('#SalaryMin').val()) || 0;
+                const max = parseFloat($('#SalaryMax').val()) || 0;
+                if (min > 0 && max > 0 && min > max) {
+                    isValid = false;
+                    alert('Lương tối thiểu không được lớn hơn lương tối đa');
+                }
+            }
+            
+            return isValid;
+        }
+
+        // Navigation
+        $('#btnNext').on('click', function() {
+            if (validateStep(currentStep)) {
+                currentStep++;
+                updateStepIndicators();
+                showStep(currentStep);
+                
+                // Initialize map on step 5
+                if (currentStep === 5 && !map) {
+                    initMap();
+                }
+            }
+        });
+
+        $('#btnPrev').on('click', function() {
+            currentStep--;
+            updateStepIndicators();
+            showStep(currentStep);
+        });
+
+        // Use business location toggle
+        $('#useBusinessLocation').on('change', function() {
+            $('#customLocationSection').toggle(!this.checked);
+        });
+
+        // Flash job toggle
+        $('#isFlashJob').on('change', function() {
+            $('#flashDeadlineSection').toggle(this.checked);
+        });
+
+        // Image preview
+        $('#Photos').on('change', function() {
+            const files = this.files;
+            const preview = $('#imagePreview');
+            preview.empty();
+            
+            Array.from(files).slice(0, 5).forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.append(`
+                        <div class="col-md-3">
+                            <div class="card">
+                                <img src="${e.target.result}" class="card-img-top" style="height: 150px; object-fit: cover;" alt="Preview ${index + 1}" />
+                            </div>
+                        </div>
+                    `);
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+
+        // Required skills
+        $('#requiredSkills').on('change', function() {
+            const selected = Array.from(this.selectedOptions).map(opt => ({
+                id: opt.value,
+                name: opt.text
+            }));
+            
+            const container = $('#selectedSkills');
+            container.empty();
+            
+            selected.forEach(skill => {
+                container.append(`
+                    <span class="badge bg-primary me-2 mb-2">
+                        ${skill.name} <i class="bi bi-x" data-skill-id="${skill.id}"></i>
+                    </span>
+                `);
+            });
+            
+            // Update hidden field
+            $('input[name="RequiredSkillIds"]').remove();
+            selected.forEach(skill => {
+                $('#postJobForm').append(`<input type="hidden" name="RequiredSkillIds" value="${skill.id}" />`);
+            });
+        });
+
+        // Initialize map
+        function initMap() {
+            map = L.map('locationMap').setView([10.762622, 106.660172], 13); // Ho Chi Minh City
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            marker = L.marker([10.762622, 106.660172], { draggable: true }).addTo(map);
+            
+            marker.on('dragend', function() {
+                const latlng = marker.getLatLng();
+                $('#latitude').val(latlng.lat);
+                $('#longitude').val(latlng.lng);
+            });
+        }
+
+        // Form submission
+        $('#postJobForm').on('submit', function(e) {
+            if (!validateStep(currentStep)) {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Show loading
+            $('#btnSubmit').prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Đang xử lý...');
+        });
+
+        // Initialize
+        updateStepIndicators();
+        showStep(1);
+    </script>
+}

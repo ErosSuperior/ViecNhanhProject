@@ -1,0 +1,216 @@
+@model ViecNhanh.API.ViewModels.Staff.JobModerationDetailViewModel
+@{
+    ViewData["Title"] = "Chi tiết kiểm duyệt Việc làm";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Chi tiết kiểm duyệt Việc làm</h1>
+        <a asp-controller="StaffJobs" asp-action="JobModerations" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left: Job Content -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">@Model.Title</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Mô tả</label>
+                        <div>@Html.Raw(Model.Description.Replace("\n", "<br>"))</div>
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        @if (!string.IsNullOrEmpty(Model.JobType))
+                        {
+                            <div class="col-md-6">
+                                <label class="form-label text-muted">Loại việc</label>
+                                <div>@Model.JobType</div>
+                            </div>
+                        }
+                        
+                        @if (Model.SalaryMin.HasValue || Model.SalaryMax.HasValue)
+                        {
+                            <div class="col-md-6">
+                                <label class="form-label text-muted">Lương</label>
+                                <div>
+                                    @if (Model.SalaryMin.HasValue && Model.SalaryMax.HasValue)
+                                    {
+                                        <text>@Model.SalaryMin.Value.ToString("N0") - @Model.SalaryMax.Value.ToString("N0") VND</text>
+                                    }
+                                    else if (Model.SalaryMin.HasValue)
+                                    {
+                                        <text>Từ @Model.SalaryMin.Value.ToString("N0") VND</text>
+                                    }
+                                    else if (Model.SalaryMax.HasValue)
+                                    {
+                                        <text>Đến @Model.SalaryMax.Value.ToString("N0") VND</text>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        
+                        @if (!string.IsNullOrEmpty(Model.AddressText))
+                        {
+                            <div class="col-12">
+                                <label class="form-label text-muted">Địa điểm</label>
+                                <div>@Model.AddressText</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.Media.Any())
+            {
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Hình ảnh</h5>
+                        <div class="row g-3">
+                            @foreach (var media in Model.Media)
+                            {
+                                <div class="col-md-4">
+                                    <img src="@media.Url" 
+                                         class="img-fluid rounded" 
+                                         alt="Job media"
+                                         style="cursor: pointer; max-height: 200px; object-fit: cover;"
+                                         onclick="openImageViewer('@media.Url', 'Job Image')" />
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Right: Employer Info & Actions -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Nhà tuyển dụng</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Tên</label>
+                        <div class="fw-bold">@Model.EmployerName</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Email</label>
+                        <div>@Model.EmployerEmail</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        @if (Model.EmployerVerified)
+                        {
+                            @await Html.PartialAsync("_VerifiedBadge")
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning">Chưa xác minh</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Moderation Checklist -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Kiểm tra</h5>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="check1">
+                        <label class="form-check-label" for="check1">
+                            Tiêu đề và mô tả hợp lệ, không spam
+                        </label>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="check2">
+                        <label class="form-check-label" for="check2">
+                            Thông tin lương và địa điểm rõ ràng
+                        </label>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="check3">
+                        <label class="form-check-label" for="check3">
+                            Không có nội dung lừa đảo hoặc vi phạm
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Quyết định</h5>
+                    
+                    <form asp-controller="StaffJobs" asp-action="ApproveJob" asp-route-id="@Model.Id" method="post" class="mb-3">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success w-100" onclick="return confirm('Bạn có chắc muốn phê duyệt việc làm này?')">
+                            <i class="bi bi-check-circle"></i> Phê duyệt
+                        </button>
+                    </form>
+                    
+                    <button type="button" class="btn btn-danger w-100" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                        <i class="bi bi-x-circle"></i> Từ chối
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Từ chối việc làm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="StaffJobs" asp-action="RejectJob" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="rejectReason" class="form-label">Lý do từ chối</label>
+                        <textarea id="rejectReason" name="reason" class="form-control" rows="4" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Xác nhận từ chối</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Image Viewer Modal -->
+<div class="modal fade" id="imageViewerModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageViewerTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="imageViewerImg" src="" class="img-fluid" alt="Document" style="max-height: 80vh;" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openImageViewer(url, title) {
+            $('#imageViewerTitle').text(title);
+            $('#imageViewerImg').attr('src', url);
+            new bootstrap.Modal(document.getElementById('imageViewerModal')).show();
+        }
+    </script>
+}

@@ -1,0 +1,212 @@
+@model ViecNhanh.API.ViewModels.Staff.BusinessVerificationDetailViewModel
+@{
+    ViewData["Title"] = "Chi tiết xác minh Doanh nghiệp";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Chi tiết xác minh Doanh nghiệp</h1>
+        <a asp-action="BusinessVerifications" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left: Documents Viewer -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Tài liệu đã nộp</h5>
+                    
+                    @if (Model.Documents.Any())
+                    {
+                        <div class="row g-3">
+                            @foreach (var doc in Model.Documents)
+                            {
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body p-2">
+                                            <img src="@doc.FileUrl" 
+                                                 class="img-fluid rounded" 
+                                                 alt="@doc.DocumentType"
+                                                 style="cursor: pointer; max-height: 300px; object-fit: contain;"
+                                                 onclick="openImageViewer('@doc.FileUrl', '@doc.DocumentType')" />
+                                            <div class="text-center mt-2">
+                                                <small class="text-muted">@doc.DocumentType</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">Chưa có tài liệu nào</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Information & Actions -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Thông tin doanh nghiệp</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Tên doanh nghiệp</label>
+                        <div class="fw-bold">@Model.BusinessName</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Loại hình</label>
+                        <div>@Model.EmployerLegalType</div>
+                    </div>
+                    
+                    @if (!string.IsNullOrEmpty(Model.BusinessType))
+                    {
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Ngành nghề</label>
+                            <div>@Model.BusinessType</div>
+                        </div>
+                    }
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Địa chỉ</label>
+                        <div>@Model.AddressText</div>
+                    </div>
+                    
+                    @if (!string.IsNullOrEmpty(Model.BusinessPhone))
+                    {
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Số điện thoại</label>
+                            <div>@Model.BusinessPhone</div>
+                        </div>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(Model.BusinessEmail))
+                    {
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Email</label>
+                            <div>@Model.BusinessEmail</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Thông tin pháp lý</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Mã số thuế</label>
+                        <div>@(Model.TaxCodeMasked ?? "Chưa có")</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Số đăng ký kinh doanh</label>
+                        <div>@(Model.BusinessRegNoMasked ?? "Chưa có")</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verification Checklist -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Kiểm tra</h5>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="check1">
+                        <label class="form-check-label" for="check1">
+                            Tài liệu pháp lý đầy đủ và hợp lệ
+                        </label>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="check2">
+                        <label class="form-check-label" for="check2">
+                            Thông tin doanh nghiệp khớp với tài liệu
+                        </label>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="check3">
+                        <label class="form-check-label" for="check3">
+                            Mã số thuế và số ĐKKD hợp lệ
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Quyết định</h5>
+                    
+                    <form asp-action="ApproveBusiness" asp-route-userId="@Model.UserId" method="post" class="mb-3">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success w-100" onclick="return confirm('Bạn có chắc muốn phê duyệt xác minh này?')">
+                            <i class="bi bi-check-circle"></i> Phê duyệt
+                        </button>
+                    </form>
+                    
+                    <button type="button" class="btn btn-danger w-100" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                        <i class="bi bi-x-circle"></i> Từ chối
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Từ chối xác minh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="RejectBusiness" asp-route-userId="@Model.UserId" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="rejectReason" class="form-label">Lý do từ chối</label>
+                        <textarea id="rejectReason" name="reason" class="form-control" rows="4" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Xác nhận từ chối</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Image Viewer Modal -->
+<div class="modal fade" id="imageViewerModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageViewerTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="imageViewerImg" src="" class="img-fluid" alt="Document" style="max-height: 80vh;" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openImageViewer(url, title) {
+            $('#imageViewerTitle').text(title);
+            $('#imageViewerImg').attr('src', url);
+            new bootstrap.Modal(document.getElementById('imageViewerModal')).show();
+        }
+    </script>
+}

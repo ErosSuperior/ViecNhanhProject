@@ -1,0 +1,291 @@
+@model ViecNhanh.API.ViewModels.Employer.JobApplicationsViewModel
+@{
+    ViewData["Title"] = "Ứng tuyển - " + Model.JobTitle;
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">@Model.JobTitle</h1>
+            <p class="text-muted mb-0">Quản lý ứng tuyển</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <!-- Status Tabs -->
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == null || Model.CurrentStatus == "ALL" ? "active" : "")" 
+                    onclick="filterApplications('ALL')">
+                Tất cả <span class="badge bg-secondary">@Model.Applicants.Count</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == "PENDING" ? "active" : "")" 
+                    onclick="filterApplications('PENDING')">
+                Chờ duyệt <span class="badge bg-warning">@(Model.StatusCounts.GetValueOrDefault("PENDING", 0))</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == "ACCEPTED" ? "active" : "")" 
+                    onclick="filterApplications('ACCEPTED')">
+                Đã chấp nhận <span class="badge bg-success">@(Model.StatusCounts.GetValueOrDefault("ACCEPTED", 0))</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == "REJECTED" ? "active" : "")" 
+                    onclick="filterApplications('REJECTED')">
+                Đã từ chối <span class="badge bg-danger">@(Model.StatusCounts.GetValueOrDefault("REJECTED", 0))</span>
+            </button>
+        </li>
+    </ul>
+
+    <!-- Applicants List -->
+    @if (Model.Applicants.Any())
+    {
+        <div class="row g-4">
+            @foreach (var applicant in Model.Applicants)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <!-- Header -->
+                            <div class="d-flex align-items-start mb-3">
+                                <img src="@(applicant.SeekerAvatar ?? "/images/default-avatar.png")" 
+                                     class="rounded-circle me-3" 
+                                     style="width: 50px; height: 50px; object-fit: cover;" 
+                                     alt="@applicant.SeekerName" />
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">@applicant.SeekerName</h6>
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (applicant.IsVerified)
+                                        {
+                                            @await Html.PartialAsync("_VerifiedBadge")
+                                        }
+                                        @if (applicant.TrustScore.HasValue)
+                                        {
+                                            @await Html.PartialAsync("_TrustScoreBadge", applicant.TrustScore.Value)
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Skill Match -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span>Khớp kỹ năng</span>
+                                    <strong>@applicant.SkillMatchPercentage%</strong>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar @(applicant.SkillMatchPercentage >= 70 ? "bg-success" : applicant.SkillMatchPercentage >= 40 ? "bg-warning" : "bg-danger")" 
+                                         role="progressbar" 
+                                         style="width: @applicant.SkillMatchPercentage%">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Skills -->
+                            @if (applicant.Skills.Any())
+                            {
+                                <div class="mb-3">
+                                    <small class="text-muted d-block mb-1">Kỹ năng:</small>
+                                    <div>
+                                        @foreach (var skill in applicant.Skills)
+                                        {
+                                            var isMatching = applicant.MatchingSkills.Any(ms => ms.Id == skill.Id);
+                                            <span class="badge @(isMatching ? "bg-success" : "bg-secondary") me-1 mb-1">
+                                                @skill.Name
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Application Note -->
+                            @if (!string.IsNullOrEmpty(applicant.SeekerNote))
+                            {
+                                <div class="mb-3">
+                                    <small class="text-muted d-block mb-1">Ghi chú ứng tuyển:</small>
+                                    <p class="small mb-0">@applicant.SeekerNote</p>
+                                </div>
+                            }
+
+                            <!-- Applied Date -->
+                            <div class="small text-muted mb-3">
+                                <i class="bi bi-clock"></i> Ứng tuyển: @applicant.AppliedAt.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+
+                            <!-- Status Badge -->
+                            <div class="mb-3">
+                                @await Html.PartialAsync("_StatusBadge", applicant.ApplicationStatus)
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            @if (applicant.ApplicationStatus == "PENDING")
+                            {
+                                <div class="d-grid gap-2">
+                                    <button type="button" class="btn btn-success btn-sm" 
+                                            onclick="acceptApplication(@applicant.ApplicationId)">
+                                        <i class="bi bi-check-circle"></i> Chấp nhận
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger btn-sm" 
+                                            onclick="rejectApplication(@applicant.ApplicationId)">
+                                        <i class="bi bi-x-circle"></i> Từ chối
+                                    </button>
+                                </div>
+                            }
+                            else if (applicant.ApplicationStatus == "ACCEPTED")
+                            {
+                                <div class="alert alert-success alert-sm py-2 mb-0">
+                                    <i class="bi bi-check-circle"></i> Đã chấp nhận
+                                </div>
+                            }
+                            else if (applicant.ApplicationStatus == "REJECTED")
+                            {
+                                <div class="alert alert-danger alert-sm py-2 mb-0">
+                                    <i class="bi bi-x-circle"></i> Đã từ chối
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        @await Html.PartialAsync("_EmptyState", ("Chưa có ứng tuyển nào", "bi-inbox"))
+    }
+</div>
+
+<!-- Accept Modal -->
+<div class="modal fade" id="acceptModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chấp nhận ứng tuyển</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="acceptForm">
+                    <input type="hidden" id="acceptApplicationId" />
+                    <div class="mb-3">
+                        <label for="employerNote" class="form-label">Ghi chú (tùy chọn)</label>
+                        <textarea id="employerNote" class="form-control" rows="3" 
+                                  placeholder="Nhập thông tin liên hệ hoặc hướng dẫn cho ứng viên..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-success" onclick="confirmAccept()">
+                    <i class="bi bi-check-circle"></i> Chấp nhận
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Từ chối ứng tuyển</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="rejectForm">
+                    <input type="hidden" id="rejectApplicationId" />
+                    <div class="mb-3">
+                        <label for="rejectReason" class="form-label">Lý do từ chối (tùy chọn)</label>
+                        <textarea id="rejectReason" class="form-control" rows="3" 
+                                  placeholder="Nhập lý do từ chối..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" onclick="confirmReject()">
+                    <i class="bi bi-x-circle"></i> Từ chối
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterApplications(status) {
+            window.location.href = '@Url.Action("Applications", new { jobId = Model.JobId })&status=' + status;
+        }
+        
+        function acceptApplication(applicationId) {
+            $('#acceptApplicationId').val(applicationId);
+            $('#employerNote').val('');
+            new bootstrap.Modal(document.getElementById('acceptModal')).show();
+        }
+        
+        function confirmAccept() {
+            const applicationId = $('#acceptApplicationId').val();
+            const note = $('#employerNote').val();
+            
+            fetch('@Url.Action("AcceptApplication")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify({
+                    applicationId: applicationId,
+                    employerNote: note
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    bootstrap.Modal.getInstance(document.getElementById('acceptModal')).hide();
+                    location.reload();
+                } else {
+                    alert(data.message || 'Có lỗi xảy ra');
+                }
+            });
+        }
+        
+        function rejectApplication(applicationId) {
+            $('#rejectApplicationId').val(applicationId);
+            $('#rejectReason').val('');
+            new bootstrap.Modal(document.getElementById('rejectModal')).show();
+        }
+        
+        function confirmReject() {
+            const applicationId = $('#rejectApplicationId').val();
+            const reason = $('#rejectReason').val();
+            
+            fetch('@Url.Action("RejectApplication")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: JSON.stringify({
+                    applicationId: applicationId,
+                    reason: reason
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    bootstrap.Modal.getInstance(document.getElementById('rejectModal')).hide();
+                    location.reload();
+                } else {
+                    alert(data.message || 'Có lỗi xảy ra');
+                }
+            });
+        }
+    </script>
+}

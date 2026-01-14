@@ -1,68 +1,86 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class CitizenIdentity : BaseEntity
+[Table("citizen_identities")]
+[Index("VerifiedBy", Name = "fk_cccd_verified_by")]
+[Index("CccdHash", Name = "uq_cccd_hash", IsUnique = true)]
+[Index("UserId", Name = "uq_cccd_user", IsUnique = true)]
+public partial class CitizenIdentity
 {
-    public long UserId { get; private set; }
-    
-    public string FullName { get; private set; } = string.Empty;
-    public DateTime DateOfBirth { get; private set; }
-    public Gender Gender { get; private set; }
-    public string Nationality { get; private set; } = "Việt Nam";
-    
-    public string CCCDHash { get; private set; } = string.Empty;
-    public string CCCDMasked { get; private set; } = string.Empty;
-    
-    public string PlaceOfOrigin { get; private set; } = string.Empty;
-    public string PlaceOfResidence { get; private set; } = string.Empty;
-    
-    public DateTime IssueDate { get; private set; }
-    public string IssuePlace { get; private set; } = string.Empty;
-    
-    public VerificationStatus VerificationStatus { get; private set; } = VerificationStatus.PENDING;
-    public DateTime? VerifiedAt { get; private set; }
-    public long? VerifiedBy { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public User User { get; private set; } = null!;
-    public ICollection<CitizenIdentityDocument> Documents { get; private set; } = new List<CitizenIdentityDocument>();
+    [Column("user_id")]
+    public ulong UserId { get; set; }
 
-    private CitizenIdentity() : base() { }
+    [Column("full_name")]
+    [StringLength(120)]
+    public string FullName { get; set; } = null!;
 
-    public CitizenIdentity(long userId, string fullName, DateTime dateOfBirth, Gender gender,
-                           string cccdHash, string cccdMasked, string placeOfOrigin, 
-                           string placeOfResidence, DateTime issueDate, string issuePlace)
-    {
-        if (string.IsNullOrWhiteSpace(fullName))
-            throw new ArgumentException("Full name is required", nameof(fullName));
+    [Column("date_of_birth")]
+    public DateOnly DateOfBirth { get; set; }
 
-        UserId = userId;
-        FullName = fullName;
-        DateOfBirth = dateOfBirth;
-        Gender = gender;
-        CCCDHash = cccdHash;
-        CCCDMasked = cccdMasked;
-        PlaceOfOrigin = placeOfOrigin;
-        PlaceOfResidence = placeOfResidence;
-        IssueDate = issueDate;
-        IssuePlace = issuePlace;
-    }
+    [Column("gender")]
+    [StringLength(10)]
+    public string Gender { get; set; } = null!;
 
-    public void Approve(long verifiedBy)
-    {
-        VerificationStatus = VerificationStatus.APPROVED;
-        VerifiedAt = DateTime.UtcNow;
-        VerifiedBy = verifiedBy;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("nationality")]
+    [StringLength(50)]
+    public string Nationality { get; set; } = null!;
 
-    public void Reject(long verifiedBy)
-    {
-        VerificationStatus = VerificationStatus.REJECTED;
-        VerifiedBy = verifiedBy;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("cccd_hash")]
+    [StringLength(64)]
+    public string CccdHash { get; set; } = null!;
+
+    [Column("cccd_masked")]
+    [StringLength(20)]
+    public string CccdMasked { get; set; } = null!;
+
+    [Column("place_of_origin")]
+    [StringLength(255)]
+    public string PlaceOfOrigin { get; set; } = null!;
+
+    [Column("place_of_residence")]
+    [StringLength(255)]
+    public string PlaceOfResidence { get; set; } = null!;
+
+    [Column("issue_date")]
+    public DateOnly IssueDate { get; set; }
+
+    [Column("issue_place")]
+    [StringLength(120)]
+    public string IssuePlace { get; set; } = null!;
+
+    [Column("verification_status")]
+    [StringLength(20)]
+    public string VerificationStatus { get; set; } = null!;
+
+    [Column("verified_at", TypeName = "datetime")]
+    public DateTime? VerifiedAt { get; set; }
+
+    [Column("verified_by")]
+    public ulong? VerifiedBy { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [Column("updated_at", TypeName = "datetime")]
+    public DateTime UpdatedAt { get; set; }
+
+    [InverseProperty("CitizenIdentity")]
+    public virtual ICollection<CitizenIdentityDocument> CitizenIdentityDocuments { get; set; } = new List<CitizenIdentityDocument>();
+
+    [ForeignKey("UserId")]
+    [InverseProperty("CitizenIdentityUser")]
+    public virtual User User { get; set; } = null!;
+
+    [ForeignKey("VerifiedBy")]
+    [InverseProperty("CitizenIdentityVerifiedByNavigations")]
+    public virtual User? VerifiedByNavigation { get; set; }
 }
-

@@ -1,25 +1,38 @@
-using ViecNhanh.Domain.Common;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class AuthLoginAttempt : BaseEntity
+[Table("auth_login_attempts")]
+[Index("Email", "CreatedAt", Name = "idx_login_attempts_email_time")]
+[Index("Ip", "CreatedAt", Name = "idx_login_attempts_ip_time")]
+[Index("UserId", "CreatedAt", Name = "idx_login_attempts_user_time")]
+public partial class AuthLoginAttempt
 {
-    public string? Email { get; private set; }
-    public long? UserId { get; private set; }
-    public string Ip { get; private set; } = string.Empty;
-    public bool Success { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    private AuthLoginAttempt() : base() { }
+    [Column("email")]
+    public string? Email { get; set; }
 
-    public AuthLoginAttempt(string ip, bool success, string? email = null, long? userId = null)
-    {
-        if (string.IsNullOrWhiteSpace(ip))
-            throw new ArgumentException("IP is required", nameof(ip));
+    [Column("user_id")]
+    public ulong? UserId { get; set; }
 
-        Ip = ip;
-        Success = success;
-        Email = email;
-        UserId = userId;
-    }
+    [Column("ip")]
+    [StringLength(45)]
+    public string Ip { get; set; } = null!;
+
+    [Column("success")]
+    public bool Success { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [ForeignKey("UserId")]
+    [InverseProperty("AuthLoginAttempts")]
+    public virtual User? User { get; set; }
 }
-

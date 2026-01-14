@@ -1,63 +1,65 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class Report : BaseEntity, IAggregateRoot
+[Table("reports")]
+[Index("ResolvedBy", Name = "fk_reports_resolver")]
+[Index("ReporterId", "CreatedAt", Name = "idx_reports_reporter")]
+[Index("Status", "CreatedAt", Name = "idx_reports_status_created")]
+[Index("TargetType", "TargetId", Name = "idx_reports_target")]
+public partial class Report
 {
-    public long ReporterId { get; private set; }
-    
-    public ReportTargetType TargetType { get; private set; }
-    public long TargetId { get; private set; }
-    
-    public ReportCategory Category { get; private set; }
-    public string? Description { get; private set; }
-    
-    public ReportStatus Status { get; private set; } = ReportStatus.OPEN;
-    
-    public DateTime? ResolvedAt { get; private set; }
-    public long? ResolvedBy { get; private set; }
-    public string? ResolutionNote { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public User Reporter { get; private set; } = null!;
-    public ICollection<ReportEvidence> Evidence { get; private set; } = new List<ReportEvidence>();
+    [Column("reporter_id")]
+    public ulong ReporterId { get; set; }
 
-    private Report() : base() { }
+    [Column("target_type")]
+    [StringLength(20)]
+    public string TargetType { get; set; } = null!;
 
-    public Report(long reporterId, ReportTargetType targetType, long targetId, 
-                  ReportCategory category, string? description = null)
-    {
-        ReporterId = reporterId;
-        TargetType = targetType;
-        TargetId = targetId;
-        Category = category;
-        Description = description;
-        Status = ReportStatus.OPEN;
-    }
+    [Column("target_id")]
+    public ulong TargetId { get; set; }
 
-    public void StartReview()
-    {
-        Status = ReportStatus.IN_REVIEW;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("category")]
+    [StringLength(50)]
+    public string Category { get; set; } = null!;
 
-    public void Resolve(long resolvedBy, string? resolutionNote = null)
-    {
-        Status = ReportStatus.RESOLVED;
-        ResolvedAt = DateTime.UtcNow;
-        ResolvedBy = resolvedBy;
-        ResolutionNote = resolutionNote;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("description")]
+    [StringLength(1000)]
+    public string? Description { get; set; }
 
-    public void Reject(long resolvedBy, string? reason = null)
-    {
-        Status = ReportStatus.REJECTED;
-        ResolvedAt = DateTime.UtcNow;
-        ResolvedBy = resolvedBy;
-        ResolutionNote = reason;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("status")]
+    [StringLength(20)]
+    public string Status { get; set; } = null!;
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [Column("resolved_at", TypeName = "datetime")]
+    public DateTime? ResolvedAt { get; set; }
+
+    [Column("resolved_by")]
+    public ulong? ResolvedBy { get; set; }
+
+    [Column("resolution_note")]
+    [StringLength(500)]
+    public string? ResolutionNote { get; set; }
+
+    [InverseProperty("Report")]
+    public virtual ICollection<ReportEvidence> ReportEvidences { get; set; } = new List<ReportEvidence>();
+
+    [ForeignKey("ReporterId")]
+    [InverseProperty("ReportReporters")]
+    public virtual User Reporter { get; set; } = null!;
+
+    [ForeignKey("ResolvedBy")]
+    [InverseProperty("ReportResolvedByNavigations")]
+    public virtual User? ResolvedByNavigation { get; set; }
 }
-

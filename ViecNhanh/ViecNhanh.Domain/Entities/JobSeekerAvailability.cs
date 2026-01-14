@@ -1,54 +1,42 @@
-using ViecNhanh.Domain.Common;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class JobSeekerAvailability : BaseEntity
+[Table("job_seeker_availability")]
+[Index("UserId", "DayOfWeek", Name = "idx_js_avail_user_day")]
+public partial class JobSeekerAvailability
 {
-    public long UserId { get; private set; }
-    public byte DayOfWeek { get; private set; } // 0=Sunday, 6=Saturday
-    public TimeSpan StartTime { get; private set; }
-    public TimeSpan EndTime { get; private set; }
-    public bool IsActive { get; private set; } = true;
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public User User { get; private set; } = null!;
+    [Column("user_id")]
+    public ulong UserId { get; set; }
 
-    private JobSeekerAvailability() : base() { }
+    [Column("day_of_week")]
+    public byte DayOfWeek { get; set; }
 
-    public JobSeekerAvailability(long userId, byte dayOfWeek, TimeSpan startTime, TimeSpan endTime)
-    {
-        if (dayOfWeek > 6)
-            throw new ArgumentException("Day of week must be 0-6", nameof(dayOfWeek));
-        
-        if (startTime >= endTime)
-            throw new ArgumentException("Start time must be before end time");
+    [Column("start_time", TypeName = "time")]
+    public TimeOnly StartTime { get; set; }
 
-        UserId = userId;
-        DayOfWeek = dayOfWeek;
-        StartTime = startTime;
-        EndTime = endTime;
-    }
+    [Column("end_time", TypeName = "time")]
+    public TimeOnly EndTime { get; set; }
 
-    public void Update(TimeSpan startTime, TimeSpan endTime)
-    {
-        if (startTime >= endTime)
-            throw new ArgumentException("Start time must be before end time");
+    [Required]
+    [Column("is_active")]
+    public bool? IsActive { get; set; }
 
-        StartTime = startTime;
-        EndTime = endTime;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
 
-    public void Deactivate()
-    {
-        IsActive = false;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("updated_at", TypeName = "datetime")]
+    public DateTime UpdatedAt { get; set; }
 
-    public void Activate()
-    {
-        IsActive = true;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [ForeignKey("UserId")]
+    [InverseProperty("JobSeekerAvailabilities")]
+    public virtual User User { get; set; } = null!;
 }
-

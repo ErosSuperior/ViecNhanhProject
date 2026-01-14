@@ -1,0 +1,122 @@
+@model ViecNhanh.API.ViewModels.Staff.StaffDashboardViewModel
+@{
+    ViewData["Title"] = "Staff Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4">
+    <h1 class="h3 mb-4">Staff Dashboard</h1>
+
+    <!-- Queue Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Xác minh CCCD</h6>
+                            <h2 class="mb-0">@Model.QueueCounts.PendingIdentityVerifications</h2>
+                        </div>
+                        <i class="bi bi-person-badge fs-1 text-primary opacity-50"></i>
+                    </div>
+                    <a asp-controller="StaffVerifications" asp-action="IdentityVerifications" class="btn btn-sm btn-outline-primary w-100 mt-3">
+                        Xem danh sách <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Xác minh Doanh nghiệp</h6>
+                            <h2 class="mb-0">@Model.QueueCounts.PendingBusinessVerifications</h2>
+                        </div>
+                        <i class="bi bi-building fs-1 text-success opacity-50"></i>
+                    </div>
+                    <a asp-controller="StaffVerifications" asp-action="BusinessVerifications" class="btn btn-sm btn-outline-success w-100 mt-3">
+                        Xem danh sách <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Kiểm duyệt Việc làm</h6>
+                            <h2 class="mb-0">@Model.QueueCounts.PendingJobModerations</h2>
+                        </div>
+                        <i class="bi bi-briefcase fs-1 text-warning opacity-50"></i>
+                    </div>
+                    <a asp-controller="StaffJobs" asp-action="JobModerations" class="btn btn-sm btn-outline-warning w-100 mt-3">
+                        Xem danh sách <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-danger">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Báo cáo mở</h6>
+                            <h2 class="mb-0">@Model.QueueCounts.OpenReports</h2>
+                        </div>
+                        <i class="bi bi-flag fs-1 text-danger opacity-50"></i>
+                    </div>
+                    <a asp-controller="StaffReports" asp-action="Reports" class="btn btn-sm btn-outline-danger w-100 mt-3">
+                        Xem danh sách <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title mb-4">Hoạt động gần đây</h5>
+            
+            @if (Model.RecentActivity.Items.Any())
+            {
+                <div class="list-group list-group-flush">
+                    @foreach (var item in Model.RecentActivity.Items)
+                    {
+                        <div class="list-group-item px-0">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    @if (item.Type == "IDENTITY_VERIFICATION")
+                                    {
+                                        <i class="bi bi-person-badge text-primary fs-5"></i>
+                                    }
+                                    else if (item.Type == "BUSINESS_VERIFICATION")
+                                    {
+                                        <i class="bi bi-building text-success fs-5"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-circle text-muted fs-5"></i>
+                                    }
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">@item.Description</h6>
+                                    <small class="text-muted">@item.TimeAgo</small>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                @await Html.PartialAsync("_EmptyState", ("Chưa có hoạt động nào", "bi-clock-history"))
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,23 @@
+@model string
+
+@{
+    var badgeClass = Model switch
+    {
+        "PENDING" => "status-badge pending",
+        "ACCEPTED" => "status-badge accepted",
+        "REJECTED" => "status-badge rejected",
+        "COMPLETED" => "status-badge completed",
+        _ => "status-badge"
+    };
+    
+    var displayText = Model switch
+    {
+        "PENDING" => "Chờ duyệt",
+        "ACCEPTED" => "Đã chấp nhận",
+        "REJECTED" => "Đã từ chối",
+        "COMPLETED" => "Hoàn thành",
+        _ => Model
+    };
+}
+
+<span class="@badgeClass">@displayText</span>

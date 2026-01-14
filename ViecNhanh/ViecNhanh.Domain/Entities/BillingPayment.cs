@@ -1,53 +1,57 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
-using ViecNhanh.Domain.ValueObjects;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class BillingPayment : BaseEntity
+[Table("billing_payments")]
+[Index("OrderId", "Status", Name = "idx_pay_order")]
+[Index("IdempotencyKey", Name = "uq_payment_idempotency", IsUnique = true)]
+[Index("Provider", "ProviderTxnId", Name = "uq_provider_txn", IsUnique = true)]
+public partial class BillingPayment
 {
-    public long OrderId { get; private set; }
-    
-    public PaymentProvider Provider { get; private set; }
-    public string? ProviderTxnId { get; private set; }
-    public string IdempotencyKey { get; private set; } = string.Empty;
-    
-    public Money Amount { get; private set; } = null!;
-    public PaymentStatus Status { get; private set; } = PaymentStatus.INIT;
-    
-    public string? RawPayloadJson { get; private set; }
-    public DateTime? PaidAt { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public BillingOrder Order { get; private set; } = null!;
+    [Column("order_id")]
+    public ulong OrderId { get; set; }
 
-    private BillingPayment() : base() { }
+    [Column("provider")]
+    [StringLength(20)]
+    public string Provider { get; set; } = null!;
 
-    public BillingPayment(long orderId, PaymentProvider provider, Money amount, string idempotencyKey)
-    {
-        if (string.IsNullOrWhiteSpace(idempotencyKey))
-            throw new ArgumentException("Idempotency key is required", nameof(idempotencyKey));
+    [Column("provider_txn_id")]
+    [StringLength(100)]
+    public string? ProviderTxnId { get; set; }
 
-        OrderId = orderId;
-        Provider = provider;
-        Amount = amount ?? throw new ArgumentNullException(nameof(amount));
-        IdempotencyKey = idempotencyKey;
-    }
+    [Column("idempotency_key")]
+    [StringLength(80)]
+    public string IdempotencyKey { get; set; } = null!;
 
-    public void MarkSucceeded(string providerTxnId, string? rawPayloadJson = null)
-    {
-        Status = PaymentStatus.SUCCEEDED;
-        ProviderTxnId = providerTxnId;
-        RawPayloadJson = rawPayloadJson;
-        PaidAt = DateTime.UtcNow;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("amount_vnd")]
+    [Precision(12, 2)]
+    public decimal AmountVnd { get; set; }
 
-    public void MarkFailed(string? rawPayloadJson = null)
-    {
-        Status = PaymentStatus.FAILED;
-        RawPayloadJson = rawPayloadJson;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("status")]
+    [StringLength(20)]
+    public string Status { get; set; } = null!;
+
+    [Column("raw_payload_json", TypeName = "json")]
+    public string? RawPayloadJson { get; set; }
+
+    [Column("paid_at", TypeName = "datetime")]
+    public DateTime? PaidAt { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [Column("updated_at", TypeName = "datetime")]
+    public DateTime UpdatedAt { get; set; }
+
+    [ForeignKey("OrderId")]
+    [InverseProperty("BillingPayments")]
+    public virtual BillingOrder Order { get; set; } = null!;
 }
-

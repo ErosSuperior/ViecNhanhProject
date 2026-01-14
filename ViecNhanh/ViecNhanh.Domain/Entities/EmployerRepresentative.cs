@@ -1,53 +1,70 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class EmployerRepresentative : BaseEntity
+[Table("employer_representatives")]
+[Index("VerifiedBy", Name = "fk_emp_rep_verified_by")]
+[Index("EmployerUserId", Name = "idx_emp_rep_employer")]
+[Index("VerificationStatus", Name = "idx_emp_rep_status")]
+[Index("CccdHash", Name = "uq_emp_rep_cccd_hash", IsUnique = true)]
+public partial class EmployerRepresentative
 {
-    public long EmployerUserId { get; private set; }
-    
-    public string FullName { get; private set; } = string.Empty;
-    public string? PositionTitle { get; private set; }
-    public string? Phone { get; private set; }
-    public string? Email { get; private set; }
-    
-    public string CCCDHash { get; private set; } = string.Empty;
-    public string CCCDMasked { get; private set; } = string.Empty;
-    
-    public VerificationStatus VerificationStatus { get; private set; } = VerificationStatus.PENDING;
-    public DateTime? VerifiedAt { get; private set; }
-    public long? VerifiedBy { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public EmployerProfile Employer { get; private set; } = null!;
+    [Column("employer_user_id")]
+    public ulong EmployerUserId { get; set; }
 
-    private EmployerRepresentative() : base() { }
+    [Column("full_name")]
+    [StringLength(120)]
+    public string FullName { get; set; } = null!;
 
-    public EmployerRepresentative(long employerUserId, string fullName, string cccdHash, string cccdMasked)
-    {
-        if (string.IsNullOrWhiteSpace(fullName))
-            throw new ArgumentException("Full name is required", nameof(fullName));
+    [Column("position_title")]
+    [StringLength(80)]
+    public string? PositionTitle { get; set; }
 
-        EmployerUserId = employerUserId;
-        FullName = fullName;
-        CCCDHash = cccdHash;
-        CCCDMasked = cccdMasked;
-    }
+    [Column("phone")]
+    [StringLength(30)]
+    public string? Phone { get; set; }
 
-    public void Approve(long verifiedBy)
-    {
-        VerificationStatus = VerificationStatus.APPROVED;
-        VerifiedAt = DateTime.UtcNow;
-        VerifiedBy = verifiedBy;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("email")]
+    [StringLength(255)]
+    public string? Email { get; set; }
 
-    public void Reject(long verifiedBy)
-    {
-        VerificationStatus = VerificationStatus.REJECTED;
-        VerifiedBy = verifiedBy;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("cccd_hash")]
+    [StringLength(64)]
+    public string CccdHash { get; set; } = null!;
+
+    [Column("cccd_masked")]
+    [StringLength(20)]
+    public string CccdMasked { get; set; } = null!;
+
+    [Column("verification_status")]
+    [StringLength(20)]
+    public string VerificationStatus { get; set; } = null!;
+
+    [Column("verified_at", TypeName = "datetime")]
+    public DateTime? VerifiedAt { get; set; }
+
+    [Column("verified_by")]
+    public ulong? VerifiedBy { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [Column("updated_at", TypeName = "datetime")]
+    public DateTime UpdatedAt { get; set; }
+
+    [ForeignKey("EmployerUserId")]
+    [InverseProperty("EmployerRepresentativeEmployerUsers")]
+    public virtual User EmployerUser { get; set; } = null!;
+
+    [ForeignKey("VerifiedBy")]
+    [InverseProperty("EmployerRepresentativeVerifiedByNavigations")]
+    public virtual User? VerifiedByNavigation { get; set; }
 }
-

@@ -1,0 +1,140 @@
+@model ViecNhanh.API.ViewComponents.NavigationViewModel
+
+<nav class="navbar navbar-expand-lg navbar-light fixed-top floating-navbar">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+            <i class="bi bi-briefcase-fill text-primary"></i> ViecNhanh
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-house"></i> Trang chủ
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Jobs" asp-action="Search">
+                        <i class="bi bi-search"></i> Tìm việc
+                    </a>
+                </li>
+                @if (Model.IsAuthenticated && Model.UserRole == "EMPLOYER")
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="EmployerJobs" asp-action="Index">
+                            <i class="bi bi-briefcase"></i> Công việc của tôi
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Applications" asp-action="Index">
+                            <i class="bi bi-file-earmark-text"></i> Ứng viên
+                        </a>
+                    </li>
+                }
+                @if (Model.IsAuthenticated && Model.UserRole == "JOB_SEEKER")
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Applications" asp-action="Index">
+                            <i class="bi bi-file-earmark-text"></i> Ứng tuyển của tôi
+                        </a>
+                    </li>
+                }
+                @if (Model.IsAuthenticated && (Model.UserRole == "STAFF" || Model.UserRole == "ADMIN"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Staff" asp-action="Dashboard">
+                            <i class="bi bi-speedometer2"></i> Quản trị
+                        </a>
+                    </li>
+                }
+            </ul>
+            <ul class="navbar-nav">
+                @if (Model.IsAuthenticated)
+                {
+                    <li class="nav-item position-relative">
+                        <a class="nav-link" asp-controller="Notifications" asp-action="Index">
+                            <i class="bi bi-bell fs-5"></i>
+                            @if (Model.UnreadNotificationCount > 0)
+                            {
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                    @(Model.UnreadNotificationCount > 99 ? "99+" : Model.UnreadNotificationCount.ToString())
+                                    <span class="visually-hidden">unread notifications</span>
+                                </span>
+                            }
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" 
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            @if (!string.IsNullOrEmpty(Model.UserAvatar))
+                            {
+                                <img src="@Model.UserAvatar" alt="Avatar" class="rounded-circle me-2" 
+                                     style="width: 32px; height: 32px; object-fit: cover;">
+                            }
+                            else
+                            {
+                                <i class="bi bi-person-circle fs-5 me-2"></i>
+                            }
+                            <span class="d-none d-lg-inline">@Model.UserName</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userDropdown">
+                            <li class="px-3 py-2 border-bottom">
+                                <small class="text-muted">@Model.UserRole</small>
+                            </li>
+                            <li>
+                                <a class="dropdown-item cursor-pointer" asp-controller="Dashboard" asp-action="Index">
+                                    <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item cursor-pointer" asp-controller="Profile" asp-action="Index">
+                                    <i class="bi bi-person me-2"></i> Hồ sơ
+                                </a>
+                            </li>
+                            @if (Model.UserRole == "EMPLOYER")
+                            {
+                                <li>
+                                    <a class="dropdown-item cursor-pointer" asp-controller="EmployerProfile" asp-action="Index">
+                                        <i class="bi bi-building me-2"></i> Hồ sơ doanh nghiệp
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item cursor-pointer" asp-controller="Subscription" asp-action="Index">
+                                        <i class="bi bi-credit-card me-2"></i> Gói dịch vụ
+                                    </a>
+                                </li>
+                            }
+                            <li>
+                                <a class="dropdown-item cursor-pointer" asp-controller="Notifications" asp-action="Settings">
+                                    <i class="bi bi-gear me-2"></i> Cài đặt
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item cursor-pointer text-danger" asp-controller="Auth" asp-action="Logout">
+                                    <i class="bi bi-box-arrow-right me-2"></i> Đăng xuất
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Auth" asp-action="Login">
+                            <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-primary ms-2" asp-controller="Auth" asp-action="Register">
+                            <i class="bi bi-person-plus"></i> Đăng ký
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</nav>

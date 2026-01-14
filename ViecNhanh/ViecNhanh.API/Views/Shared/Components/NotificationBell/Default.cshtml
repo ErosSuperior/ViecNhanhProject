@@ -1,0 +1,103 @@
+@model int
+
+<div class="dropdown">
+    <button class="btn btn-link position-relative text-decoration-none" type="button" 
+            data-bs-toggle="dropdown" aria-expanded="false" id="notificationBell">
+        <i class="bi bi-bell fs-5"></i>
+        @if (Model > 0)
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" 
+                  id="notificationBadge">
+                @(Model > 99 ? "99+" : Model.ToString())
+                <span class="visually-hidden">unread notifications</span>
+            </span>
+        }
+    </button>
+    
+    <div class="dropdown-menu dropdown-menu-end notification-dropdown" style="width: 350px; max-height: 400px; overflow-y: auto;">
+        <div class="dropdown-header d-flex justify-content-between align-items-center">
+            <span>Thông báo</span>
+            @if (Model > 0)
+            {
+                <a href="#" class="text-primary small" onclick="markAllAsRead(); return false;">
+                    Đánh dấu đã đọc
+                </a>
+            }
+        </div>
+        <div class="dropdown-divider"></div>
+        
+        <div id="notificationList">
+            <div class="text-center py-3">
+                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item text-center text-primary" href="/Notifications">
+            <i class="bi bi-arrow-right"></i> Xem tất cả
+        </a>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // Load notifications when dropdown opens
+        $('#notificationBell').on('shown.bs.dropdown', function() {
+            loadNotifications();
+        });
+
+        // Poll for new notifications every 30 seconds
+        setInterval(updateNotificationCount, 30000);
+    });
+
+    function loadNotifications() {
+        $.get('/Notifications/GetLatest', function(data) {
+            $('#notificationList').html(data);
+        });
+    }
+
+    function updateNotificationCount() {
+        $.get('/Notifications/UnreadCount', function(data) {
+            const count = data.count;
+            const badge = $('#notificationBadge');
+            
+            if (count > 0) {
+                if (badge.length === 0) {
+                    $('#notificationBell').append(
+                        '<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge">' +
+                        (count > 99 ? '99+' : count) +
+                        '<span class="visually-hidden">unread notifications</span></span>'
+                    );
+                } else {
+                    badge.text(count > 99 ? '99+' : count);
+                }
+            } else {
+                badge.remove();
+            }
+        });
+    }
+
+    function markAsRead(notificationId) {
+        $.post('/Notifications/' + notificationId + '/MarkAsRead', {
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        }, function(data) {
+            if (data.success) {
+                updateNotificationCount();
+                loadNotifications();
+            }
+        });
+    }
+
+    function markAllAsRead() {
+        $.post('/Notifications/MarkAllAsRead', {
+            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+        }, function(data) {
+            if (data.success) {
+                updateNotificationCount();
+                loadNotifications();
+            }
+        });
+    }
+</script>

@@ -388,6 +388,20 @@ CREATE TABLE job_media (
   CONSTRAINT ck_job_media_type CHECK (media_type IN ('IMAGE','VIDEO','DOC'))
 ) ENGINE=InnoDB;
 
+CREATE TABLE saved_jobs (
+  id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id    BIGINT UNSIGNED NOT NULL,
+  job_id     BIGINT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_saved_jobs_user_job (user_id, job_id),
+  KEY idx_saved_jobs_user (user_id, created_at),
+
+  CONSTRAINT fk_saved_jobs_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_saved_jobs_job FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- ============================================================
 -- 6) Applications + Reviews
 -- ============================================================

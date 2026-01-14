@@ -1,39 +1,50 @@
-using ViecNhanh.Domain.Common;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class Review : BaseEntity
+[Table("reviews")]
+[Index("FromUserId", Name = "fk_reviews_from")]
+[Index("JobId", Name = "idx_reviews_job")]
+[Index("ToUserId", "CreatedAt", Name = "idx_reviews_to_user")]
+[Index("JobId", "FromUserId", "ToUserId", Name = "uq_reviews_unique", IsUnique = true)]
+public partial class Review
 {
-    public long JobId { get; private set; }
-    public long FromUserId { get; private set; }
-    public long ToUserId { get; private set; }
-    
-    public byte Rating { get; private set; } // 1-5
-    public string? Comment { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public Job Job { get; private set; } = null!;
-    public User FromUser { get; private set; } = null!;
-    public User ToUser { get; private set; } = null!;
+    [Column("job_id")]
+    public ulong JobId { get; set; }
 
-    private Review() : base() { }
+    [Column("from_user_id")]
+    public ulong FromUserId { get; set; }
 
-    public Review(long jobId, long fromUserId, long toUserId, byte rating, string? comment = null)
-    {
-        if (fromUserId == toUserId)
-            throw new ArgumentException("Cannot review yourself");
-        
-        if (rating < 1 || rating > 5)
-            throw new ArgumentException("Rating must be between 1 and 5", nameof(rating));
-        
-        if (comment != null && comment.Length > 1000)
-            throw new ArgumentException("Comment cannot exceed 1000 characters", nameof(comment));
+    [Column("to_user_id")]
+    public ulong ToUserId { get; set; }
 
-        JobId = jobId;
-        FromUserId = fromUserId;
-        ToUserId = toUserId;
-        Rating = rating;
-        Comment = comment;
-    }
+    [Column("rating")]
+    public byte Rating { get; set; }
+
+    [Column("comment")]
+    [StringLength(1000)]
+    public string? Comment { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [ForeignKey("FromUserId")]
+    [InverseProperty("ReviewFromUsers")]
+    public virtual User FromUser { get; set; } = null!;
+
+    [ForeignKey("JobId")]
+    [InverseProperty("Reviews")]
+    public virtual Job Job { get; set; } = null!;
+
+    [ForeignKey("ToUserId")]
+    [InverseProperty("ReviewToUsers")]
+    public virtual User ToUser { get; set; } = null!;
 }
-

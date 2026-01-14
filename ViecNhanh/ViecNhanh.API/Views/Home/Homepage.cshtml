@@ -1,0 +1,313 @@
+@model ViecNhanh.API.ViewModels.Home.HomeViewModel
+@{
+    ViewData["Title"] = "Trang chủ - Kết nối việc làm part-time nhanh chóng";
+    Layout = "_Layout";
+}
+
+<!-- Hero Section with Gradient Background -->
+<section class="relative bg-gradient-to-br from-primary via-secondary to-accent py-20 md:py-32 overflow-hidden">
+    <!-- Decorative background elements -->
+    <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-20 left-10 w-72 h-72 bg-white rounded-full mix-blend-multiply filter blur-xl animate-blob"></div>
+        <div class="absolute top-20 right-10 w-72 h-72 bg-accent rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-2000"></div>
+        <div class="absolute -bottom-8 left-20 w-72 h-72 bg-secondary rounded-full mix-blend-multiply filter blur-xl animate-blob animation-delay-4000"></div>
+    </div>
+    
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+            <!-- Main heading -->
+            <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
+                Kết nối việc làm<br />
+                <span class="text-accent">part-time nhanh chóng</span>
+            </h1>
+            <p class="text-xl sm:text-2xl text-gray-200 mb-12 max-w-3xl mx-auto">
+                Tìm việc gần bạn - Ứng tuyển 1 click - Nhận việc trong 24h
+            </p>
+            
+            <!-- Search Bar -->
+            <div class="max-w-4xl mx-auto">
+                <form asp-controller="JobsMvc" asp-action="Search" method="get" class="bg-white rounded-2xl shadow-2xl p-4 sm:p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <!-- Keyword Input -->
+                        <div class="md:col-span-5">
+                            <div class="relative">
+                                <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <input type="text" name="keyword" 
+                                       class="w-full pl-12 pr-4 py-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200" 
+                                       placeholder="Tìm kiếm công việc..." />
+                            </div>
+                        </div>
+                        
+                        <!-- Category Select -->
+                        <div class="md:col-span-4">
+                            <div class="relative">
+                                <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                                </svg>
+                                <select name="categoryId" 
+                                        class="w-full pl-12 pr-10 py-3.5 border border-gray-300 rounded-xl appearance-none cursor-pointer focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200">
+                                    <option value="">Tất cả danh mục</option>
+                                    @foreach (var category in Model.Categories)
+                                    {
+                                        <option value="@category.Id">@category.Name</option>
+                                    }
+                                </select>
+                                <svg class="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <!-- Search Button -->
+                        <div class="md:col-span-3">
+                            <button type="submit" 
+                                    class="w-full bg-accent hover:bg-accent/90 text-white font-semibold py-3.5 px-6 rounded-xl flex items-center justify-center space-x-2 cursor-pointer transition-colors duration-200 shadow-lg hover:shadow-xl">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <span>Tìm kiếm</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    @@keyframes blob {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        33% { transform: translate(30px, -50px) scale(1.1); }
+        66% { transform: translate(-20px, 20px) scale(0.9); }
+    }
+    .animate-blob {
+        animation: blob 7s infinite;
+    }
+    .animation-delay-2000 {
+        animation-delay: 2s;
+    }
+    .animation-delay-4000 {
+        animation-delay: 4s;
+    }
+</style>
+
+<!-- Stats Section -->
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="text-center">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-accent/10 rounded-2xl mb-4">
+                    <svg class="w-8 h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </div>
+                <div class="font-heading text-4xl font-bold text-primary mb-2">@Model.Stats.TotalUsers.ToString("N0")</div>
+                <div class="text-gray-600 font-medium">Người dùng</div>
+            </div>
+            <div class="text-center">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-success/10 rounded-2xl mb-4">
+                    <svg class="w-8 h-8 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div class="font-heading text-4xl font-bold text-primary mb-2">@Model.Stats.TotalJobs.ToString("N0")</div>
+                <div class="text-gray-600 font-medium">Công việc</div>
+            </div>
+            <div class="text-center">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-warning/10 rounded-2xl mb-4">
+                    <svg class="w-8 h-8 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div class="font-heading text-4xl font-bold text-primary mb-2">@Model.Stats.TotalApplications.ToString("N0")</div>
+                <div class="text-gray-600 font-medium">Ứng tuyển thành công</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-20 bg-background">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="font-heading text-3xl sm:text-4xl font-bold text-primary mb-4">Tại sao chọn ViecNhanh?</h2>
+            <p class="text-gray-600 text-lg max-w-2xl mx-auto">Nền tảng kết nối việc làm part-time hiện đại, nhanh chóng và an toàn nhất tại Việt Nam</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Feature 1 -->
+            <div class="bg-white rounded-2xl p-8 hover:shadow-xl transition-shadow duration-200 cursor-pointer border border-border">
+                <div class="inline-flex items-center justify-center w-14 h-14 bg-accent/10 rounded-xl mb-6">
+                    <svg class="w-7 h-7 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </div>
+                <h3 class="font-heading text-xl font-semibold text-primary mb-3">Tìm việc gần bạn</h3>
+                <p class="text-gray-600 leading-relaxed">Việc làm trong bán kính 10km, tiết kiệm thời gian di chuyển</p>
+            </div>
+            
+            <!-- Feature 2 -->
+            <div class="bg-white rounded-2xl p-8 hover:shadow-xl transition-shadow duration-200 cursor-pointer border border-border">
+                <div class="inline-flex items-center justify-center w-14 h-14 bg-warning/10 rounded-xl mb-6">
+                    <svg class="w-7 h-7 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <h3 class="font-heading text-xl font-semibold text-primary mb-3">Ứng tuyển nhanh</h3>
+                <p class="text-gray-600 leading-relaxed">1 click - không cần CV, nhận phản hồi trong 24h</p>
+            </div>
+            
+            <!-- Feature 3 -->
+            <div class="bg-white rounded-2xl p-8 hover:shadow-xl transition-shadow duration-200 cursor-pointer border border-border">
+                <div class="inline-flex items-center justify-center w-14 h-14 bg-success/10 rounded-xl mb-6">
+                    <svg class="w-7 h-7 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <h3 class="font-heading text-xl font-semibold text-primary mb-3">An toàn uy tín</h3>
+                <p class="text-gray-600 leading-relaxed">Xác minh CCCD đầy đủ, đảm bảo quyền lợi người lao động</p>
+            </div>
+            
+            <!-- Feature 4 -->
+            <div class="bg-white rounded-2xl p-8 hover:shadow-xl transition-shadow duration-200 cursor-pointer border border-border">
+                <div class="inline-flex items-center justify-center w-14 h-14 bg-danger/10 rounded-xl mb-6">
+                    <svg class="w-7 h-7 text-danger" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h3 class="font-heading text-xl font-semibold text-primary mb-3">Flash Job</h3>
+                <p class="text-gray-600 leading-relaxed">Việc gấp trong vài giờ, lương trả ngay sau khi làm</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Trust & Social Proof Section -->
+<section class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="font-heading text-3xl sm:text-4xl font-bold text-primary mb-4">Được tin tưởng bởi hàng nghìn người dùng</h2>
+            <p class="text-gray-600 text-lg">Con số minh chứng cho chất lượng dịch vụ của chúng tôi</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            <div class="text-center p-8 bg-gradient-to-br from-accent/5 to-accent/10 rounded-2xl border border-accent/20">
+                <div class="font-heading text-5xl font-bold text-accent mb-3">98%</div>
+                <div class="font-semibold text-lg text-primary mb-2">Tỷ lệ hài lòng</div>
+                <p class="text-gray-600 text-sm">Người lao động đánh giá tốt về chất lượng công việc</p>
+            </div>
+            <div class="text-center p-8 bg-gradient-to-br from-success/5 to-success/10 rounded-2xl border border-success/20">
+                <div class="font-heading text-5xl font-bold text-success mb-3">24h</div>
+                <div class="font-semibold text-lg text-primary mb-2">Thời gian phản hồi</div>
+                <p class="text-gray-600 text-sm">Nhà tuyển dụng phản hồi ứng tuyển trung bình trong 1 ngày</p>
+            </div>
+            <div class="text-center p-8 bg-gradient-to-br from-warning/5 to-warning/10 rounded-2xl border border-warning/20">
+                <div class="font-heading text-5xl font-bold text-warning mb-3">100%</div>
+                <div class="font-semibold text-lg text-primary mb-2">Xác minh danh tính</div>
+                <p class="text-gray-600 text-sm">Tất cả nhà tuyển dụng đều được xác minh CCCD/GPKD</p>
+            </div>
+        </div>
+        
+        <!-- CTA -->
+        <div class="text-center bg-gradient-to-r from-primary to-accent rounded-3xl p-12">
+            <h3 class="font-heading text-2xl sm:text-3xl font-bold text-white mb-4">Sẵn sàng bắt đầu?</h3>
+            <p class="text-gray-100 text-lg mb-8 max-w-2xl mx-auto">Tham gia cộng đồng hàng nghìn người tìm việc và nhà tuyển dụng ngay hôm nay</p>
+            <a asp-controller="Auth" asp-action="Register" 
+               class="inline-flex items-center space-x-2 bg-white text-accent hover:bg-gray-100 font-semibold px-8 py-4 rounded-xl cursor-pointer transition-colors duration-200 shadow-lg hover:shadow-xl">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                </svg>
+                <span>Đăng ký miễn phí ngay</span>
+            </a>
+            <p class="text-gray-200 text-sm mt-4">Hoàn toàn miễn phí - Không cần thẻ tín dụng</p>
+        </div>
+    </div>
+</section>
+
+<!-- Latest Jobs Section -->
+<section class="py-20 bg-background">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center mb-12">
+            <div>
+                <h2 class="font-heading text-3xl sm:text-4xl font-bold text-primary mb-2">Việc làm mới nhất</h2>
+                <p class="text-gray-600">Cơ hội việc làm part-time được cập nhật liên tục</p>
+            </div>
+            <a asp-controller="JobsMvc" asp-action="Search" 
+               class="hidden md:inline-flex items-center space-x-2 text-accent hover:text-accent/80 font-semibold cursor-pointer transition-colors duration-200">
+                <span>Xem tất cả</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+            </a>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @if (Model.LatestJobs.Any())
+            {
+                @foreach (var job in Model.LatestJobs)
+                {
+                    <div class="bg-white rounded-2xl p-6 hover:shadow-xl transition-shadow duration-200 border border-border cursor-pointer">
+                        @await Html.PartialAsync("_JobCard", job)
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-span-full">
+                    <div class="text-center py-16">
+                        <svg class="w-20 h-20 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                        </svg>
+                        <h3 class="font-heading text-xl font-semibold text-gray-700 mb-2">Chưa có việc làm nào</h3>
+                        <p class="text-gray-500">Các công việc mới sẽ được cập nhật sớm</p>
+                    </div>
+                </div>
+            }
+        </div>
+        
+        <!-- Mobile View All Button -->
+        <div class="mt-8 text-center md:hidden">
+            <a asp-controller="JobsMvc" asp-action="Search" 
+               class="inline-flex items-center space-x-2 bg-accent text-white font-semibold px-6 py-3 rounded-xl cursor-pointer transition-colors duration-200 hover:bg-accent/90">
+                <span>Xem tất cả việc làm</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Smooth scroll animation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add scroll-based animations for elements
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -100px 0px'
+            };
+            
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe all sections for fade-in effect
+            document.querySelectorAll('section').forEach(section => {
+                section.style.opacity = '0';
+                section.style.transform = 'translateY(20px)';
+                section.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+                observer.observe(section);
+            });
+        });
+    </script>
+}

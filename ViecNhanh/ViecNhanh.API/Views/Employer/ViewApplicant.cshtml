@@ -1,0 +1,598 @@
+@model ViecNhanh.API.ViewModels.Employer.ApplicantProfileViewModel
+@{
+    ViewData["Title"] = $"Hồ sơ - {Model.DisplayName}";
+    Layout = "_EmployerLayout";
+}
+
+@section Styles {
+    <style>
+        .profile-header {
+            background: linear-gradient(135deg, var(--vn-primary) 0%, #0056b3 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: var(--vn-border-radius);
+        }
+        
+        .avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .trust-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .trust-excellent { background: #10b981; color: white; }
+        .trust-good { background: #3b82f6; color: white; }
+        .trust-average { background: #f59e0b; color: white; }
+        .trust-poor { background: #ef4444; color: white; }
+        .trust-unrated { background: #6b7280; color: white; }
+        
+        .stat-card {
+            background: white;
+            border: 1px solid var(--vn-border-color);
+            border-radius: var(--vn-border-radius);
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            box-shadow: var(--vn-shadow);
+            transform: translateY(-2px);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--vn-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: var(--vn-text-secondary);
+            font-size: 0.875rem;
+        }
+        
+        .skill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #e7f3ff;
+            color: var(--vn-primary);
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin: 0.25rem;
+        }
+        
+        .level-beginner { background: #fef3c7; color: #92400e; }
+        .level-intermediate { background: #dbeafe; color: #1e40af; }
+        .level-advanced { background: #d1fae5; color: #065f46; }
+        .level-expert { background: #fce7f3; color: #831843; }
+        
+        .work-history-item {
+            background: white;
+            border: 1px solid var(--vn-border-color);
+            border-radius: var(--vn-border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .work-history-item:hover {
+            box-shadow: var(--vn-shadow);
+            cursor: pointer;
+        }
+        
+        .review-card {
+            background: white;
+            border: 1px solid var(--vn-border-color);
+            border-radius: var(--vn-border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .rating-stars {
+            color: #fbbf24;
+            font-size: 1.25rem;
+        }
+        
+        .application-context {
+            background: #eff6ff;
+            border: 2px solid var(--vn-primary);
+            border-radius: var(--vn-border-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .contact-info {
+            background: #f8fafc;
+            border-radius: var(--vn-border-radius);
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--vn-border-color);
+        }
+        
+        .contact-item:last-child {
+            border-bottom: none;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--vn-text-secondary);
+        }
+        
+        .section-card {
+            background: white;
+            border: 1px solid var(--vn-border-color);
+            border-radius: var(--vn-border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+}
+
+<div class="container">
+    @* Back button *@
+    <div class="mb-3">
+        @if (Model.ApplicationId.HasValue)
+        {
+            <a href="@Url.Action("Details", "Applications", new { id = Model.ApplicationId })" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>
+                Quay lại đơn ứng tuyển
+            </a>
+        }
+        else
+        {
+            <a href="@Url.Action("Dashboard", "Employer")" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>
+                Quay lại Dashboard
+            </a>
+        }
+    </div>
+    
+    @* Application Context (if viewing from application) *@
+    @if (Model.ApplicationId.HasValue)
+    {
+        <div class="application-context">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h5 class="mb-2">
+                        <i class="bi bi-file-earmark-text me-2"></i>
+                        Đơn ứng tuyển #@Model.ApplicationId
+                    </h5>
+                    <p class="mb-2">
+                        <strong>Trạng thái:</strong>
+                        <span class="badge bg-@(Model.ApplicationStatus switch
+                        {
+                            "PENDING" => "warning",
+                            "ACCEPTED" => "success",
+                            "REJECTED" => "danger",
+                            "CANCELLED" => "secondary",
+                            "COMPLETED" => "primary",
+                            _ => "secondary"
+                        })">
+                            @Model.ApplicationStatus
+                        </span>
+                    </p>
+                    @if (!string.IsNullOrEmpty(Model.SeekerNote))
+                    {
+                        <p class="mb-0">
+                            <strong>Ghi chú từ ứng viên:</strong><br />
+                            <em>"@Model.SeekerNote"</em>
+                        </p>
+                    }
+                </div>
+                <div class="text-end">
+                    <small class="text-muted">Ứng tuyển: @Model.AppliedAt?.ToString("dd/MM/yyyy HH:mm")</small>
+                </div>
+            </div>
+        </div>
+    }
+    
+    @* Profile Header *@
+    <div class="profile-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center gap-4">
+                        @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                        {
+                            <img src="@Model.AvatarUrl" alt="@Model.DisplayName" class="avatar-large" />
+                        }
+                        else
+                        {
+                            <div class="avatar-large bg-light d-flex align-items-center justify-content-center">
+                                <i class="bi bi-person-fill" style="font-size: 3rem; color: var(--vn-primary);"></i>
+                            </div>
+                        }
+                        
+                        <div>
+                            <h1 class="mb-2">
+                                @Model.DisplayName
+                                @if (Model.IsVerified)
+                                {
+                                    <i class="bi bi-patch-check-fill text-success" title="Đã xác thực danh tính"></i>
+                                }
+                            </h1>
+                            
+                            <div class="mb-2">
+                                <span class="trust-badge trust-@Model.TrustLevel.ToLower()">
+                                    <i class="bi bi-shield-check"></i>
+                                    Điểm tin cậy: @Model.TrustScore
+                                </span>
+                            </div>
+                            
+                            @if (Model.City != null || Model.District != null)
+                            {
+                                <p class="mb-0">
+                                    <i class="bi bi-geo-alt me-2"></i>
+                                    @Model.District@(Model.District != null && Model.City != null ? ", " : "")@Model.City
+                                </p>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    @if (Model.TotalReviews > 0)
+                    {
+                        <div class="mb-2">
+                            <div class="rating-stars">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= (double)(Model.AverageRating ?? 0))
+                                    {
+                                        <i class="bi bi-star-fill"></i>
+                                    }
+                                    else if (i - 0.5 <= (double)(Model.AverageRating ?? 0))
+                                    {
+                                        <i class="bi bi-star-half"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-star"></i>
+                                    }
+                                }
+                            </div>
+                            <small class="text-white opacity-75">
+                                @Model.AverageRating?.ToString("0.0")/5.0 (@Model.TotalReviews đánh giá)
+                            </small>
+                        </div>
+                    }
+                    
+                    <small class="text-white opacity-75">
+                        <i class="bi bi-calendar-check me-1"></i>
+                        @Model.CompletedJobs công việc hoàn thành
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    @* Statistics *@
+    <div class="row mb-4">
+        <div class="col-md-3 col-6 mb-3">
+            <div class="stat-card">
+                <div class="stat-number">@Model.CompletedJobs</div>
+                <div class="stat-label">Công việc hoàn thành</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mb-3">
+            <div class="stat-card">
+                <div class="stat-number">@Model.CompletionRate.ToString("0")%</div>
+                <div class="stat-label">Tỷ lệ hoàn thành</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mb-3">
+            <div class="stat-card">
+                <div class="stat-number">@Model.TotalReviews</div>
+                <div class="stat-label">Đánh giá</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6 mb-3">
+            <div class="stat-card">
+                <div class="stat-number">@Model.Skills.Count</div>
+                <div class="stat-label">Kỹ năng</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            @* Skills Section *@
+            <div class="section-card">
+                <h3 class="mb-4">
+                    <i class="bi bi-tools me-2"></i>
+                    Kỹ năng
+                </h3>
+                
+                @if (Model.Skills.Any())
+                {
+                    <div>
+                        @foreach (var skill in Model.Skills)
+                        {
+                            <span class="skill-badge level-@skill.Level.ToLower()">
+                                @skill.SkillName
+                                <span class="badge bg-white text-dark ms-1">@skill.Level</span>
+                            </span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-info-circle" style="font-size: 2rem;"></i>
+                        <p class="mb-0">Chưa cập nhật kỹ năng</p>
+                    </div>
+                }
+            </div>
+            
+            @* Work History *@
+            <div class="section-card">
+                <h3 class="mb-4">
+                    <i class="bi bi-briefcase me-2"></i>
+                    Lịch sử làm việc
+                </h3>
+                
+                @if (Model.WorkHistory.Any())
+                {
+                    @foreach (var work in Model.WorkHistory)
+                    {
+                        <div class="work-history-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="mb-2">@work.JobTitle</h5>
+                                    <p class="text-muted mb-2">
+                                        <i class="bi bi-building me-2"></i>
+                                        @work.EmployerName
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar-check me-1"></i>
+                                        Hoàn thành: @work.CompletedAt.ToString("dd/MM/yyyy")
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    @if (work.WasReviewed && work.EmployerRating.HasValue)
+                                    {
+                                        <div class="rating-stars mb-2">
+                                            @for (int i = 1; i <= work.EmployerRating.Value; i++)
+                                            {
+                                                <i class="bi bi-star-fill"></i>
+                                            }
+                                            @for (int i = work.EmployerRating.Value + 1; i <= 5; i++)
+                                            {
+                                                <i class="bi bi-star"></i>
+                                            }
+                                        </div>
+                                    }
+                                    @if (work.SalaryEarned.HasValue)
+                                    {
+                                        <div class="text-success fw-bold">
+                                            @work.SalaryEarned.Value.ToString("N0") VND
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                        <p class="mb-0">Chưa có lịch sử làm việc</p>
+                    </div>
+                }
+            </div>
+            
+            @* Reviews *@
+            <div class="section-card">
+                <h3 class="mb-4">
+                    <i class="bi bi-star me-2"></i>
+                    Đánh giá từ nhà tuyển dụng
+                </h3>
+                
+                @if (Model.Reviews.Any())
+                {
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <div class="review-card">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h6 class="mb-1">@review.EmployerName</h6>
+                                    <small class="text-muted">@review.JobTitle</small>
+                                </div>
+                                <div class="rating-stars">
+                                    @for (int i = 1; i <= review.Rating; i++)
+                                    {
+                                        <i class="bi bi-star-fill"></i>
+                                    }
+                                    @for (int i = review.Rating + 1; i <= 5; i++)
+                                    {
+                                        <i class="bi bi-star"></i>
+                                    }
+                                </div>
+                            </div>
+                            
+                            @if (!string.IsNullOrEmpty(review.Comment))
+                            {
+                                <p class="mb-2">"@review.Comment"</p>
+                            }
+                            
+                            <small class="text-muted">
+                                <i class="bi bi-calendar me-1"></i>
+                                @review.CreatedAt.ToString("dd/MM/yyyy")
+                            </small>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-chat-quote" style="font-size: 2rem;"></i>
+                        <p class="mb-0">Chưa có đánh giá</p>
+                    </div>
+                }
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            @* Contact Info *@
+            <div class="section-card">
+                <h4 class="mb-3">
+                    <i class="bi bi-person-lines-fill me-2"></i>
+                    Thông tin liên hệ
+                </h4>
+                
+                <div class="contact-info">
+                    @if (!string.IsNullOrEmpty(Model.Email))
+                    {
+                        <div class="contact-item">
+                            <i class="bi bi-envelope-fill text-primary"></i>
+                            <div>
+                                <small class="text-muted d-block">Email</small>
+                                <a href="mailto:@Model.Email">@Model.Email</a>
+                            </div>
+                        </div>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(Model.Phone))
+                    {
+                        <div class="contact-item">
+                            <i class="bi bi-telephone-fill text-success"></i>
+                            <div>
+                                <small class="text-muted d-block">Điện thoại</small>
+                                <a href="tel:@Model.Phone">@Model.Phone</a>
+                            </div>
+                        </div>
+                    }
+                    
+                    @if (Model.DateOfBirth.HasValue)
+                    {
+                        <div class="contact-item">
+                            <i class="bi bi-calendar2-event text-info"></i>
+                            <div>
+                                <small class="text-muted d-block">Ngày sinh</small>
+                                @Model.DateOfBirth.Value.ToString("dd/MM/yyyy")
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            
+            @* Trust Score Details *@
+            <div class="section-card">
+                <h4 class="mb-3">
+                    <i class="bi bi-shield-check me-2"></i>
+                    Độ tin cậy
+                </h4>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Điểm tin cậy</span>
+                        <strong class="text-primary">@Model.TrustScore/100</strong>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-@(Model.TrustLevel switch
+                        {
+                            "EXCELLENT" => "success",
+                            "GOOD" => "primary",
+                            "AVERAGE" => "warning",
+                            "POOR" => "danger",
+                            _ => "secondary"
+                        })" 
+                             role="progressbar" 
+                             style="width: @Model.TrustScore%">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-2">
+                    <small class="text-muted">Xếp hạng:</small>
+                    <span class="badge bg-@(Model.TrustLevel switch
+                    {
+                        "EXCELLENT" => "success",
+                        "GOOD" => "primary",
+                        "AVERAGE" => "warning",
+                        "POOR" => "danger",
+                        _ => "secondary"
+                    }) ms-2">
+                        @Model.TrustLevel
+                    </span>
+                </div>
+                
+                <hr />
+                
+                <div class="mb-2">
+                    <i class="bi bi-check-circle text-success me-2"></i>
+                    <small>@Model.CompletedJobs công việc hoàn thành</small>
+                </div>
+                
+                @if (Model.CancelledJobs > 0)
+                {
+                    <div class="mb-2">
+                        <i class="bi bi-x-circle text-danger me-2"></i>
+                        <small>@Model.CancelledJobs công việc bị hủy</small>
+                    </div>
+                }
+                
+                @if (Model.IsVerified)
+                {
+                    <div class="mt-3 p-2 bg-success bg-opacity-10 rounded">
+                        <i class="bi bi-patch-check-fill text-success me-2"></i>
+                        <small class="text-success fw-bold">Đã xác thực danh tính</small>
+                    </div>
+                }
+            </div>
+            
+            @* Actions *@
+            @if (Model.ApplicationId.HasValue)
+            {
+                <div class="section-card">
+                    <h4 class="mb-3">Hành động</h4>
+                    
+                    @if (Model.ApplicationStatus == "PENDING")
+                    {
+                        <button class="btn btn-success w-100 mb-2">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Chấp nhận ứng viên
+                        </button>
+                        <button class="btn btn-danger w-100">
+                            <i class="bi bi-x-circle me-2"></i>
+                            Từ chối
+                        </button>
+                    }
+                    else if (Model.ApplicationStatus == "COMPLETED")
+                    {
+                        <a href="@Url.Action("Create", "Reviews", new { jobId = Model.ApplicationId, toUserId = Model.ApplicantId })" 
+                           class="btn btn-primary w-100">
+                            <i class="bi bi-star me-2"></i>
+                            Đánh giá ứng viên
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,264 @@
+@model ViecNhanh.API.ViewModels.Admin.PlanDetailViewModel
+@{
+    ViewData["Title"] = Model.PlanId.HasValue ? "Chỉnh sửa gói đăng ký" : "Tạo gói đăng ký mới";
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <style>
+        .form-section {
+            background: white;
+            border: 1px solid var(--vn-border-color);
+            border-radius: var(--vn-border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--vn-border-color);
+        }
+        
+        .feature-item {
+            background: #f8fafc;
+            border: 1px solid var(--vn-border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .feature-name {
+            font-weight: 600;
+            color: var(--vn-text-primary);
+        }
+        
+        .feature-key {
+            font-size: 0.75rem;
+            color: var(--vn-text-secondary);
+            font-family: monospace;
+            background: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+    </style>
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center mb-4">
+        <a href="@Url.Action("Index", "AdminPlans")" class="btn btn-outline-secondary me-3">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <h1 class="h3 mb-0">
+            @(Model.PlanId.HasValue ? "Chỉnh sửa gói đăng ký" : "Tạo gói đăng ký mới")
+        </h1>
+    </div>
+    
+    <form method="post" action="@Url.Action("Save", "AdminPlans")">
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.PlanId)
+        
+        @* Basic Information *@
+        <div class="form-section">
+            <h3 class="section-title">
+                <i class="bi bi-info-circle me-2"></i>
+                Thông tin cơ bản
+            </h3>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Mã gói <span class="text-danger">*</span></label>
+                    <input type="text" 
+                           class="form-control" 
+                           name="PlanCode" 
+                           value="@Model.PlanCode"
+                           @(Model.PlanId.HasValue ? "readonly" : "")
+                           placeholder="FREE, BASIC, PRO"
+                           required>
+                    <small class="text-muted">Chữ hoa, không dấu, không thay đổi sau khi tạo</small>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label">Tên gói <span class="text-danger">*</span></label>
+                    <input type="text" 
+                           class="form-control" 
+                           name="Name" 
+                           value="@Model.Name"
+                           placeholder="Gói miễn phí"
+                           required>
+                </div>
+                
+                <div class="col-12">
+                    <label class="form-label">Mô tả</label>
+                    <textarea class="form-control" 
+                              name="Description" 
+                              rows="3"
+                              placeholder="Mô tả chi tiết về gói đăng ký này...">@Model.Description</textarea>
+                </div>
+            </div>
+        </div>
+        
+        @* Pricing *@
+        <div class="form-section">
+            <h3 class="section-title">
+                <i class="bi bi-currency-dollar me-2"></i>
+                Giá & Chu kỳ
+            </h3>
+            
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Giá (VND) <span class="text-danger">*</span></label>
+                    <input type="number" 
+                           class="form-control" 
+                           name="PriceVnd" 
+                           value="@Model.PriceVnd"
+                           min="0"
+                           step="1000"
+                           required>
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="form-label">Chu kỳ thanh toán <span class="text-danger">*</span></label>
+                    <select class="form-select" name="BillingPeriod" required>
+                        <option value="DAY" selected="@(Model.BillingPeriod == "DAY")">Ngày</option>
+                        <option value="WEEK" selected="@(Model.BillingPeriod == "WEEK")">Tuần</option>
+                        <option value="MONTH" selected="@(Model.BillingPeriod == "MONTH")">Tháng</option>
+                        <option value="YEAR" selected="@(Model.BillingPeriod == "YEAR")">Năm</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-4">
+                    <label class="form-label">Số lượng <span class="text-danger">*</span></label>
+                    <input type="number" 
+                           class="form-control" 
+                           name="BillingPeriodCount" 
+                           value="@Model.BillingPeriodCount"
+                           min="1"
+                           required>
+                </div>
+            </div>
+        </div>
+        
+        @* Target & Status *@
+        <div class="form-section">
+            <h3 class="section-title">
+                <i class="bi bi-gear me-2"></i>
+                Cấu hình
+            </h3>
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Đối tượng <span class="text-danger">*</span></label>
+                    <select class="form-select" name="TargetRole" required>
+                        <option value="EMPLOYER" selected="@(Model.TargetRole == "EMPLOYER")">Nhà tuyển dụng</option>
+                        <option value="JOB_SEEKER" selected="@(Model.TargetRole == "JOB_SEEKER")">Người tìm việc</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-6">
+                    <label class="form-label">Trạng thái</label>
+                    <div class="form-check form-switch mt-2">
+                        <input class="form-check-input" 
+                               type="checkbox" 
+                               name="IsActive" 
+                               value="true"
+                               @(Model.IsActive ? "checked" : "")
+                               id="isActiveSwitch">
+                        <label class="form-check-label" for="isActiveSwitch">
+                            Kích hoạt gói này
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        @* Features *@
+        <div class="form-section">
+            <h3 class="section-title">
+                <i class="bi bi-list-check me-2"></i>
+                Tính năng (@Model.Features.Count)
+            </h3>
+            
+            @if (Model.Features.Any())
+            {
+                @for (int i = 0; i < Model.Features.Count; i++)
+                {
+                    var feature = Model.Features[i];
+                    <div class="feature-item">
+                        <input type="hidden" name="Features[@i].FeatureKey" value="@feature.FeatureKey">
+                        <input type="hidden" name="Features[@i].FeatureName" value="@feature.FeatureName">
+                        <input type="hidden" name="Features[@i].ValueType" value="@feature.ValueType">
+                        
+                        <div class="feature-header">
+                            <div>
+                                <div class="feature-name">@feature.FeatureName</div>
+                                <div class="feature-key">@feature.FeatureKey</div>
+                            </div>
+                        </div>
+                        
+                        @if (feature.ValueType == "BOOL")
+                        {
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" 
+                                       type="checkbox" 
+                                       name="Features[@i].ValueBool" 
+                                       value="true"
+                                       @(feature.ValueBool == true ? "checked" : "")
+                                       id="feature_@i">
+                                <label class="form-check-label" for="feature_@i">
+                                    Cho phép
+                                </label>
+                            </div>
+                        }
+                        else if (feature.ValueType == "INT")
+                        {
+                            <div class="input-group">
+                                <input type="number" 
+                                       class="form-control" 
+                                       name="Features[@i].ValueInt" 
+                                       value="@feature.ValueInt"
+                                       placeholder="Giới hạn số lượng">
+                                <span class="input-group-text">lần/tháng</span>
+                            </div>
+                        }
+                        else if (feature.ValueType == "STRING")
+                        {
+                            <input type="text" 
+                                   class="form-control" 
+                                   name="Features[@i].ValueStr" 
+                                   value="@feature.ValueStr"
+                                   placeholder="Giá trị chuỗi">
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Chưa có feature definitions. Vui lòng tạo feature definitions trước.
+                </div>
+            }
+        </div>
+        
+        @* Actions *@
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="bi bi-check-circle me-2"></i>
+                @(Model.PlanId.HasValue ? "Cập nhật" : "Tạo gói")
+            </button>
+            <a href="@Url.Action("Index", "AdminPlans")" class="btn btn-outline-secondary btn-lg">
+                Hủy
+            </a>
+        </div>
+    </form>
+</div>

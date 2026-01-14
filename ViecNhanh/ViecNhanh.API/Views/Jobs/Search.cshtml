@@ -1,0 +1,342 @@
+@model ViecNhanh.API.ViewModels.Jobs.JobSearchViewModel
+@{
+    ViewData["Title"] = "Tìm kiếm việc làm - ViecNhanh";
+    Layout = "_Layout";
+}
+
+<div class="min-h-screen bg-background">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Filter Sidebar -->
+            <aside class="lg:col-span-1">
+                <div class="bg-white rounded-2xl shadow-lg p-6 border border-border sticky top-24">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="font-heading text-xl font-bold text-primary">Bộ lọc</h2>
+                        <a asp-controller="JobsMvc" asp-action="Search" 
+                           class="text-accent hover:text-accent/80 text-sm font-medium cursor-pointer transition-colors duration-200">
+                            Xóa
+                        </a>
+                    </div>
+                    
+                    <form asp-controller="JobsMvc" asp-action="Search" method="get" id="filterForm" class="space-y-6">
+                        <!-- Keyword Search -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                Từ khóa
+                            </label>
+                            <div class="relative">
+                                <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <input type="text" name="keyword" value="@Model.Keyword" 
+                                       class="w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200" 
+                                       placeholder="Tìm kiếm..." />
+                            </div>
+                        </div>
+                        
+                        <!-- Category -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Danh mục</label>
+                            <select name="categoryId" 
+                                    class="w-full px-3 py-2.5 border border-gray-300 rounded-xl appearance-none cursor-pointer focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200">
+                                <option value="">Tất cả</option>
+                                @foreach (var category in Model.Categories)
+                                {
+                                    <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+                                }
+                            </select>
+                        </div>
+                        
+                        <!-- Job Type -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Loại việc</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" name="jobType" value="" @(string.IsNullOrEmpty(Model.JobType) ? "checked" : "") 
+                                           class="w-4 h-4 text-accent border-gray-300 focus:ring-accent cursor-pointer" />
+                                    <span class="ml-2 text-sm text-gray-700">Tất cả</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" name="jobType" value="HOURLY" @(Model.JobType == "HOURLY" ? "checked" : "") 
+                                           class="w-4 h-4 text-accent border-gray-300 focus:ring-accent cursor-pointer" />
+                                    <span class="ml-2 text-sm text-gray-700">Theo giờ</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" name="jobType" value="SHIFT" @(Model.JobType == "SHIFT" ? "checked" : "") 
+                                           class="w-4 h-4 text-accent border-gray-300 focus:ring-accent cursor-pointer" />
+                                    <span class="ml-2 text-sm text-gray-700">Theo ca</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Salary Range -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-3">Mức lương (VND)</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <input type="number" name="minSalary" value="@Model.MinSalary" 
+                                       class="px-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200" 
+                                       placeholder="Từ" />
+                                <input type="number" name="maxSalary" value="@Model.MaxSalary" 
+                                       class="px-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200" 
+                                       placeholder="Đến" />
+                            </div>
+                        </div>
+                        
+                        <!-- Checkboxes -->
+                        <div class="space-y-3 pt-3 border-t border-gray-200">
+                            <label class="flex items-start cursor-pointer">
+                                <input type="checkbox" name="isFlashJob" value="true" @(Model.IsFlashJob == true ? "checked" : "") 
+                                       class="w-4 h-4 mt-0.5 text-accent border-gray-300 rounded focus:ring-accent cursor-pointer" />
+                                <span class="ml-2 text-sm text-gray-700">
+                                    <span class="font-medium">Chỉ việc Flash</span>
+                                    <span class="block text-xs text-gray-500">Việc gấp trong vài giờ</span>
+                                </span>
+                            </label>
+                            <label class="flex items-start cursor-pointer">
+                                <input type="checkbox" name="verifiedOnly" value="true" @(Model.VerifiedOnly == true ? "checked" : "") 
+                                       class="w-4 h-4 mt-0.5 text-accent border-gray-300 rounded focus:ring-accent cursor-pointer" />
+                                <span class="ml-2 text-sm text-gray-700">
+                                    <span class="font-medium">Đã xác minh</span>
+                                    <span class="block text-xs text-gray-500">NTD đã xác minh CCCD</span>
+                                </span>
+                            </label>
+                        </div>
+                        
+                        <!-- Apply Button -->
+                        <button type="submit" 
+                                class="w-full bg-accent hover:bg-accent/90 text-white font-semibold py-3 px-4 rounded-xl cursor-pointer transition-colors duration-200 shadow-lg hover:shadow-xl">
+                            Áp dụng bộ lọc
+                        </button>
+                    </form>
+                </div>
+            </aside>
+            
+            <!-- Job Results -->
+            <main class="lg:col-span-3">
+                <!-- Header with Stats and Controls -->
+                <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 border border-border">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h1 class="font-heading text-2xl font-bold text-primary mb-1">Kết quả tìm kiếm</h1>
+                            <p class="text-gray-600">Tìm thấy <span class="font-semibold text-accent">@Model.TotalCount</span> việc làm phù hợp</p>
+                        </div>
+                        
+                        <div class="flex items-center gap-3">
+                            <!-- Sort Dropdown -->
+                            <div class="relative">
+                                <select id="sortSelect" 
+                                        class="appearance-none bg-white border border-gray-300 rounded-xl px-4 py-2.5 pr-10 cursor-pointer focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200 text-sm font-medium">
+                                    <option value="date" @(Model.SortBy == "date" ? "selected" : "")>Mới nhất</option>
+                                    <option value="salary" @(Model.SortBy == "salary" ? "selected" : "")>Lương cao nhất</option>
+                                    <option value="distance" @(Model.SortBy == "distance" ? "selected" : "")>Gần nhất</option>
+                                </select>
+                                <svg class="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
+                            
+                            <!-- View Mode Toggle -->
+                            <div class="inline-flex rounded-xl border border-gray-300 p-1">
+                                <button type="button" data-view="grid" 
+                                        class="view-mode-btn px-3 py-2 rounded-lg cursor-pointer transition-all duration-200 @(Model.ViewMode == "grid" ? "bg-accent text-white" : "text-gray-600 hover:bg-gray-100")" 
+                                        title="Lưới">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                                    </svg>
+                                </button>
+                                <button type="button" data-view="list" 
+                                        class="view-mode-btn px-3 py-2 rounded-lg cursor-pointer transition-all duration-200 @(Model.ViewMode == "list" ? "bg-accent text-white" : "text-gray-600 hover:bg-gray-100")" 
+                                        title="Danh sách">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                @if (Model.Jobs.Any())
+                {
+                    <!-- Grid View -->
+                    <div id="gridView" class="@(Model.ViewMode != "grid" ? "hidden" : "")">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            @foreach (var job in Model.Jobs)
+                            {
+                                <div>
+                                    @await Html.PartialAsync("_JobCard", job)
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    
+                    <!-- List View -->
+                    <div id="listView" class="@(Model.ViewMode != "list" ? "hidden" : "")">
+                        <div class="space-y-4 mb-8">
+                            @foreach (var job in Model.Jobs)
+                            {
+                                <a href="/jobs/details/@job.Id" 
+                                   class="block bg-white rounded-2xl p-6 hover:shadow-xl transition-shadow duration-200 border border-border cursor-pointer">
+                                    <div class="flex justify-between items-start">
+                                        <div class="flex-1">
+                                            <h3 class="font-heading text-lg font-semibold text-primary mb-2 hover:text-accent transition-colors duration-200">
+                                                @job.Title
+                                            </h3>
+                                            <div class="flex items-center space-x-4 text-sm text-gray-600 mb-3">
+                                                <span class="flex items-center">
+                                                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                                    </svg>
+                                                    @job.EmployerName
+                                                    @if (job.EmployerVerified)
+                                                    {
+                                                        <svg class="w-4 h-4 ml-1 text-success" fill="currentColor" viewBox="0 0 20 20">
+                                                            <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                                        </svg>
+                                                    }
+                                                </span>
+                                                <span class="flex items-center">
+                                                    <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                    </svg>
+                                                    @job.TimeAgo
+                                                </span>
+                                            </div>
+                                            <p class="text-gray-600 text-sm line-clamp-2">@job.ShortDescription</p>
+                                        </div>
+                                        <div class="ml-6 text-right">
+                                            @if (!string.IsNullOrEmpty(job.SalaryDisplay))
+                                            {
+                                                <div class="inline-flex items-center px-4 py-2 bg-success/10 text-success rounded-xl font-semibold text-sm mb-2">
+                                                    @job.SalaryDisplay
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    @if (Model.TotalPages > 1)
+                    {
+                        <nav class="flex items-center justify-center space-x-2" aria-label="Pagination">
+                            @if (Model.CurrentPage > 1)
+                            {
+                                <a href="?page=@(Model.CurrentPage - 1)&@Context.Request.QueryString" 
+                                   class="px-4 py-2 border border-gray-300 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors duration-200 font-medium text-gray-700">
+                                    Trước
+                                </a>
+                            }
+                            
+                            @for (int i = Math.Max(1, Model.CurrentPage - 2); i <= Math.Min(Model.TotalPages, Model.CurrentPage + 2); i++)
+                            {
+                                <a href="?page=@i&@Context.Request.QueryString" 
+                                   class="px-4 py-2 rounded-xl cursor-pointer transition-colors duration-200 font-medium @(i == Model.CurrentPage ? "bg-accent text-white" : "border border-gray-300 text-gray-700 hover:bg-gray-50")">
+                                    @i
+                                </a>
+                            }
+                            
+                            @if (Model.CurrentPage < Model.TotalPages)
+                            {
+                                <a href="?page=@(Model.CurrentPage + 1)&@Context.Request.QueryString" 
+                                   class="px-4 py-2 border border-gray-300 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors duration-200 font-medium text-gray-700">
+                                    Sau
+                                </a>
+                            }
+                        </nav>
+                    }
+                }
+                else
+                {
+                    <!-- Empty State -->
+                    <div class="bg-white rounded-2xl p-16 text-center border border-border">
+                        <svg class="w-24 h-24 mx-auto text-gray-300 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <h3 class="font-heading text-2xl font-bold text-gray-700 mb-3">Không tìm thấy việc làm nào</h3>
+                        <p class="text-gray-600 mb-6">Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm của bạn</p>
+                        <a asp-controller="JobsMvc" asp-action="Search" 
+                           class="inline-flex items-center space-x-2 bg-accent hover:bg-accent/90 text-white font-semibold px-6 py-3 rounded-xl cursor-pointer transition-colors duration-200">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>Xóa bộ lọc</span>
+                        </a>
+                    </div>
+                }
+            </main>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // View mode toggle
+        document.querySelectorAll('.view-mode-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const mode = this.dataset.view;
+                
+                // Update buttons
+                document.querySelectorAll('.view-mode-btn').forEach(b => {
+                    b.classList.remove('bg-accent', 'text-white');
+                    b.classList.add('text-gray-600', 'hover:bg-gray-100');
+                });
+                this.classList.add('bg-accent', 'text-white');
+                this.classList.remove('text-gray-600', 'hover:bg-gray-100');
+                
+                // Toggle views
+                document.getElementById('gridView').classList.toggle('hidden', mode !== 'grid');
+                document.getElementById('listView').classList.toggle('hidden', mode !== 'list');
+                
+                // Update URL
+                const url = new URL(window.location);
+                url.searchParams.set('viewMode', mode);
+                window.history.pushState({}, '', url);
+            });
+        });
+        
+        // Sort dropdown
+        document.getElementById('sortSelect')?.addEventListener('change', function() {
+            const url = new URL(window.location);
+            url.searchParams.set('sortBy', this.value);
+            window.location.href = url.toString();
+        });
+    </script>
+}
+                if (handle === 0) {
+                    document.getElementById('minSalary').value = value;
+                } else {
+                    document.getElementById('maxSalary').value = value;
+                }
+            });
+            
+            document.getElementById('minSalary').addEventListener('change', function() {
+                salarySlider.noUiSlider.set([this.value, null]);
+            });
+            
+            document.getElementById('maxSalary').addEventListener('change', function() {
+                salarySlider.noUiSlider.set([null, this.value]);
+            });
+        }
+        
+        // Initialize map if map view is active
+        @if (Model.ViewMode == "map")
+        {
+            <text>
+            function initMap() {
+                const map = L.map('jobMap').setView([10.762622, 106.660172], 12); // Ho Chi Minh City
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+                
+                // Add markers for jobs (if jobs have location data)
+                // Note: JobCardViewModel doesn't have Latitude/Longitude, need to fetch from Job entity
+                // For now, map view will show but without markers
+            }
+            initMap();
+            </text>
+        }
+    </script>
+}

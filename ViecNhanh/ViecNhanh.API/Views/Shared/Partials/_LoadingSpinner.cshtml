@@ -1,0 +1,29 @@
+@{
+    var size = ViewData["Size"]?.ToString() ?? "md";
+    var text = ViewData["Text"]?.ToString() ?? "Đang tải...";
+    var fullScreen = ViewData["FullScreen"]?.ToString() == "true";
+}
+
+@if (fullScreen)
+{
+    <div class="d-flex align-items-center justify-content-center position-fixed top-0 start-0 w-100 h-100 bg-white bg-opacity-75" style="z-index: 9999;">
+        <div class="text-center">
+            <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">@text</span>
+            </div>
+            <p class="text-muted">@text</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="text-center py-3">
+        <div class="spinner-border text-primary @(size == "sm" ? "spinner-border-sm" : size == "lg" ? "" : "")" role="status">
+            <span class="visually-hidden">@text</span>
+        </div>
+        @if (!string.IsNullOrEmpty(text))
+        {
+            <p class="text-muted mt-2 mb-0">@text</p>
+        }
+    </div>
+}

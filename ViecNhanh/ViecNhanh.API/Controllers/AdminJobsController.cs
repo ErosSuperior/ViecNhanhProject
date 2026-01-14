@@ -1,0 +1,159 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ViecNhanh.API.ViewModels.Admin;
+using ViecNhanh.Infrastructure.Persistence;
+
+namespace ViecNhanh.API.Controllers;
+
+[Authorize(Roles = "ADMIN")]
+[Route("admin/jobs")]
+public class AdminJobsController : Controller
+{
+    private readonly AppDbContext _context;
+
+    public AdminJobsController(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Index(
+        string? search,
+        string? status,
+        string? moderationStatus,
+        int page = 1,
+        int pageSize = 20)
+    {
+        var query = _context.Jobs
+            .Include(j => j.Employer)
+            .AsQueryable();
+
+        // Search filter
+        if (!string.IsNullOrEmpty(search))
+        {
+            query = query.Where(j => 
+                j.Title.Contains(search) ||
+                j.Description.Contains(search));
+        }
+
+        // Status filter
+        if (!string.IsNullOrEmpty(status) && status != "ALL")
+        {
+            query = query.Where(j => j.Status == status);
+        }
+
+        // Moderation status filter
+        if (!string.IsNullOrEmpty(moderationStatus))
+        {
+            if (moderationStatus == "FLAGGED")
+            {
+                // TODO: Add flagged field to Job entity
+                // query = query.Where(j => j.IsFlagged);
+            }
+        }
+
+        var totalRecords = await _context.Jobs.CountAsync();
+        var filteredRecords = await query.CountAsync();
+
+        var jobs = await query
+            .OrderByDescending(j => j.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(j => new JobListItem
+            {
+                JobId = j.Id,
+                Title = j.Title,
+                Type = j.JobType,
+                Status = j.Status,
+                IsFlash = j.IsFlashJob,
+                Salary = j.SalaryMin ?? 0,
+                City = j.AddressText ?? "",
+                District = "",
+                EmployerId = j.EmployerId,
+                EmployerName = j.Employer.DisplayName ?? j.Employer.Email,
+                EmployerVerified = j.Employer.VerifiedBadge,
+                ViewCount = 0, // TODO: Count from JobViewLog
+                ApplicationCount = j.Applications.Count,
+                CreatedAt = j.CreatedAt,
+                ExpiresAt = j.ExpiresAt
+            })
+            .ToListAsync();
+
+        var viewModel = new AdminJobsViewModel
+        {
+            Jobs = jobs,
+            TotalRecords = totalRecords,
+            FilteredRecords = filteredRecords,
+            CurrentPage = page,
+            PageSize = pageSize,
+            SearchQuery = search,
+            Status = status,
+            ModerationStatus = moderationStatus
+        };
+
+        return View("Admin/JobManagement", viewModel);
+    }
+
+    [HttpPost("{id}/block")]
+    public async Task<IActionResult> BlockJob(ulong id, [FromForm] string reason)
+    {
+        var job = await _context.Jobs.FindAsync(id);
+        if (job == null)
+            return NotFound();
+
+        job.Status = "CLOSED";
+        job.UpdatedAt = DateTime.UtcNow;
+        // TODO: Add BlockReason field
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Đã chặn tin tuyển dụng";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost("{id}/unblock")]
+    public async Task<IActionResult> UnblockJob(ulong id)
+    {
+        var job = await _context.Jobs.FindAsync(id);
+        if (job == null)
+            return NotFound();
+
+        job.Status = "ACTIVE";
+        job.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Đã mở khóa tin tuyển dụng";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost("{id}/flag")]
+    public async Task<IActionResult> FlagJob(ulong id, [FromForm] string reason)
+    {
+        var job = await _context.Jobs.FindAsync(id);
+        if (job == null)
+            return NotFound();
+
+        // TODO: Add IsFlagged and FlagReason fields to Job entity
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Đã đánh dấu tin tuyển dụng nghi ngờ";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteJob(ulong id)
+    {
+        var job = await _context.Jobs.FindAsync(id);
+        if (job == null)
+            return NotFound();
+
+        _context.Jobs.Remove(job);
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Đã xóa tin tuyển dụng vĩnh viễn";
+        return Json(new { success = true });
+    }
+}

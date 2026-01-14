@@ -1,29 +1,38 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class EmployerVerificationDocument : BaseEntity
+[Table("employer_verification_documents")]
+[Index("EmployerUserId", Name = "idx_emp_docs_employer")]
+public partial class EmployerVerificationDocument
 {
-    public long EmployerUserId { get; private set; }
-    public DocumentType DocumentType { get; private set; }
-    public string FileUrl { get; private set; } = string.Empty;
-    public string? Note { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public EmployerProfile Employer { get; private set; } = null!;
+    [Column("employer_user_id")]
+    public ulong EmployerUserId { get; set; }
 
-    private EmployerVerificationDocument() : base() { }
+    [Column("document_type")]
+    [StringLength(40)]
+    public string DocumentType { get; set; } = null!;
 
-    public EmployerVerificationDocument(long employerUserId, DocumentType documentType, string fileUrl, string? note = null)
-    {
-        if (string.IsNullOrWhiteSpace(fileUrl))
-            throw new ArgumentException("File URL is required", nameof(fileUrl));
+    [Column("file_url")]
+    [StringLength(800)]
+    public string FileUrl { get; set; } = null!;
 
-        EmployerUserId = employerUserId;
-        DocumentType = documentType;
-        FileUrl = fileUrl;
-        Note = note;
-    }
+    [Column("note")]
+    [StringLength(255)]
+    public string? Note { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [ForeignKey("EmployerUserId")]
+    [InverseProperty("EmployerVerificationDocuments")]
+    public virtual User EmployerUser { get; set; } = null!;
 }
-

@@ -1,0 +1,130 @@
+@model ViecNhanh.API.ViewModels.Reviews.CreateReviewViewModel
+@{
+    ViewData["Title"] = "Đánh giá";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="h4 mb-4">Đánh giá công việc</h2>
+
+                    <div class="alert alert-info mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-briefcase fs-4 me-2"></i>
+                            <div>
+                                <strong>@Model.JobTitle</strong><br>
+                                <small class="text-muted">Nhà tuyển dụng: @Model.ToUserName</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="ApplicationId" />
+                        <input type="hidden" asp-for="ToUserId" />
+                        <input type="hidden" asp-for="ToUserName" />
+                        <input type="hidden" asp-for="JobId" />
+                        <input type="hidden" asp-for="JobTitle" />
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <!-- Rating -->
+                        <div class="mb-4">
+                            <label class="form-label">Đánh giá <span class="text-danger">*</span></label>
+                            <div class="rating-input">
+                                @for (int i = 5; i >= 1; i--)
+                                {
+                                    <input type="radio" asp-for="Rating" value="@i" id="rating@i" class="d-none" />
+                                    <label for="rating@i" class="rating-star" data-rating="@i">
+                                        <i class="bi bi-star-fill fs-1"></i>
+                                    </label>
+                                }
+                            </div>
+                            <span asp-validation-for="Rating" class="text-danger"></span>
+                            <div class="mt-2">
+                                <small class="text-muted" id="ratingText">Chọn số sao</small>
+                            </div>
+                        </div>
+
+                        <!-- Comment -->
+                        <div class="mb-4">
+                            <label asp-for="Comment" class="form-label">Nhận xét (tùy chọn)</label>
+                            <textarea asp-for="Comment" class="form-control" rows="5" 
+                                      placeholder="Chia sẻ trải nghiệm của bạn về công việc này..."></textarea>
+                            <span asp-validation-for="Comment" class="text-danger"></span>
+                            <small class="text-muted">Tối đa 1000 ký tự</small>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-controller="Applications" asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Gửi đánh giá
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <style>
+        .rating-input {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+        .rating-star {
+            cursor: pointer;
+            color: #dee2e6;
+            transition: color 0.2s;
+        }
+        .rating-star:hover,
+        .rating-star:hover ~ .rating-star {
+            color: #ffc107;
+        }
+        input[type="radio"]:checked ~ .rating-star,
+        input[type="radio"]:checked ~ .rating-star ~ .rating-star {
+            color: #ffc107;
+        }
+        input[type="radio"]:checked + label ~ label {
+            color: #ffc107;
+        }
+    </style>
+    <script>
+        const ratingTexts = {
+            1: "Rất không hài lòng",
+            2: "Không hài lòng",
+            3: "Bình thường",
+            4: "Hài lòng",
+            5: "Rất hài lòng"
+        };
+
+        document.querySelectorAll('input[type="radio"][name="Rating"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const rating = parseInt(this.value);
+                document.getElementById('ratingText').textContent = ratingTexts[rating] || "Chọn số sao";
+                
+                // Update visual feedback
+                document.querySelectorAll('.rating-star').forEach((star, index) => {
+                    const starRating = 5 - index;
+                    if (starRating <= rating) {
+                        star.classList.add('text-warning');
+                        star.classList.remove('text-muted');
+                    } else {
+                        star.classList.remove('text-warning');
+                        star.classList.add('text-muted');
+                    }
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,197 @@
+@model ViecNhanh.API.ViewModels.Admin.FeatureDefinitionDetailViewModel
+
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Edit Feature" : "Create Feature";
+}
+
+<style>
+    .form-section {
+        background: white;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--bs-border-color);
+    }
+    .form-section-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--bs-light);
+    }
+    .form-label {
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        color: var(--bs-dark);
+    }
+    .form-control, .form-select {
+        transition: border-color 200ms ease, box-shadow 200ms ease;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--bs-primary);
+        box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.15);
+    }
+    .form-switch .form-check-input {
+        cursor: pointer;
+        width: 3rem;
+        height: 1.5rem;
+        transition: all 200ms ease;
+    }
+    .btn-save {
+        min-width: 120px;
+        transition: all 200ms ease;
+    }
+    .btn-save:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .help-text {
+        font-size: 0.875rem;
+        color: var(--bs-secondary);
+        margin-top: 0.25rem;
+    }
+    .code-input {
+        font-family: 'Courier New', monospace;
+    }
+</style>
+
+<div class="container py-4" style="max-width: 800px;">
+    <div class="d-flex align-items-center mb-4">
+        <a href="@Url.Action("Index")" class="btn btn-link text-decoration-none cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+            </svg>
+            Back to Features
+        </a>
+    </div>
+
+    <h2 class="mb-4">@ViewData["Title"]</h2>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form method="post" action="@Url.Action("Save")">
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Id)
+
+        <!-- Basic Information -->
+        <div class="form-section">
+            <h3 class="form-section-title">Basic Information</h3>
+            
+            <div class="mb-3">
+                <label class="form-label" for="FeatureKey">
+                    Feature Key <span class="text-danger">*</span>
+                </label>
+                <input type="text" 
+                       class="form-control code-input" 
+                       id="FeatureKey" 
+                       name="FeatureKey" 
+                       value="@Model.FeatureKey"
+                       @(Model.Id.HasValue ? "readonly" : "")
+                       required
+                       pattern="[A-Z_]+"
+                       placeholder="JOB_POST_LIMIT">
+                <div class="help-text">
+                    Unique identifier (uppercase letters and underscores only). Cannot be changed after creation.
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="FeatureName">
+                    Display Name <span class="text-danger">*</span>
+                </label>
+                <input type="text" 
+                       class="form-control" 
+                       id="FeatureName" 
+                       name="FeatureName" 
+                       value="@Model.FeatureName"
+                       required
+                       maxlength="120"
+                       placeholder="Job Post Limit">
+                <div class="help-text">
+                    User-friendly name displayed in the UI
+                </div>
+            </div>
+
+            <div class="mb-0">
+                <label class="form-label" for="Description">Description</label>
+                <textarea class="form-control" 
+                          id="Description" 
+                          name="Description" 
+                          rows="3"
+                          maxlength="500"
+                          placeholder="Maximum number of job posts allowed per month">@Model.Description</textarea>
+                <div class="help-text">
+                    Optional description to explain the feature
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Configuration -->
+        <div class="form-section">
+            <h3 class="form-section-title">Configuration</h3>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="ValueType">
+                        Value Type <span class="text-danger">*</span>
+                    </label>
+                    <select class="form-select cursor-pointer" 
+                            id="ValueType" 
+                            name="ValueType" 
+                            required>
+                        <option value="BOOL" selected="@(Model.ValueType == "BOOL")">Boolean (True/False)</option>
+                        <option value="INT" selected="@(Model.ValueType == "INT")">Integer (Number)</option>
+                        <option value="STRING" selected="@(Model.ValueType == "STRING")">String (Text)</option>
+                    </select>
+                    <div class="help-text">
+                        Data type for feature values
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="DefaultValue">Default Value</label>
+                    <input type="text" 
+                           class="form-control" 
+                           id="DefaultValue" 
+                           name="DefaultValue" 
+                           value="@Model.DefaultValue"
+                           maxlength="255"
+                           placeholder="10">
+                    <div class="help-text">
+                        Optional default value for plans
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-check form-switch">
+                <input class="form-check-input cursor-pointer" 
+                       type="checkbox" 
+                       role="switch"
+                       id="IsActive" 
+                       name="IsActive" 
+                       value="true"
+                       @(Model.IsActive ? "checked" : "")>
+                <label class="form-check-label cursor-pointer" for="IsActive">
+                    Active (available for use in subscription plans)
+                </label>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-save cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
+                    <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/>
+                </svg>
+                Save Feature
+            </button>
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary cursor-pointer">Cancel</a>
+        </div>
+    </form>
+</div>

@@ -1,89 +1,64 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class TrustScoreCache : BaseEntity
+[Table("trust_score_cache")]
+[Index("TrustLevel", "TrustScore", Name = "idx_trust_level", IsDescending = new[] { false, true })]
+[Index("Role", "TrustScore", Name = "idx_trust_role_score", IsDescending = new[] { false, true })]
+public partial class TrustScoreCache
 {
-    public long UserId { get; private set; }
-    public UserRole Role { get; private set; }
-    
-    public int TotalReviews { get; private set; }
-    public decimal? AverageRating { get; private set; }
-    
-    public int CompletedJobs { get; private set; }
-    public int CancelledJobs { get; private set; }
-    public int NoShowCount { get; private set; }
-    
-    public decimal TrustScore { get; private set; } = 50.00m; // 0-100
-    public TrustLevel TrustLevel { get; private set; } = TrustLevel.NEUTRAL;
-    
-    public bool HasVerifiedBadge { get; private set; }
-    public bool IsFlagged { get; private set; }
-    
-    public DateTime LastCalculatedAt { get; private set; } = DateTime.UtcNow;
+    [Key]
+    [Column("user_id")]
+    public ulong UserId { get; set; }
 
-    // Navigation
-    public User User { get; private set; } = null!;
+    [Column("role")]
+    [StringLength(20)]
+    public string Role { get; set; } = null!;
 
-    private TrustScoreCache() : base() { }
+    [Column("total_reviews")]
+    public uint TotalReviews { get; set; }
 
-    public TrustScoreCache(long userId, UserRole role, bool hasVerifiedBadge = false)
-    {
-        UserId = userId;
-        Role = role;
-        HasVerifiedBadge = hasVerifiedBadge;
-        TrustScore = hasVerifiedBadge ? 70.00m : 50.00m;
-        TrustLevel = hasVerifiedBadge ? TrustLevel.GOOD : TrustLevel.NEUTRAL;
-        LastCalculatedAt = DateTime.UtcNow;
-    }
+    [Column("average_rating")]
+    [Precision(3, 2)]
+    public decimal? AverageRating { get; set; }
 
-    public void RecalculateScore(int totalReviews, decimal? averageRating, 
-                                  int completedJobs, int cancelledJobs, int noShowCount,
-                                  bool hasVerifiedBadge)
-    {
-        TotalReviews = totalReviews;
-        AverageRating = averageRating;
-        CompletedJobs = completedJobs;
-        CancelledJobs = cancelledJobs;
-        NoShowCount = noShowCount;
-        HasVerifiedBadge = hasVerifiedBadge;
+    [Column("completed_jobs")]
+    public uint CompletedJobs { get; set; }
 
-        // Calculate weighted score
-        decimal ratingScore = (averageRating ?? 0) / 5.00m * 40;
-        decimal completionRate = completedJobs + cancelledJobs + noShowCount > 0
-            ? (decimal)completedJobs / (completedJobs + cancelledJobs + noShowCount) * 30
-            : 0;
-        decimal verifiedBonus = hasVerifiedBadge ? 20 : 0;
-        decimal tenureBonus = 10; // Simplified, could be based on account age
+    [Column("cancelled_jobs")]
+    public uint CancelledJobs { get; set; }
 
-        TrustScore = ratingScore + completionRate + verifiedBonus + tenureBonus;
-        TrustScore = Math.Max(0, Math.Min(100, TrustScore)); // Clamp 0-100
+    [Column("no_show_count")]
+    public uint NoShowCount { get; set; }
 
-        // Determine trust level
-        TrustLevel = TrustScore switch
-        {
-            >= 81 => TrustLevel.EXCELLENT,
-            >= 61 => TrustLevel.GOOD,
-            >= 41 => TrustLevel.NEUTRAL,
-            _ => TrustLevel.LOW
-        };
+    [Column("trust_score")]
+    [Precision(5, 2)]
+    public decimal TrustScore { get; set; }
 
-        LastCalculatedAt = DateTime.UtcNow;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("trust_level")]
+    [StringLength(20)]
+    public string TrustLevel { get; set; } = null!;
 
-    public void Flag()
-    {
-        IsFlagged = true;
-        TrustScore = Math.Max(0, TrustScore - 20);
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("has_verified_badge")]
+    public bool HasVerifiedBadge { get; set; }
 
-    public void Unflag()
-    {
-        IsFlagged = false;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("is_flagged")]
+    public bool IsFlagged { get; set; }
+
+    [Column("last_calculated_at", TypeName = "datetime")]
+    public DateTime LastCalculatedAt { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [Column("updated_at", TypeName = "datetime")]
+    public DateTime UpdatedAt { get; set; }
+
+    [ForeignKey("UserId")]
+    [InverseProperty("TrustScoreCache")]
+    public virtual User User { get; set; } = null!;
 }
-

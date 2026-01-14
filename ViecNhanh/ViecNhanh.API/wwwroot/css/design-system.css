@@ -1,0 +1,405 @@
+/* ==========================================================================
+   ViecNhanh Design System
+   
+   Structure:
+   1. CSS Variables (Colors, Typography, Spacing, Shadows)
+   2. Base Styles (HTML, Body, Typography)
+   3. Layout Components (Container, Navbar, Footer)
+   4. UI Components (Buttons, Cards, Forms)
+   5. Utilities (Cursor, Accessibility)
+   6. Media Queries (Responsive, Reduced Motion)
+   ========================================================================== */
+
+/* ==========================================================================
+   1. CSS VARIABLES
+   ========================================================================== */
+
+:root {
+  /* Brand Colors - Marketplace Palette */
+  --vn-primary: #3B82F6;
+  --vn-primary-dark: #2563EB;
+  --vn-primary-light: #60A5FA;
+  --vn-secondary: #60A5FA;
+  --vn-cta: #F97316;
+  --vn-cta-hover: #EA580C;
+  
+  /* Semantic Colors */
+  --vn-success: #10B981;
+  --vn-warning: #F59E0B;
+  --vn-danger: #EF4444;
+  --vn-info: #3B82F6;
+  
+  /* Trust Score Colors */
+  --vn-trust-excellent: #10B981;  /* Green */
+  --vn-trust-good: #3B82F6;       /* Blue */
+  --vn-trust-neutral: #6B7280;     /* Gray */
+  --vn-trust-low: #EF4444;          /* Red */
+  
+  /* Background & Surface */
+  --vn-bg-primary: #FFFFFF;
+  --vn-bg-secondary: #F8FAFC;
+  --vn-bg-dark: #0F172A;
+  
+  /* Text Colors */
+  --vn-text-primary: #1E293B;      /* slate-800 */
+  --vn-text-secondary: #475569;     /* slate-600 */
+  --vn-text-muted: #94A3B8;        /* slate-400 */
+  --vn-text-light: #FFFFFF;
+  
+  /* Borders & Dividers */
+  --vn-border-light: #E2E8F0;      /* slate-200 */
+  --vn-border-dark: #334155;       /* slate-700 */
+  
+  /* Spacing (8px grid) */
+  --vn-space-unit: 8px;
+  
+  /* Border Radius */
+  --vn-radius-sm: 4px;
+  --vn-radius-md: 8px;
+  --vn-radius-lg: 12px;
+  --vn-radius-xl: 16px;
+  
+  /* Shadows */
+  --vn-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --vn-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --vn-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  
+  /* Z-Index Layers */
+  --vn-z-dropdown: 1000;
+  --vn-z-modal: 1050;
+  --vn-z-tooltip: 1100;
+  --vn-z-navbar: 1020;
+}
+
+/* ==========================================================================
+   2. BASE STYLES
+   ========================================================================== */
+
+/* Root font size - responsive scaling (merged from site.css) */
+html {
+  font-size: 14px;
+  position: relative;
+  min-height: 100%;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+/* Typography - Poppins (headings) + Open Sans (body) */
+body {
+  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--vn-text-primary);
+  background-color: var(--vn-bg-secondary);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--vn-text-primary);
+  margin-bottom: 1rem;
+}
+
+h1 { font-size: 2.5rem; font-weight: 700; }
+h2 { font-size: 2rem; }
+h3 { font-size: 1.75rem; }
+h4 { font-size: 1.5rem; }
+h5 { font-size: 1.25rem; }
+h6 { font-size: 1rem; }
+
+/* Mobile-first responsive typography */
+@media (max-width: 768px) {
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.75rem; }
+  h3 { font-size: 1.5rem; }
+  body { font-size: 15px; }
+}
+
+/* Focus states (merged from site.css) */
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--vn-primary);
+}
+
+/* ==========================================================================
+   3. UI COMPONENTS
+   ========================================================================== */
+
+/* Buttons - Touch-friendly (min 44px) */
+.btn {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: var(--vn-radius-md);
+  font-weight: 500;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+  padding: 0.625rem 1.25rem;
+}
+
+.btn-primary {
+  background-color: var(--vn-primary);
+  color: var(--vn-text-light);
+}
+
+.btn-primary:hover {
+  background-color: var(--vn-primary-dark);
+  transform: translateY(-1px);
+  box-shadow: var(--vn-shadow-md);
+}
+
+.btn-cta {
+  background-color: var(--vn-cta);
+  color: var(--vn-text-light);
+}
+
+.btn-cta:hover {
+  background-color: var(--vn-cta-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--vn-shadow-md);
+}
+
+/* Cards */
+.card {
+  background-color: var(--vn-bg-primary);
+  border: 1px solid var(--vn-border-light);
+  border-radius: var(--vn-radius-lg);
+  box-shadow: var(--vn-shadow-sm);
+  transition: all 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: var(--vn-shadow-md);
+  transform: translateY(-2px);
+}
+
+.card-clickable {
+  cursor: pointer;
+}
+
+/* Job Card Specific */
+.job-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid var(--vn-border-light);
+  cursor: pointer;
+}
+
+.job-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--vn-shadow-md);
+}
+
+.flash-badge {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Trust Score Badge */
+.trust-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--vn-radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.trust-badge.excellent {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: var(--vn-trust-excellent);
+}
+
+.trust-badge.good {
+  background-color: rgba(59, 130, 246, 0.1);
+  color: var(--vn-trust-good);
+}
+
+.trust-badge.neutral {
+  background-color: rgba(107, 114, 128, 0.1);
+  color: var(--vn-trust-neutral);
+}
+
+.trust-badge.low {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: var(--vn-trust-low);
+}
+
+/* Form Controls */
+.form-control {
+  min-height: 44px;
+  border: 1px solid var(--vn-border-light);
+  border-radius: var(--vn-radius-md);
+  padding: 0.625rem 1rem;
+  font-size: 16px; /* Prevent zoom on iOS */
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus {
+  border-color: var(--vn-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  outline: none;
+}
+
+/* Responsive Padding */
+.container-fluid {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 768px) {
+  .container-fluid {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-fluid {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+/* Loading Spinner */
+.spinner-border {
+  width: 2rem;
+  height: 2rem;
+  border-width: 0.25em;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.empty-state-icon {
+  font-size: 4rem;
+  color: var(--vn-text-muted);
+  margin-bottom: 1rem;
+}
+
+.empty-state-message {
+  color: var(--vn-text-secondary);
+  font-size: 1.125rem;
+}
+
+/* ==========================================================================
+   4. LAYOUT COMPONENTS
+   ========================================================================== */
+
+/* Navbar */
+.navbar {
+  background-color: var(--vn-bg-primary);
+  border-bottom: 1px solid var(--vn-border-light);
+  box-shadow: var(--vn-shadow-sm);
+  z-index: var(--vn-z-navbar);
+  transition: all 0.2s ease;
+}
+
+/* Floating Navbar - UI/UX Pro Max Standard */
+.floating-navbar {
+  top: 1rem;
+  left: 1rem;
+  right: 1rem;
+  border-radius: var(--vn-radius-lg);
+  box-shadow: var(--vn-shadow-md);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+@media (max-width: 768px) {
+  .floating-navbar {
+    top: 0.5rem;
+    left: 0.5rem;
+    right: 0.5rem;
+  }
+}
+
+/* ==========================================================================
+   5. UTILITIES
+   ========================================================================== */
+
+/* Cursor pointer utility */
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* Footer */
+.footer {
+  background-color: var(--vn-bg-secondary);
+  border-top: 1px solid var(--vn-border-light);
+  margin-top: 4rem;
+}
+
+.footer h5, .footer h6 {
+  font-family: 'Poppins', sans-serif;
+  color: var(--vn-text-primary);
+}
+
+.footer p, .footer a {
+  font-family: 'Open Sans', sans-serif;
+}
+
+.footer-link {
+  transition: color 0.2s ease;
+}
+
+.footer-link:hover {
+  color: var(--vn-primary) !important;
+}
+
+.social-links a {
+  transition: all 0.2s ease;
+}
+
+.social-links a:hover {
+  transform: translateY(-2px);
+  border-color: var(--vn-primary) !important;
+  color: var(--vn-primary) !important;
+}
+
+/* ==========================================================================
+   6. ACCESSIBILITY & MEDIA QUERIES
+   ========================================================================== */
+
+/* Skip Link */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--vn-primary);
+  color: var(--vn-text-light);
+  padding: 8px;
+  text-decoration: none;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

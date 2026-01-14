@@ -1,39 +1,50 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class FeatureDefinition : BaseEntity
+[Table("feature_definitions")]
+[Index("IsActive", Name = "idx_feature_active")]
+[Index("FeatureKey", Name = "uq_feature_key", IsUnique = true)]
+public partial class FeatureDefinition
 {
-    public string FeatureKey { get; private set; } = string.Empty;
-    public string FeatureName { get; private set; } = string.Empty;
-    public string? Description { get; private set; }
-    
-    public FeatureValueType ValueType { get; private set; }
-    public string? DefaultValue { get; private set; }
-    
-    public bool IsActive { get; private set; } = true;
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public ICollection<PlanFeature> PlanFeatures { get; private set; } = new List<PlanFeature>();
+    [Column("feature_key")]
+    [StringLength(60)]
+    public string FeatureKey { get; set; } = null!;
 
-    private FeatureDefinition() : base() { }
+    [Column("feature_name")]
+    [StringLength(120)]
+    public string FeatureName { get; set; } = null!;
 
-    public FeatureDefinition(string featureKey, string featureName, FeatureValueType valueType, string? defaultValue = null)
-    {
-        if (string.IsNullOrWhiteSpace(featureKey))
-            throw new ArgumentException("Feature key is required", nameof(featureKey));
+    [Column("description")]
+    [StringLength(500)]
+    public string? Description { get; set; }
 
-        FeatureKey = featureKey;
-        FeatureName = featureName;
-        ValueType = valueType;
-        DefaultValue = defaultValue;
-    }
+    [Column("value_type")]
+    [StringLength(10)]
+    public string ValueType { get; set; } = null!;
 
-    public void Deactivate()
-    {
-        IsActive = false;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("default_value")]
+    [StringLength(255)]
+    public string? DefaultValue { get; set; }
+
+    [Required]
+    [Column("is_active")]
+    public bool? IsActive { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [Column("updated_at", TypeName = "datetime")]
+    public DateTime UpdatedAt { get; set; }
+
+    [InverseProperty("FeatureKeyNavigation")]
+    public virtual ICollection<PlanFeature> PlanFeatures { get; set; } = new List<PlanFeature>();
 }
-

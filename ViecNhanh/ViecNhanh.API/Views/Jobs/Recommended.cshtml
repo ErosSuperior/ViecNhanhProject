@@ -1,0 +1,712 @@
+@model ViecNhanh.API.ViewModels.Jobs.RecommendedJobsViewModel
+@{
+    ViewData["Title"] = "Việc làm phù hợp với bạn";
+    ViewData["Description"] = "Khám phá các công việc được gợi ý dựa trên kỹ năng và sở thích của bạn";
+    Layout = "_Layout";
+}
+
+<!-- Hero Section -->
+<div class="bg-gradient-to-br from-primary via-accent/90 to-primary text-white py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-8">
+            <!-- Icon -->
+            <div class="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+            </div>
+            
+            <h1 class="font-heading text-4xl md:text-5xl font-bold mb-4">Việc làm phù hợp với bạn</h1>
+            <p class="text-xl text-white/90 max-w-2xl mx-auto">Khám phá các công việc được gợi ý dựa trên kỹ năng và sở thích của bạn</p>
+        </div>
+        
+        <!-- Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
+                <div class="text-3xl font-bold mb-1">@Model.TotalRecommendations</div>
+                <div class="text-sm text-white/80">Gợi ý</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
+                <div class="text-3xl font-bold mb-1">@Model.SkillMatches</div>
+                <div class="text-sm text-white/80">Khớp kỹ năng</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
+                <div class="text-3xl font-bold mb-1">@Model.LocationMatches</div>
+                <div class="text-sm text-white/80">Gần bạn</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
+                <div class="text-3xl font-bold mb-1">@Model.NewToday</div>
+                <div class="text-sm text-white/80">Mới hôm nay</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        }
+        
+        .matched-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        .skill-tag {
+            background: #e7f3ff;
+            color: var(--vn-primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.813rem;
+            font-weight: 500;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--vn-text-secondary);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+    </style>
+}
+
+<div class="recommendations-hero">
+    <div class="container">
+        <h1 class="mb-3">
+            <i class="bi bi-stars me-2"></i>
+            Việc làm dành riêng cho bạn, @Model.UserName
+        </h1>
+        <p class="lead mb-0">
+            Dựa trên @Model.UserSkills.Count kỹ năng của bạn và sở thích cá nhân
+        </p>
+        @if (Model.UserSkills.Any())
+        {
+            <div class="mt-3">
+                <small class="opacity-75">Kỹ năng của bạn:</small>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    @foreach (var skill in Model.UserSkills.Take(5))
+                    {
+                        <span class="badge bg-light text-dark">@skill</span>
+                    }
+                    @if (Model.UserSkills.Count > 5)
+                    {
+                        <span class="badge bg-light text-dark">+@(Model.UserSkills.Count - 5) khác</span>
+                    }
+    
+    <!-- Featured Jobs Section -->
+    @if (Model.FeaturedJobs.Any())
+    {
+        <section class="mb-12">
+            <div class="flex items-center mb-6 pb-4 border-b-2 border-border">
+                <div class="w-12 h-12 bg-accent rounded-full flex items-center justify-center mr-4">
+                    <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-heading text-2xl font-bold text-primary">Việc làm nổi bật</h2>
+                    <p class="text-gray-600">Flash Jobs từ nhà tuyển dụng uy tín</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach (var job in Model.FeaturedJobs)
+                {
+                    <div class="bg-white rounded-2xl shadow-sm border border-border p-6 hover:shadow-xl transition-all duration-200 relative group cursor-pointer">
+                        @if (job.SkillMatchPercentage > 0)
+                        {
+                            <div class="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-semibold flex items-center space-x-1">
+                                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <span>@job.SkillMatchPercentage% phù hợp</span>
+                            </div>
+                        }
+                        
+                        <div class="flex items-center space-x-3 mb-4">
+                            @if (!string.IsNullOrEmpty(job.CompanyLogo))
+                            {
+                                <img src="@job.CompanyLogo" alt="@job.CompanyName" class="w-12 h-12 rounded-xl object-cover border border-border" />
+                            }
+                            else
+                            {
+                                <div class="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center border border-border">
+                                    <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                </div>
+                            }
+                            <div>
+                                <h5 class="font-semibold text-primary">@job.CompanyName</h5>
+                                @if (job.IsVerified)
+                                {
+                                    <span class="text-xs text-green-600 flex items-center space-x-1">
+                                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                        </svg>
+                                        <span>Đã xác thực</span>
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                        
+                        <h4 class="font-heading text-lg font-bold text-primary mb-3 group-hover:text-accent transition-colors">
+                            <a href="@Url.Action("Details", "JobsMvc", new { id = job.JobId })" class="hover:underline">
+                                @job.Title
+                            </a>
+                        </h4>
+                        
+                        @if (job.MatchedSkills.Any())
+                        {
+                            <div class="mb-4">
+                                <p class="text-xs text-gray-500 mb-2">Kỹ năng phù hợp:</p>
+                                <div class="flex flex-wrap gap-1">
+                                    @foreach (var skill in job.MatchedSkills.Take(3))
+                                    {
+                                        <span class="px-2 py-1 bg-accent/10 text-accent text-xs rounded-lg">@skill</span>
+                                    }
+                                    @if (job.MatchedSkills.Count > 3)
+                                    {
+                                        <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-lg">+@(job.MatchedSkills.Count - 3)</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        
+                        <div class="flex flex-wrap gap-3 text-sm text-gray-600 pt-4 border-t border-border">
+                            @if (!string.IsNullOrEmpty(job.SalaryRange))
+                            {
+                                <div class="flex items-center space-x-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>@job.SalaryRange</span>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(job.Location))
+                            {
+                                <div class="flex items-center space-x-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>@job.Location</span>
+                                    @if (job.DistanceKm.HasValue)
+                                    {
+                                        <span class="text-xs">(@job.DistanceKm.Value.ToString("0.0")km)</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+    
+    <!-- Skill Match Jobs Section -->
+    @if (Model.SkillMatchJobs.Any())
+    {
+        <section class="mb-12">
+            <div class="flex items-center mb-6 pb-4 border-b-2 border-border">
+                <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mr-4">
+                    <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-heading text-2xl font-bold text-primary">Phù hợp với kỹ năng của bạn</h2>
+                    <p class="text-gray-600">Công việc yêu cầu các kỹ năng bạn đã có</p>
+                </div>
+            </div>
+            
+            <div class="space-y-4">
+                @foreach (var job in Model.SkillMatchJobs)
+                {
+                    <div class="bg-white rounded-2xl shadow-sm border border-border p-6 hover:shadow-xl transition-all duration-200 cursor-pointer">
+                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    @if (!string.IsNullOrEmpty(job.CompanyLogo))
+                                    {
+                                        <img src="@job.CompanyLogo" alt="@job.CompanyName" class="w-12 h-12 rounded-xl object-cover border border-border" />
+                                    }
+                                    else
+                                    {
+                                        <div class="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center border border-border">
+                                            <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                            </svg>
+                                        </div>
+                                    }
+                                    <div>
+                                        <h5 class="font-semibold text-primary">@job.CompanyName</h5>
+                                        <div class="flex items-center space-x-2 text-xs">
+                                            @if (job.IsVerified)
+                                            {
+                                                <span class="text-green-600 flex items-center space-x-1">
+                                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                                    </svg>
+                                                    <span>Đã xác thực</span>
+                                                </span>
+                                            }
+                                            @if (job.TrustScore.HasValue)
+                                            {
+                                                <span class="text-gray-500 flex items-center space-x-1">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                                    </svg>
+                                                    <span>@job.TrustScore</span>
+                                                </span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <h4 class="font-heading text-xl font-bold text-primary mb-2 hover:text-accent transition-colors">
+                                    <a href="@Url.Action("Details", "JobsMvc", new { id = job.JobId })">
+                                        @job.Title
+                                        @if (job.IsFlashJob)
+                                        {
+                                            <span class="inline-flex items-center ml-2 px-2 py-1 bg-yellow-100 text-yellow-700 text-xs rounded-lg font-semibold">
+                                                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
+                                                </svg>
+                                                Flash
+                                            </span>
+                                        }
+                                    </a>
+                                </h4>
+                                
+                                @if (job.MatchedSkills.Any())
+                                {
+                                    <div class="flex flex-wrap gap-1">
+                                        @foreach (var skill in job.MatchedSkills)
+                                        {
+                                            <span class="px-2 py-1 bg-green-50 text-green-700 text-xs rounded-lg font-medium">@skill</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            
+                            <div class="flex flex-col items-end space-y-2">
+                                <div class="bg-green-500 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center space-x-1">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <span>@job.SkillMatchPercentage%</span>
+                                </div>
+                                <div class="flex flex-wrap gap-2 text-sm text-gray-600 justify-end">
+                                    @if (!string.IsNullOrEmpty(job.SalaryRange))
+                                    {
+                                        <div class="flex items-center space-x-1">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            <span>@job.SalaryRange</span>
+                                        </div>
+                                    }
+                                    @if (!string.IsNullOrEmpty(job.Location))
+                                    {
+                                        <div class="flex items-center space-x-1">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                            </svg>
+                                            <span>@job.Location</span>
+                                            @if (job.DistanceKm.HasValue)
+                                            {
+                                                <span>(@job.DistanceKm.Value.ToString("0.0")km)</span>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+    
+    <!-- Empty State -->
+    @if (!Model.FeaturedJobs.Any() && !Model.SkillMatchJobs.Any() && !Model.LocationMatchJobs.Any())
+    {
+        <div class="bg-white rounded-2xl shadow-sm border border-border p-12 text-center">
+            <div class="max-w-md mx-auto">
+                <div class="w-24 h-24 bg-gray-100 rounded-full mx-auto mb-6 flex items-center justify-center">
+                    <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <h3 class="font-heading text-2xl font-bold text-primary mb-2">Chưa có gợi ý phù hợp</h3>
+                <p class="text-gray-600 mb-6">Hãy hoàn thiện hồ sơ của bạn để nhận được nhiều gợi ý việc làm hơn!</p>
+                <a href="@Url.Action("Index", "Profile")" 
+                   class="inline-flex items-center space-x-2 bg-accent hover:bg-accent/90 text-white font-semibold px-6 py-3 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Cập nhật hồ sơ</span>
+                </a>
+            </div>
+        </div>
+    }
+</div>"
+            
+            <div class="row">
+                @foreach (var job in Model.FeaturedJobs)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="job-recommendation-card">
+                            @if (job.SkillMatchPercentage > 0)
+                            {
+                                <div class="match-badge">
+                                    <i class="bi bi-star-fill me-1"></i>
+                                    @job.SkillMatchPercentage% phù hợp
+                                </div>
+                            }
+                            
+                            <div class="company-info">
+                                @if (!string.IsNullOrEmpty(job.CompanyLogo))
+                                {
+                                    <img src="@job.CompanyLogo" alt="@job.CompanyName" class="company-logo" />
+                                }
+                                else
+                                {
+                                    <div class="company-logo bg-light d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-building"></i>
+                                    </div>
+                                }
+                                <div>
+                                    <h5 class="mb-0">@job.CompanyName</h5>
+                                    @if (job.IsVerified)
+                                    {
+                                        <small class="text-success">
+                                            <i class="bi bi-patch-check-fill"></i> Đã xác thực
+                                        </small>
+                                    }
+                                </div>
+                            </div>
+                            
+                            <h4>
+                                <a href="@Url.Action("Details", "JobsMvc", new { id = job.JobId })" class="text-decoration-none">
+                                    @job.Title
+                                </a>
+                            </h4>
+                            
+                            @if (job.MatchedSkills.Any())
+                            {
+                                <div class="matched-skills">
+                                    <small class="text-muted">Kỹ năng phù hợp:</small>
+                                    @foreach (var skill in job.MatchedSkills.Take(3))
+                                    {
+                                        <span class="skill-tag">@skill</span>
+                                    }
+                                    @if (job.MatchedSkills.Count > 3)
+                                    {
+                                        <span class="skill-tag">+@(job.MatchedSkills.Count - 3)</span>
+                                    }
+                                </div>
+                            }
+                            
+                            <div class="job-meta">
+                                @if (!string.IsNullOrEmpty(job.SalaryRange))
+                                {
+                                    <div class="meta-item">
+                                        <i class="bi bi-cash"></i>
+                                        @job.SalaryRange
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(job.Location))
+                                {
+                                    <div class="meta-item">
+                                        <i class="bi bi-geo-alt"></i>
+                                        @job.Location
+                                        @if (job.DistanceKm.HasValue)
+                                        {
+                                            <span class="ms-1">(@job.DistanceKm.Value.ToString("0.0")km)</span>
+                                        }
+                                    </div>
+                                }
+                                <div class="meta-item">
+                                    <i class="bi bi-people"></i>
+                                    @job.ApplicantCount ứng viên
+                                </div>
+                                @if (job.TrustScore.HasValue)
+                                {
+                                    <div class="meta-item">
+                                        <i class="bi bi-shield-check"></i>
+                                        @job.TrustScore điểm tin cậy
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+    
+    @* SKILL MATCH JOBS *@
+    @if (Model.SkillMatchJobs.Any())
+    {
+        <section class="recommendation-section">
+            <div class="section-header">
+                <div class="section-icon bg-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+                <div>
+                    <h2 class="mb-0">Phù hợp với kỹ năng của bạn</h2>
+                    <p class="text-muted mb-0">Công việc yêu cầu các kỹ năng bạn đã có</p>
+                </div>
+            </div>
+            
+            @foreach (var job in Model.SkillMatchJobs)
+            {
+                <div class="job-recommendation-card">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="company-info">
+                                @if (!string.IsNullOrEmpty(job.CompanyLogo))
+                                {
+                                    <img src="@job.CompanyLogo" alt="@job.CompanyName" class="company-logo" />
+                                }
+                                else
+                                {
+                                    <div class="company-logo bg-light d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-building"></i>
+                                    </div>
+                                }
+                                <div>
+                                    <h5 class="mb-0">@job.CompanyName</h5>
+                                    @if (job.IsVerified)
+                                    {
+                                        <small class="text-success">
+                                            <i class="bi bi-patch-check-fill"></i> Đã xác thực
+                                        </small>
+                                    }
+                                    @if (job.TrustScore.HasValue)
+                                    {
+                                        <small class="text-muted ms-2">
+                                            <i class="bi bi-shield-check"></i> @job.TrustScore
+                                        </small>
+                                    }
+                                </div>
+                            </div>
+                            
+                            <h4>
+                                <a href="@Url.Action("Details", "JobsMvc", new { id = job.JobId })" class="text-decoration-none">
+                                    @job.Title
+                                </a>
+                                @if (job.IsFlashJob)
+                                {
+                                    <span class="badge bg-warning text-dark ms-2">
+                                        <i class="bi bi-lightning-fill"></i> Flash
+                                    </span>
+                                }
+                            </h4>
+                            
+                            @if (job.MatchedSkills.Any())
+                            {
+                                <div class="matched-skills">
+                                    @foreach (var skill in job.MatchedSkills)
+                                    {
+                                        <span class="skill-tag">@skill</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <div class="match-badge position-relative d-inline-block mb-2" style="top: 0; right: 0;">
+                                <i class="bi bi-star-fill me-1"></i>
+                                @job.SkillMatchPercentage% phù hợp
+                            </div>
+                            <div class="job-meta justify-content-md-end">
+                                @if (!string.IsNullOrEmpty(job.SalaryRange))
+                                {
+                                    <div class="meta-item">
+                                        <i class="bi bi-cash"></i>
+                                        @job.SalaryRange
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(job.Location))
+                                {
+                                    <div class="meta-item">
+                                        <i class="bi bi-geo-alt"></i>
+                                        @job.Location
+                                        @if (job.DistanceKm.HasValue)
+                                        {
+                                            <span>(@job.DistanceKm.Value.ToString("0.0")km)</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </section>
+    }
+    
+    @* LOCATION MATCH JOBS *@
+    @if (Model.LocationMatchJobs.Any())
+    {
+        <section class="recommendation-section">
+            <div class="section-header">
+                <div class="section-icon bg-info">
+                    <i class="bi bi-geo-alt-fill"></i>
+                </div>
+                <div>
+                    <h2 class="mb-0">Gần bạn</h2>
+                    <p class="text-muted mb-0">Công việc trong khu vực @Model.PreferredLocation</p>
+                </div>
+            </div>
+            
+            <div class="row">
+                @foreach (var job in Model.LocationMatchJobs)
+                {
+                    <div class="col-md-6">
+                        <div class="job-recommendation-card">
+                            <div class="company-info">
+                                @if (!string.IsNullOrEmpty(job.CompanyLogo))
+                                {
+                                    <img src="@job.CompanyLogo" alt="@job.CompanyName" class="company-logo" />
+                                }
+                                else
+                                {
+                                    <div class="company-logo bg-light d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-building"></i>
+                                    </div>
+                                }
+                                <div>
+                                    <h5 class="mb-0">@job.CompanyName</h5>
+                                    @if (job.IsVerified)
+                                    {
+                                        <small class="text-success">
+                                            <i class="bi bi-patch-check-fill"></i> Đã xác thực
+                                        </small>
+                                    }
+                                </div>
+                            </div>
+                            
+                            <h4>
+                                <a href="@Url.Action("Details", "JobsMvc", new { id = job.JobId })" class="text-decoration-none">
+                                    @job.Title
+                                </a>
+                            </h4>
+                            
+                            <div class="job-meta">
+                                @if (job.DistanceKm.HasValue)
+                                {
+                                    <div class="meta-item text-info fw-bold">
+                                        <i class="bi bi-geo-alt-fill"></i>
+                                        Cách bạn @job.DistanceKm.Value.ToString("0.0")km
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(job.SalaryRange))
+                                {
+                                    <div class="meta-item">
+                                        <i class="bi bi-cash"></i>
+                                        @job.SalaryRange
+                                    </div>
+                                }
+                                @if (job.SkillMatchPercentage > 0)
+                                {
+                                    <div class="meta-item text-success">
+                                        <i class="bi bi-star-fill"></i>
+                                        @job.SkillMatchPercentage% kỹ năng phù hợp
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+    
+    @* RECENT VIEWED *@
+    @if (Model.RecentViewedJobs.Any())
+    {
+        <section class="recommendation-section">
+            <div class="section-header">
+                <div class="section-icon bg-secondary">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div>
+                    <h2 class="mb-0">Đã xem gần đây</h2>
+                    <p class="text-muted mb-0">Các công việc bạn đã quan tâm</p>
+                </div>
+            </div>
+            
+            <div class="row">
+                @foreach (var job in Model.RecentViewedJobs)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="job-recommendation-card">
+                            <div class="company-info">
+                                @if (!string.IsNullOrEmpty(job.CompanyLogo))
+                                {
+                                    <img src="@job.CompanyLogo" alt="@job.CompanyName" class="company-logo" />
+                                }
+                                else
+                                {
+                                    <div class="company-logo bg-light d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-building"></i>
+                                    </div>
+                                }
+                                <div>
+                                    <h5 class="mb-0">@job.CompanyName</h5>
+                                </div>
+                            </div>
+                            
+                            <h4>
+                                <a href="@Url.Action("Details", "JobsMvc", new { id = job.JobId })" class="text-decoration-none">
+                                    @job.Title
+                                </a>
+                            </h4>
+                            
+                            <div class="job-meta">
+                                @if (!string.IsNullOrEmpty(job.SalaryRange))
+                                {
+                                    <div class="meta-item">
+                                        <i class="bi bi-cash"></i>
+                                        @job.SalaryRange
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(job.Location))
+                                {
+                                    <div class="meta-item">
+                                        <i class="bi bi-geo-alt"></i>
+                                        @job.Location
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+    
+    @* EMPTY STATE *@
+    @if (!Model.FeaturedJobs.Any() && !Model.SkillMatchJobs.Any() && !Model.LocationMatchJobs.Any())
+    {
+        <div class="empty-state">
+            <i class="bi bi-search"></i>
+            <h3>Chưa có gợi ý phù hợp</h3>
+            <p>Hãy hoàn thiện hồ sơ của bạn để nhận được nhiều gợi ý việc làm hơn!</p>
+            <a href="@Url.Action("Index", "Profile")" class="btn btn-primary">
+                <i class="bi bi-person-gear me-2"></i>
+                Cập nhật hồ sơ
+            </a>
+        </div>
+    }
+</div>

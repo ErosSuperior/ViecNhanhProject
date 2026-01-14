@@ -1,320 +1,576 @@
-﻿using Microsoft.EntityFrameworkCore;
-using ViecNhanh.Domain.Common;
+using System;
+using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
 using ViecNhanh.Domain.Entities;
-using ViecNhanh.Domain.Enums;
-using ViecNhanh.Domain.ValueObjects;
+using ApplicationEntity = ViecNhanh.Domain.Entities.Application;
 
 namespace ViecNhanh.Infrastructure.Persistence;
 
-public class AppDbContext : DbContext
+public partial class AppDbContext : DbContext
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options)
     {
     }
 
-    // User Management
-    public DbSet<User> Users => Set<User>();
-    public DbSet<UserHandle> UserHandles => Set<UserHandle>();
-    
-    // Job Seeker
-    public DbSet<JobSeekerProfile> JobSeekerProfiles => Set<JobSeekerProfile>();
-    public DbSet<JobSeekerSkill> JobSeekerSkills => Set<JobSeekerSkill>();
-    public DbSet<JobSeekerAvailability> JobSeekerAvailability => Set<JobSeekerAvailability>();
-    
-    // Employer
-    public DbSet<EmployerProfile> EmployerProfiles => Set<EmployerProfile>();
-    public DbSet<EmployerRepresentative> EmployerRepresentatives => Set<EmployerRepresentative>();
-    public DbSet<EmployerVerificationDocument> EmployerVerificationDocuments => Set<EmployerVerificationDocument>();
-    
-    // Identity Verification
-    public DbSet<CitizenIdentity> CitizenIdentities => Set<CitizenIdentity>();
-    public DbSet<CitizenIdentityDocument> CitizenIdentityDocuments => Set<CitizenIdentityDocument>();
-    
-    // Jobs
-    public DbSet<JobCategory> JobCategories => Set<JobCategory>();
-    public DbSet<Skill> Skills => Set<Skill>();
-    public DbSet<Job> Jobs => Set<Job>();
-    public DbSet<JobRequiredSkill> JobRequiredSkills => Set<JobRequiredSkill>();
-    public DbSet<JobMedia> JobMedia => Set<JobMedia>();
-    
-    // Applications & Reviews
-    public DbSet<JobApplication> JobApplications => Set<JobApplication>();
-    public DbSet<Review> Reviews => Set<Review>();
-    
-    // Trust Score
-    public DbSet<TrustScoreCache> TrustScoreCache => Set<TrustScoreCache>();
-    
-    // Reports
-    public DbSet<Report> Reports => Set<Report>();
-    public DbSet<ReportEvidence> ReportEvidence => Set<ReportEvidence>();
-    
-    // Notifications
-    public DbSet<NotificationTemplate> NotificationTemplates => Set<NotificationTemplate>();
-    public DbSet<Notification> Notifications => Set<Notification>();
-    
-    // Subscriptions & Billing
-    public DbSet<Plan> Plans => Set<Plan>();
-    public DbSet<FeatureDefinition> FeatureDefinitions => Set<FeatureDefinition>();
-    public DbSet<PlanFeature> PlanFeatures => Set<PlanFeature>();
-    public DbSet<Subscription> Subscriptions => Set<Subscription>();
-    public DbSet<SubscriptionUsage> SubscriptionUsages => Set<SubscriptionUsage>();
-    public DbSet<Coupon> Coupons => Set<Coupon>();
-    public DbSet<CouponRedemption> CouponRedemptions => Set<CouponRedemption>();
-    public DbSet<BillingOrder> BillingOrders => Set<BillingOrder>();
-    public DbSet<BillingPayment> BillingPayments => Set<BillingPayment>();
-    
-    // Security
-    public DbSet<AuthRefreshToken> AuthRefreshTokens => Set<AuthRefreshToken>();
-    public DbSet<AuthOtp> AuthOtps => Set<AuthOtp>();
-    public DbSet<AuthLoginAttempt> AuthLoginAttempts => Set<AuthLoginAttempt>();
-    public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
-    
-    // Audit
-    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public virtual DbSet<ApplicationEntity> Applications { get; set; }
+
+    public virtual DbSet<AuditLog> AuditLogs { get; set; }
+
+    public virtual DbSet<AuthLoginAttempt> AuthLoginAttempts { get; set; }
+
+    public virtual DbSet<AuthOtp> AuthOtps { get; set; }
+
+    public virtual DbSet<AuthRefreshToken> AuthRefreshTokens { get; set; }
+
+    public virtual DbSet<BillingOrder> BillingOrders { get; set; }
+
+    public virtual DbSet<BillingPayment> BillingPayments { get; set; }
+
+    public virtual DbSet<CitizenIdentity> CitizenIdentities { get; set; }
+
+    public virtual DbSet<CitizenIdentityDocument> CitizenIdentityDocuments { get; set; }
+
+    public virtual DbSet<Coupon> Coupons { get; set; }
+
+    public virtual DbSet<CouponRedemption> CouponRedemptions { get; set; }
+
+    public virtual DbSet<DeviceToken> DeviceTokens { get; set; }
+
+    public virtual DbSet<EmployerProfile> EmployerProfiles { get; set; }
+
+    public virtual DbSet<EmployerRepresentative> EmployerRepresentatives { get; set; }
+
+    public virtual DbSet<EmployerVerificationDocument> EmployerVerificationDocuments { get; set; }
+
+    public virtual DbSet<FeatureDefinition> FeatureDefinitions { get; set; }
+
+    public virtual DbSet<Job> Jobs { get; set; }
+
+    public virtual DbSet<JobCategory> JobCategories { get; set; }
+
+    public virtual DbSet<JobMedium> JobMedia { get; set; }
+
+    public virtual DbSet<JobRequiredSkill> JobRequiredSkills { get; set; }
+
+    public virtual DbSet<JobSeekerAvailability> JobSeekerAvailabilities { get; set; }
+
+    public virtual DbSet<JobSeekerProfile> JobSeekerProfiles { get; set; }
+
+    public virtual DbSet<JobSeekerSkill> JobSeekerSkills { get; set; }
+
+    public virtual DbSet<Notification> Notifications { get; set; }
+
+    public virtual DbSet<NotificationTemplate> NotificationTemplates { get; set; }
+
+    public virtual DbSet<Plan> Plans { get; set; }
+
+    public virtual DbSet<PlanFeature> PlanFeatures { get; set; }
+
+    public virtual DbSet<Report> Reports { get; set; }
+
+    public virtual DbSet<ReportEvidence> ReportEvidences { get; set; }
+
+    public virtual DbSet<Review> Reviews { get; set; }
+
+    public virtual DbSet<SavedJob> SavedJobs { get; set; }
+
+    public virtual DbSet<Skill> Skills { get; set; }
+
+    public virtual DbSet<Subscription> Subscriptions { get; set; }
+
+    public virtual DbSet<SubscriptionUsage> SubscriptionUsages { get; set; }
+
+    public virtual DbSet<TrustScoreCache> TrustScoreCaches { get; set; }
+
+    public virtual DbSet<User> Users { get; set; }
+
+    public virtual DbSet<UserHandle> UserHandles { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        base.OnModelCreating(modelBuilder);
+        modelBuilder
+            .UseCollation("utf8mb4_0900_ai_ci")
+            .HasCharSet("utf8mb4");
 
-        // Apply all configurations from assembly
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
-
-        // Global query filters for soft delete
-        modelBuilder.Entity<User>().HasQueryFilter(u => u.DeletedAt == null);
-        modelBuilder.Entity<Job>().HasQueryFilter(j => j.DeletedAt == null);
-
-        // Enum to string conversions
-        modelBuilder.Entity<User>()
-            .Property(u => u.Role)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<User>()
-            .Property(u => u.Status)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<Job>()
-            .Property(j => j.JobType)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<Job>()
-            .Property(j => j.Status)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<Job>()
-            .Property(j => j.ModerationStatus)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<JobApplication>()
-            .Property(a => a.Status)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<EmployerProfile>()
-            .Property(e => e.EmployerLegalType)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<EmployerProfile>()
-            .Property(e => e.VerificationStatus)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<CitizenIdentity>()
-            .Property(c => c.Gender)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<CitizenIdentity>()
-            .Property(c => c.VerificationStatus)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<TrustScoreCache>()
-            .Property(t => t.Role)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<TrustScoreCache>()
-            .Property(t => t.TrustLevel)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<Report>()
-            .Property(r => r.TargetType)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<Report>()
-            .Property(r => r.Category)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<Report>()
-            .Property(r => r.Status)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<Plan>()
-            .Property(p => p.TargetRole)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<Plan>()
-            .Property(p => p.BillingPeriod)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<Subscription>()
-            .Property(s => s.Status)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<BillingOrder>()
-            .Property(o => o.Status)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<BillingPayment>()
-            .Property(p => p.Provider)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<BillingPayment>()
-            .Property(p => p.Status)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<Coupon>()
-            .Property(c => c.DiscountType)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<FeatureDefinition>()
-            .Property(f => f.ValueType)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<PlanFeature>()
-            .Property(f => f.ValueType)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<NotificationTemplate>()
-            .Property(n => n.Type)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<NotificationTemplate>()
-            .Property(n => n.Channels)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<Notification>()
-            .Property(n => n.Type)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<AuthOtp>()
-            .Property(o => o.Channel)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<AuthOtp>()
-            .Property(o => o.Purpose)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<DeviceToken>()
-            .Property(d => d.Platform)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<EmployerRepresentative>()
-            .Property(r => r.VerificationStatus)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<CitizenIdentityDocument>()
-            .Property(d => d.DocumentType)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<EmployerVerificationDocument>()
-            .Property(d => d.DocumentType)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<JobMedia>()
-            .Property(m => m.MediaType)
-            .HasConversion<string>();
-
-        // Value Object configurations
-        ConfigureValueObjects(modelBuilder);
-    }
-
-    private void ConfigureValueObjects(ModelBuilder modelBuilder)
-    {
-        // Location Value Object (for Job Seeker base location)
-        modelBuilder.Entity<JobSeekerProfile>()
-            .OwnsOne(p => p.BaseLocation, location =>
-            {
-                location.Property(l => l.Latitude).HasColumnName("base_location_lat");
-                location.Property(l => l.Longitude).HasColumnName("base_location_lng");
-            });
-
-        // Location Value Object (for Employer business location)
-        modelBuilder.Entity<EmployerProfile>()
-            .OwnsOne(p => p.BusinessLocation, location =>
-            {
-                location.Property(l => l.Latitude).HasColumnName("business_location_lat").IsRequired();
-                location.Property(l => l.Longitude).HasColumnName("business_location_lng").IsRequired();
-            });
-
-        // Location Value Object (for Job location)
-        modelBuilder.Entity<Job>()
-            .OwnsOne(j => j.Location, location =>
-            {
-                location.Property(l => l.Latitude).HasColumnName("location_lat").IsRequired();
-                location.Property(l => l.Longitude).HasColumnName("location_lng").IsRequired();
-            });
-
-        // Money Value Objects for Job
-        modelBuilder.Entity<Job>()
-            .OwnsOne(j => j.SalaryMin, money =>
-            {
-                money.Property(m => m.Amount).HasColumnName("salary_min").HasPrecision(12, 2);
-                money.Property(m => m.Currency).HasColumnName("salary_unit").HasMaxLength(10);
-            });
-
-        modelBuilder.Entity<Job>()
-            .OwnsOne(j => j.SalaryMax, money =>
-            {
-                money.Property(m => m.Amount).HasColumnName("salary_max").HasPrecision(12, 2);
-                money.Property(m => m.Currency).HasColumnName("salary_unit").HasMaxLength(10);
-            });
-
-        // Money Value Objects for Plan
-        modelBuilder.Entity<Plan>()
-            .OwnsOne(p => p.Price, money =>
-            {
-                money.Property(m => m.Amount).HasColumnName("price_vnd").HasPrecision(12, 2).IsRequired();
-                money.Property(m => m.Currency).HasMaxLength(5).HasDefaultValue("VND");
-            });
-
-        // Money Value Objects for Billing Order
-        modelBuilder.Entity<BillingOrder>()
-            .OwnsOne(o => o.Amount, money =>
-            {
-                money.Property(m => m.Amount).HasColumnName("amount_vnd").HasPrecision(12, 2).IsRequired();
-                money.Property(m => m.Currency).HasColumnName("currency").HasMaxLength(5);
-            });
-
-        modelBuilder.Entity<BillingOrder>()
-            .OwnsOne(o => o.Discount, money =>
-            {
-                money.Property(m => m.Amount).HasColumnName("discount_vnd").HasPrecision(12, 2).IsRequired();
-                money.Property(m => m.Currency).HasColumnName("currency").HasMaxLength(5);
-            });
-
-        modelBuilder.Entity<BillingOrder>()
-            .OwnsOne(o => o.FinalAmount, money =>
-            {
-                money.Property(m => m.Amount).HasColumnName("final_amount_vnd").HasPrecision(12, 2).IsRequired();
-                money.Property(m => m.Currency).HasColumnName("currency").HasMaxLength(5);
-            });
-
-        // Money for Billing Payment
-        modelBuilder.Entity<BillingPayment>()
-            .OwnsOne(p => p.Amount, money =>
-            {
-                money.Property(m => m.Amount).HasColumnName("amount_vnd").HasPrecision(12, 2).IsRequired();
-                money.Property(m => m.Currency).HasMaxLength(5).HasDefaultValue("VND");
-            });
-    }
-
-    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
-    {
-        // Update timestamps
-        foreach (var entry in ChangeTracker.Entries<BaseEntity>())
+        modelBuilder.Entity<ApplicationEntity>(entity =>
         {
-            if (entry.State == EntityState.Modified)
-            {
-                entry.Entity.GetType().GetProperty("UpdatedAt")?.SetValue(entry.Entity, DateTime.UtcNow);
-            }
-        }
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
 
-        return base.SaveChangesAsync(cancellationToken);
+            entity.Property(e => e.AppliedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.Status).HasDefaultValueSql("'PENDING'");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.Job).WithMany(p => p.Applications).HasConstraintName("fk_app_job");
+
+            entity.HasOne(d => d.Seeker).WithMany(p => p.Applications).HasConstraintName("fk_app_seeker");
+        });
+
+        modelBuilder.Entity<AuditLog>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.ActorUser).WithMany(p => p.AuditLogs)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_audit_actor");
+        });
+
+        modelBuilder.Entity<AuthLoginAttempt>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.User).WithMany(p => p.AuthLoginAttempts)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_login_attempts_user");
+        });
+
+        modelBuilder.Entity<AuthOtp>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.MaxAttempts).HasDefaultValueSql("'5'");
+            entity.Property(e => e.OtpHash).IsFixedLength();
+
+            entity.HasOne(d => d.User).WithMany(p => p.AuthOtps)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_otp_user");
+        });
+
+        modelBuilder.Entity<AuthRefreshToken>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.IssuedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.TokenHash).IsFixedLength();
+
+            entity.HasOne(d => d.User).WithMany(p => p.AuthRefreshTokens).HasConstraintName("fk_refresh_user");
+        });
+
+        modelBuilder.Entity<BillingOrder>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.Currency).HasDefaultValueSql("'VND'");
+            entity.Property(e => e.Status).HasDefaultValueSql("'PENDING'");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.Coupon).WithMany(p => p.BillingOrders)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_order_coupon");
+
+            entity.HasOne(d => d.Plan).WithMany(p => p.BillingOrders)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_order_plan");
+
+            entity.HasOne(d => d.Subscription).WithMany(p => p.BillingOrders)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_order_sub");
+
+            entity.HasOne(d => d.User).WithMany(p => p.BillingOrders).HasConstraintName("fk_order_user");
+        });
+
+        modelBuilder.Entity<BillingPayment>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.Status).HasDefaultValueSql("'INIT'");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.Order).WithMany(p => p.BillingPayments).HasConstraintName("fk_pay_order");
+        });
+
+        modelBuilder.Entity<CitizenIdentity>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CccdHash).IsFixedLength();
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.Nationality).HasDefaultValueSql("'Việt Nam'");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.VerificationStatus).HasDefaultValueSql("'PENDING'");
+
+            entity.HasOne(d => d.User).WithOne(p => p.CitizenIdentityUser).HasConstraintName("fk_cccd_user");
+
+            entity.HasOne(d => d.VerifiedByNavigation).WithMany(p => p.CitizenIdentityVerifiedByNavigations)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_cccd_verified_by");
+        });
+
+        modelBuilder.Entity<CitizenIdentityDocument>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.CitizenIdentity).WithMany(p => p.CitizenIdentityDocuments).HasConstraintName("fk_cccd_docs_identity");
+        });
+
+        modelBuilder.Entity<Coupon>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.IsActive).HasDefaultValueSql("'1'");
+        });
+
+        modelBuilder.Entity<CouponRedemption>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.RedeemedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.Coupon).WithMany(p => p.CouponRedemptions).HasConstraintName("fk_coupon_red_coupon");
+
+            entity.HasOne(d => d.User).WithMany(p => p.CouponRedemptions).HasConstraintName("fk_coupon_red_user");
+        });
+
+        modelBuilder.Entity<DeviceToken>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.IsActive).HasDefaultValueSql("'1'");
+
+            entity.HasOne(d => d.User).WithMany(p => p.DeviceTokens).HasConstraintName("fk_device_user");
+        });
+
+        modelBuilder.Entity<EmployerProfile>(entity =>
+        {
+            entity.HasKey(e => e.UserId).HasName("PRIMARY");
+
+            entity.Property(e => e.UserId).ValueGeneratedNever();
+            entity.Property(e => e.BusinessRegNoHash).IsFixedLength();
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.TaxCodeHash).IsFixedLength();
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.VerificationStatus).HasDefaultValueSql("'UNVERIFIED'");
+
+            entity.HasOne(d => d.User).WithOne(p => p.EmployerProfileUser).HasConstraintName("fk_emp_profile_user");
+
+            entity.HasOne(d => d.VerifiedByNavigation).WithMany(p => p.EmployerProfileVerifiedByNavigations)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_emp_verified_by");
+        });
+
+        modelBuilder.Entity<EmployerRepresentative>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CccdHash).IsFixedLength();
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.VerificationStatus).HasDefaultValueSql("'PENDING'");
+
+            entity.HasOne(d => d.EmployerUser).WithMany(p => p.EmployerRepresentativeEmployerUsers).HasConstraintName("fk_emp_rep_employer");
+
+            entity.HasOne(d => d.VerifiedByNavigation).WithMany(p => p.EmployerRepresentativeVerifiedByNavigations)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_emp_rep_verified_by");
+        });
+
+        modelBuilder.Entity<EmployerVerificationDocument>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.EmployerUser).WithMany(p => p.EmployerVerificationDocuments).HasConstraintName("fk_emp_docs_employer");
+        });
+
+        modelBuilder.Entity<FeatureDefinition>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.IsActive).HasDefaultValueSql("'1'");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+        });
+
+        modelBuilder.Entity<Job>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.ModerationStatus).HasDefaultValueSql("'NORMAL'");
+            entity.Property(e => e.PositionsAvailable).HasDefaultValueSql("'1'");
+            entity.Property(e => e.SalaryUnit).HasDefaultValueSql("'VND'");
+            entity.Property(e => e.Status).HasDefaultValueSql("'OPEN'");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.Category).WithMany(p => p.Jobs)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_jobs_category");
+
+            entity.HasOne(d => d.Employer).WithMany(p => p.Jobs)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_jobs_employer");
+        });
+
+        modelBuilder.Entity<JobCategory>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.IsActive).HasDefaultValueSql("'1'");
+        });
+
+        modelBuilder.Entity<JobMedium>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.Job).WithMany(p => p.JobMedia).HasConstraintName("fk_job_media_job");
+        });
+
+        modelBuilder.Entity<JobRequiredSkill>(entity =>
+        {
+            entity.HasKey(e => new { e.JobId, e.SkillId })
+                .HasName("PRIMARY")
+                .HasAnnotation("MySql:IndexPrefixLength", new[] { 0, 0 });
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.Job).WithMany(p => p.JobRequiredSkills).HasConstraintName("fk_job_req_job");
+
+            entity.HasOne(d => d.Skill).WithMany(p => p.JobRequiredSkills)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_job_req_skill");
+        });
+
+        modelBuilder.Entity<JobSeekerAvailability>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.IsActive).HasDefaultValueSql("'1'");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.User).WithMany(p => p.JobSeekerAvailabilities).HasConstraintName("fk_js_avail_user");
+        });
+
+        modelBuilder.Entity<JobSeekerProfile>(entity =>
+        {
+            entity.HasKey(e => e.UserId).HasName("PRIMARY");
+
+            entity.Property(e => e.UserId).ValueGeneratedNever();
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.IsAvailable).HasDefaultValueSql("'1'");
+            entity.Property(e => e.PreferredRadiusKm).HasDefaultValueSql("'5'");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.User).WithOne(p => p.JobSeekerProfile).HasConstraintName("fk_js_profile_user");
+        });
+
+        modelBuilder.Entity<JobSeekerSkill>(entity =>
+        {
+            entity.HasKey(e => new { e.UserId, e.SkillId })
+                .HasName("PRIMARY")
+                .HasAnnotation("MySql:IndexPrefixLength", new[] { 0, 0 });
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.Skill).WithMany(p => p.JobSeekerSkills)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_js_skill_skill");
+
+            entity.HasOne(d => d.User).WithMany(p => p.JobSeekerSkills).HasConstraintName("fk_js_skill_user");
+        });
+
+        modelBuilder.Entity<Notification>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.TemplateKeyNavigation).WithMany(p => p.Notifications)
+                .HasPrincipalKey(p => p.TemplateKey)
+                .HasForeignKey(d => d.TemplateKey)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_noti_template");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Notifications).HasConstraintName("fk_noti_user");
+        });
+
+        modelBuilder.Entity<NotificationTemplate>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.Channels).HasDefaultValueSql("'IN_APP'");
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.IsActive).HasDefaultValueSql("'1'");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+        });
+
+        modelBuilder.Entity<Plan>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.IsActive).HasDefaultValueSql("'1'");
+            entity.Property(e => e.PeriodCount).HasDefaultValueSql("'1'");
+            entity.Property(e => e.TargetRole).HasDefaultValueSql("'EMPLOYER'");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+        });
+
+        modelBuilder.Entity<PlanFeature>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.FeatureKeyNavigation).WithMany(p => p.PlanFeatures)
+                .HasPrincipalKey(p => p.FeatureKey)
+                .HasForeignKey(d => d.FeatureKey)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_plan_features_feature");
+
+            entity.HasOne(d => d.Plan).WithMany(p => p.PlanFeatures).HasConstraintName("fk_plan_features_plan");
+        });
+
+        modelBuilder.Entity<Report>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.Status).HasDefaultValueSql("'OPEN'");
+
+            entity.HasOne(d => d.Reporter).WithMany(p => p.ReportReporters).HasConstraintName("fk_reports_reporter");
+
+            entity.HasOne(d => d.ResolvedByNavigation).WithMany(p => p.ReportResolvedByNavigations)
+                .OnDelete(DeleteBehavior.SetNull)
+                .HasConstraintName("fk_reports_resolver");
+        });
+
+        modelBuilder.Entity<ReportEvidence>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.Report).WithMany(p => p.ReportEvidences).HasConstraintName("fk_report_evidence_report");
+        });
+
+        modelBuilder.Entity<Review>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.FromUser).WithMany(p => p.ReviewFromUsers).HasConstraintName("fk_reviews_from");
+
+            entity.HasOne(d => d.Job).WithMany(p => p.Reviews).HasConstraintName("fk_reviews_job");
+
+            entity.HasOne(d => d.ToUser).WithMany(p => p.ReviewToUsers).HasConstraintName("fk_reviews_to");
+        });
+
+        modelBuilder.Entity<Skill>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.IsActive).HasDefaultValueSql("'1'");
+        });
+
+        modelBuilder.Entity<Subscription>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.Status).HasDefaultValueSql("'ACTIVE'");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.Plan).WithMany(p => p.Subscriptions)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_sub_plan");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Subscriptions).HasConstraintName("fk_sub_user");
+        });
+
+        modelBuilder.Entity<SubscriptionUsage>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.Subscription).WithMany(p => p.SubscriptionUsages).HasConstraintName("fk_usage_sub");
+        });
+
+        modelBuilder.Entity<TrustScoreCache>(entity =>
+        {
+            entity.HasKey(e => e.UserId).HasName("PRIMARY");
+
+            entity.Property(e => e.UserId).ValueGeneratedNever();
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.LastCalculatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.TrustLevel).HasDefaultValueSql("'NEUTRAL'");
+            entity.Property(e => e.TrustScore).HasDefaultValueSql("'50.00'");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.User).WithOne(p => p.TrustScoreCache).HasConstraintName("fk_trust_user");
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.Status).HasDefaultValueSql("'ACTIVE'");
+            entity.Property(e => e.UpdatedAt)
+                .ValueGeneratedOnAddOrUpdate()
+                .HasDefaultValueSql("CURRENT_TIMESTAMP");
+        });
+
+        modelBuilder.Entity<UserHandle>(entity =>
+        {
+            entity.HasKey(e => e.UserId).HasName("PRIMARY");
+
+            entity.Property(e => e.UserId).ValueGeneratedNever();
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.User).WithOne(p => p.UserHandle).HasConstraintName("fk_user_handles_user");
+        });
+
+        OnModelCreatingPartial(modelBuilder);
     }
+
+    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 }

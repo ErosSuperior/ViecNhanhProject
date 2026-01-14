@@ -1,27 +1,34 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class CitizenIdentityDocument : BaseEntity
+[Table("citizen_identity_documents")]
+[Index("CitizenIdentityId", Name = "idx_cccd_docs_identity")]
+public partial class CitizenIdentityDocument
 {
-    public long CitizenIdentityId { get; private set; }
-    public DocumentType DocumentType { get; private set; }
-    public string FileUrl { get; private set; } = string.Empty;
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public CitizenIdentity CitizenIdentity { get; private set; } = null!;
+    [Column("citizen_identity_id")]
+    public ulong CitizenIdentityId { get; set; }
 
-    private CitizenIdentityDocument() : base() { }
+    [Column("document_type")]
+    [StringLength(30)]
+    public string DocumentType { get; set; } = null!;
 
-    public CitizenIdentityDocument(long citizenIdentityId, DocumentType documentType, string fileUrl)
-    {
-        if (string.IsNullOrWhiteSpace(fileUrl))
-            throw new ArgumentException("File URL is required", nameof(fileUrl));
+    [Column("file_url")]
+    [StringLength(800)]
+    public string FileUrl { get; set; } = null!;
 
-        CitizenIdentityId = citizenIdentityId;
-        DocumentType = documentType;
-        FileUrl = fileUrl;
-    }
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [ForeignKey("CitizenIdentityId")]
+    [InverseProperty("CitizenIdentityDocuments")]
+    public virtual CitizenIdentity CitizenIdentity { get; set; } = null!;
 }
-

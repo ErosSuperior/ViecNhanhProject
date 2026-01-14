@@ -1,41 +1,53 @@
-using ViecNhanh.Domain.Common;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class AuditLog : BaseEntity
+[Table("audit_logs")]
+[Index("ActorUserId", "CreatedAt", Name = "idx_audit_actor")]
+[Index("EntityType", "EntityId", "CreatedAt", Name = "idx_audit_entity")]
+public partial class AuditLog
 {
-    public long? ActorUserId { get; private set; }
-    public string? ActorRole { get; private set; }
-    
-    public string Action { get; private set; } = string.Empty;
-    public string EntityType { get; private set; } = string.Empty;
-    public long? EntityId { get; private set; }
-    
-    public string? Ip { get; private set; }
-    public string? UserAgent { get; private set; }
-    
-    public string? MetadataJson { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    private AuditLog() : base() { }
+    [Column("actor_user_id")]
+    public ulong? ActorUserId { get; set; }
 
-    public AuditLog(string action, string entityType, long? entityId = null, 
-                    long? actorUserId = null, string? actorRole = null,
-                    string? ip = null, string? userAgent = null, string? metadataJson = null)
-    {
-        if (string.IsNullOrWhiteSpace(action))
-            throw new ArgumentException("Action is required", nameof(action));
-        
-        if (string.IsNullOrWhiteSpace(entityType))
-            throw new ArgumentException("Entity type is required", nameof(entityType));
+    [Column("actor_role")]
+    [StringLength(20)]
+    public string? ActorRole { get; set; }
 
-        Action = action;
-        EntityType = entityType;
-        EntityId = entityId;
-        ActorUserId = actorUserId;
-        ActorRole = actorRole;
-        Ip = ip;
-        UserAgent = userAgent;
-        MetadataJson = metadataJson;
-    }
+    [Column("action")]
+    [StringLength(80)]
+    public string Action { get; set; } = null!;
+
+    [Column("entity_type")]
+    [StringLength(30)]
+    public string EntityType { get; set; } = null!;
+
+    [Column("entity_id")]
+    public ulong? EntityId { get; set; }
+
+    [Column("ip")]
+    [StringLength(45)]
+    public string? Ip { get; set; }
+
+    [Column("user_agent")]
+    [StringLength(255)]
+    public string? UserAgent { get; set; }
+
+    [Column("metadata_json", TypeName = "json")]
+    public string? MetadataJson { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [ForeignKey("ActorUserId")]
+    [InverseProperty("AuditLogs")]
+    public virtual User? ActorUser { get; set; }
 }
-

@@ -1,27 +1,27 @@
-using ViecNhanh.Domain.Common;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class UserHandle : BaseEntity
+[Table("user_handles")]
+[Index("Handle", Name = "uq_user_handles_handle", IsUnique = true)]
+public partial class UserHandle
 {
-    public long UserId { get; private set; }
-    public string Handle { get; private set; } = string.Empty;
+    [Key]
+    [Column("user_id")]
+    public ulong UserId { get; set; }
 
-    // Navigation
-    public User User { get; private set; } = null!;
+    [Column("handle")]
+    [StringLength(50)]
+    public string Handle { get; set; } = null!;
 
-    private UserHandle() : base() { }
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
 
-    public UserHandle(long userId, string handle)
-    {
-        if (string.IsNullOrWhiteSpace(handle))
-            throw new ArgumentException("Handle is required", nameof(handle));
-        
-        if (handle.Length < 3 || handle.Length > 50)
-            throw new ArgumentException("Handle must be 3-50 characters", nameof(handle));
-
-        UserId = userId;
-        Handle = handle.ToLowerInvariant();
-    }
+    [ForeignKey("UserId")]
+    [InverseProperty("UserHandle")]
+    public virtual User User { get; set; } = null!;
 }
-

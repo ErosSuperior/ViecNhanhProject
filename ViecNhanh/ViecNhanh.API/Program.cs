@@ -1,177 +1,112 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using ViecNhanh.Application.Features.Auth.Login;
-using ViecNhanh.Application.Interfaces.Repositories;
-using ViecNhanh.Application.Interfaces.Services;
+using ViecNhanh.Application;
+using ViecNhanh.Infrastructure;
 using ViecNhanh.Infrastructure.Persistence;
-using ViecNhanh.Infrastructure.Repositories;
-using ViecNhanh.Infrastructure.Services;
 
-var builder = WebApplication.CreateBuilder(args);
-
-// ============================================================
-// DATABASE
-// ============================================================
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found");
-
-builder.Services.AddDbContext<AppDbContext>(options =>
+namespace ViecNhanh.API
 {
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString), mySqlOptions =>
+    public class Program
     {
-        mySqlOptions.EnableRetryOnFailure(
-            maxRetryCount: 5,
-            maxRetryDelay: TimeSpan.FromSeconds(30),
-            errorNumbersToAdd: null);
-        mySqlOptions.CommandTimeout(30);
-    });
-});
+        public static void Main(string[] args)
+        {
+            var builder = WebApplication.CreateBuilder(args);
 
-// ============================================================
-// MEDIATRAND VALIDATION
-// ============================================================
-builder.Services.AddMediatR(cfg =>
-{
-    cfg.RegisterServicesFromAssembly(typeof(LoginQuery).Assembly);
-});
+            // Add services to the container.
+            builder.Services.AddControllersWithViews(); // MVC support
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromMinutes(30);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
 
-builder.Services.AddAutoMapper(typeof(LoginQuery).Assembly);
+            // Add Application services (MediatR, FluentValidation)
+            builder.Services.AddApplication();
 
-// ============================================================
-// REPOSITORIES
-// ============================================================
-builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
-builder.Services.AddScoped<IUserRepository, UserRepository>();
-builder.Services.AddScoped<IJobRepository>(sp =>
-{
-    var context = sp.GetRequiredService<AppDbContext>();
-    return new JobRepository(context, connectionString);
-});
-builder.Services.AddScoped<IJobApplicationRepository, JobApplicationRepository>();
+            // Add Infrastructure services (DbContext, Repositories, Services)
+            builder.Services.AddInfrastructure(builder.Configuration);
 
-// ============================================================
-// SERVICES
-// ============================================================
-builder.Services.AddScoped<IJwtService, JwtService>();
-builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
-builder.Services.AddScoped<IOtpService, OtpService>();
+            // Configure JWT Authentication
+            var jwtSecret = builder.Configuration["Jwt:Secret"] ?? throw new InvalidOperationException("JWT Secret not configured");
+            var key = Encoding.UTF8.GetBytes(jwtSecret);
 
-// ============================================================
-// AUTHENTICATION & AUTHORIZATION
-// ============================================================
-var jwtSecret = builder.Configuration["Jwt:Secret"]
-    ?? throw new InvalidOperationException("JWT Secret not configured");
+            builder.Services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = "Cookies";
+                options.DefaultChallengeScheme = "Cookies";
+                options.DefaultSignInScheme = "Cookies";
+            })
+            .AddCookie("Cookies", options =>
+            {
+                options.LoginPath = "/Auth/Login";
+                options.LogoutPath = "/Auth/Logout";
+                options.AccessDeniedPath = "/Auth/AccessDenied";
+                options.ExpireTimeSpan = TimeSpan.FromDays(30);
+                options.SlidingExpiration = true;
+            })
+            .AddJwtBearer("Bearer", options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(key),
+                    ValidateIssuer = true,
+                    ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                    ValidateAudience = true,
+                    ValidAudience = builder.Configuration["Jwt:Audience"],
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero
+                };
+            });
 
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
-.AddJwtBearer(options =>
-{
-    options.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
-        ValidateIssuer = true,
-        ValidIssuer = builder.Configuration["Jwt:Issuer"],
-        ValidateAudience = true,
-        ValidAudience = builder.Configuration["Jwt:Audience"],
-        ValidateLifetime = true,
-        ClockSkew = TimeSpan.Zero
-    };
-});
+            builder.Services.AddAuthorization();
 
-builder.Services.AddAuthorization();
+            // Add CORS
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAll", policy =>
+                {
+                    policy.AllowAnyOrigin()
+                          .AllowAnyMethod()
+                          .AllowAnyHeader();
+                });
+            });
 
-// ============================================================
-// CORS
-// ============================================================
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowAll", policy =>
-    {
-        policy.AllowAnyOrigin()
-              .AllowAnyMethod()
-              .AllowAnyHeader();
-    });
-});
+            var app = builder.Build();
 
-// ============================================================
-// CONTROLLERS & RAZOR PAGES
-// ============================================================
-builder.Services.AddControllers();
+            // Configure the HTTP request pipeline.
+            if (!app.Environment.IsDevelopment())
+            {
+                app.UseExceptionHandler("/Error/Index");
+                app.UseHsts();
+            }
+            else
+            {
+                app.UseDeveloperExceptionPage();
+            }
 
-// Configure routing to use lowercase URLs
-builder.Services.Configure<RouteOptions>(options =>
-{
-    options.LowercaseUrls = true;
-    options.LowercaseQueryStrings = true;
-});
+            app.UseHttpsRedirection();
+            
+            // Static files configuration - UseDefaultFiles MUST come before UseStaticFiles
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
 
-// Razor Pages Configuration
-builder.Services.AddRazorPages(options =>
-{
-    // Root directory for Razor Pages (default is /Pages)
-    options.RootDirectory = "/Pages";
-    
-    // Conventions
-    options.Conventions.AuthorizeFolder("/Admin");
-    options.Conventions.AllowAnonymousToPage("/Auth/Login");
-    options.Conventions.AllowAnonymousToPage("/Auth/Register");
-    options.Conventions.AllowAnonymousToPage("/Index");
-    
-    // Page routing conventions
-    options.Conventions.AddPageRoute("/Index", "");
-    options.Conventions.AddPageRoute("/Jobs/Index", "/jobs");
-    // Note: /Auth/Login and /Auth/Register are automatically available at /Auth/Login and /Auth/Register
-    // To use lowercase URLs, access them directly or configure global lowercase routing
-});
+            app.UseRouting();
+            app.UseCors("AllowAll");
+            app.UseSession();
 
-// Antiforgery configuration
-builder.Services.AddAntiforgery(options =>
-{
-    options.HeaderName = "X-CSRF-TOKEN";
-    options.Cookie.Name = "__RequestVerificationToken";
-    options.Cookie.HttpOnly = true;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
-});
+            app.UseAuthentication();
+            app.UseAuthorization();
 
-// ============================================================
-// SIGNALR (for real-time notifications)
-// ============================================================
-builder.Services.AddSignalR();
+            app.MapControllerRoute(
+                name: "default",
+                pattern: "{controller=Home}/{action=Index}/{id?}");
+            app.MapControllers(); // For API endpoints
 
-// ============================================================
-// LOGGING
-// ============================================================
-builder.Logging.ClearProviders();
-builder.Logging.AddConsole();
-builder.Logging.AddDebug();
-
-// ============================================================
-// BUILD APP
-// ============================================================
-var app = builder.Build();
-
-// ============================================================
-// MIDDLEWARE PIPELINE
-// ============================================================
-app.UseHttpsRedirection();
-app.UseStaticFiles();
-
-app.UseCors("AllowAll");
-
-app.UseAuthentication();
-app.UseAuthorization();
-
-app.MapControllers();
-app.MapRazorPages();
-
-// ============================================================
-// RUN
-// ============================================================
-app.Run();
+            app.Run();
+        }
+    }
+}

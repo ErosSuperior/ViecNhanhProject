@@ -1,134 +1,121 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
-using ViecNhanh.Domain.ValueObjects;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class Job : BaseEntity, IAggregateRoot, ISoftDelete
+[Table("jobs")]
+[Index("CategoryId", Name = "idx_jobs_category")]
+[Index("DeletedAt", Name = "idx_jobs_deleted")]
+[Index("EmployerId", Name = "idx_jobs_employer")]
+[Index("ModerationStatus", "IsScamSuspected", "CreatedAt", Name = "idx_jobs_moderation")]
+[Index("Status", "IsFlashJob", "CreatedAt", Name = "idx_jobs_status_flash")]
+[Index("EmployerVerified", Name = "idx_jobs_verified")]
+public partial class Job
 {
-    public long EmployerId { get; private set; }
-    public long? CategoryId { get; private set; }
-    
-    public string Title { get; private set; } = string.Empty;
-    public string Description { get; private set; } = string.Empty;
-    
-    public int PositionsAvailable { get; private set; } = 1;
-    public int PositionsFilled { get; private set; } = 0;
-    
-    public JobType JobType { get; private set; }
-    public Money? SalaryMin { get; private set; }
-    public Money? SalaryMax { get; private set; }
-    
-    public DateTime? ShiftStart { get; private set; }
-    public DateTime? ShiftEnd { get; private set; }
-    
-    public bool IsFlashJob { get; private set; }
-    public DateTime? FlashDeadlineAt { get; private set; }
-    
-    public JobStatus Status { get; private set; } = JobStatus.OPEN;
-    public ModerationStatus ModerationStatus { get; private set; } = ModerationStatus.NORMAL;
-    public bool IsScamSuspected { get; private set; }
-    
-    public string? AddressText { get; private set; }
-    public Location Location { get; private set; } = null!;
-    
-    public bool EmployerVerified { get; private set; }
-    
-    public DateTime? ExpiresAt { get; private set; }
-    public DateTime? DeletedAt { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public User Employer { get; private set; } = null!;
-    public JobCategory? Category { get; private set; }
-    public ICollection<JobRequiredSkill> RequiredSkills { get; private set; } = new List<JobRequiredSkill>();
-    public ICollection<JobMedia> Media { get; private set; } = new List<JobMedia>();
-    public ICollection<JobApplication> Applications { get; private set; } = new List<JobApplication>();
+    [Column("employer_id")]
+    public ulong EmployerId { get; set; }
 
-    private Job() : base() { }
+    [Column("category_id")]
+    public ulong? CategoryId { get; set; }
 
-    public Job(long employerId, string title, string description, JobType jobType, 
-               Location location, int positionsAvailable, bool employerVerified)
-    {
-        if (string.IsNullOrWhiteSpace(title))
-            throw new ArgumentException("Title is required", nameof(title));
-        
-        if (positionsAvailable < 1)
-            throw new ArgumentException("Positions must be at least 1", nameof(positionsAvailable));
+    [Column("title")]
+    [StringLength(180)]
+    public string Title { get; set; } = null!;
 
-        EmployerId = employerId;
-        Title = title;
-        Description = description;
-        JobType = jobType;
-        Location = location ?? throw new ArgumentNullException(nameof(location));
-        PositionsAvailable = positionsAvailable;
-        EmployerVerified = employerVerified;
-        ExpiresAt = DateTime.UtcNow.AddDays(30);
-    }
+    [Column("description", TypeName = "text")]
+    public string Description { get; set; } = null!;
 
-    public void SetFlashJob(DateTime flashDeadlineAt)
-    {
-        if (flashDeadlineAt <= DateTime.UtcNow)
-            throw new ArgumentException("Flash deadline must be in the future");
-        
-        if (flashDeadlineAt > DateTime.UtcNow.AddHours(24))
-            throw new ArgumentException("Flash deadline cannot exceed 24 hours");
+    [Column("positions_available")]
+    public uint PositionsAvailable { get; set; }
 
-        IsFlashJob = true;
-        FlashDeadlineAt = flashDeadlineAt;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("positions_filled")]
+    public uint PositionsFilled { get; set; }
 
-    public void IncrementPositionsFilled()
-    {
-        if (PositionsFilled >= PositionsAvailable)
-            throw new InvalidOperationException("Cannot fill more positions than available");
+    [Column("job_type")]
+    [StringLength(20)]
+    public string JobType { get; set; } = null!;
 
-        PositionsFilled++;
-        UpdatedAt = DateTime.UtcNow;
+    [Column("salary_min")]
+    [Precision(12, 2)]
+    public decimal? SalaryMin { get; set; }
 
-        if (PositionsFilled >= PositionsAvailable)
-        {
-            Close();
-        }
-    }
+    [Column("salary_max")]
+    [Precision(12, 2)]
+    public decimal? SalaryMax { get; set; }
 
-    public void Close()
-    {
-        Status = JobStatus.CLOSED;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("salary_unit")]
+    [StringLength(10)]
+    public string SalaryUnit { get; set; } = null!;
 
-    public void Expire()
-    {
-        Status = JobStatus.EXPIRED;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("shift_start", TypeName = "datetime")]
+    public DateTime? ShiftStart { get; set; }
 
-    public void Block()
-    {
-        Status = JobStatus.BLOCKED;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("shift_end", TypeName = "datetime")]
+    public DateTime? ShiftEnd { get; set; }
 
-    public void FlagAsScam()
-    {
-        IsScamSuspected = true;
-        ModerationStatus = ModerationStatus.UNDER_REVIEW;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("is_flash_job")]
+    public bool IsFlashJob { get; set; }
 
-    public void Delete()
-    {
-        DeletedAt = DateTime.UtcNow;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("flash_deadline_at", TypeName = "datetime")]
+    public DateTime? FlashDeadlineAt { get; set; }
 
-    public void Restore()
-    {
-        DeletedAt = null;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("status")]
+    [StringLength(20)]
+    public string Status { get; set; } = null!;
 
-    public bool HasPositionsAvailable() => PositionsFilled < PositionsAvailable;
+    [Column("moderation_status")]
+    [StringLength(20)]
+    public string ModerationStatus { get; set; } = null!;
+
+    [Column("is_scam_suspected")]
+    public bool IsScamSuspected { get; set; }
+
+    [Column("address_text")]
+    [StringLength(255)]
+    public string? AddressText { get; set; }
+
+    [Column("employer_verified")]
+    public bool EmployerVerified { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [Column("updated_at", TypeName = "datetime")]
+    public DateTime UpdatedAt { get; set; }
+
+    [Column("expires_at", TypeName = "datetime")]
+    public DateTime? ExpiresAt { get; set; }
+
+    [Column("deleted_at", TypeName = "datetime")]
+    public DateTime? DeletedAt { get; set; }
+
+    [InverseProperty("Job")]
+    public virtual ICollection<Application> Applications { get; set; } = new List<Application>();
+
+    [ForeignKey("CategoryId")]
+    [InverseProperty("Jobs")]
+    public virtual JobCategory? Category { get; set; }
+
+    [ForeignKey("EmployerId")]
+    [InverseProperty("Jobs")]
+    public virtual User Employer { get; set; } = null!;
+
+    [InverseProperty("Job")]
+    public virtual ICollection<JobMedium> JobMedia { get; set; } = new List<JobMedium>();
+
+    [InverseProperty("Job")]
+    public virtual ICollection<JobRequiredSkill> JobRequiredSkills { get; set; } = new List<JobRequiredSkill>();
+
+    [InverseProperty("Job")]
+    public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
+
+    [InverseProperty("Job")]
+    public virtual ICollection<SavedJob> SavedJobs { get; set; } = new List<SavedJob>();
 }
-

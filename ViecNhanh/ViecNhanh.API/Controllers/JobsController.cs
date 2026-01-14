@@ -1,140 +1,63 @@
+using System.Threading.Tasks;
 using MediatR;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ViecNhanh.Application.DTOs.Jobs;
-using ViecNhanh.Application.Features.Jobs.CreateJob;
-using ViecNhanh.Application.Features.Jobs.SearchJobs;
-using ViecNhanh.Domain.Enums;
+using ViecNhanh.Application.Features.Jobs;
 
-namespace ViecNhanh.API.Controllers;
-
-[ApiController]
-[Route("api/[controller]")]
-public class JobsController : ControllerBase
+namespace ViecNhanh.API.Controllers
 {
-    private readonly IMediator _mediator;
-
-    public JobsController(IMediator mediator)
+    [ApiController]
+    [Route("api/[controller]")]
+    public class JobsController : ControllerBase
     {
-        _mediator = mediator;
-    }
+        private readonly IMediator _mediator;
 
-    /// <summary>
-    /// Search jobs with filters
-    /// </summary>
-    [HttpGet]
-    [ProducesResponseType(typeof(SearchJobsResponse), StatusCodes.Status200OK)]
-    public async Task<IActionResult> SearchJobs(
-        [FromQuery] string? keyword,
-        [FromQuery] long? categoryId,
-        [FromQuery] double? lat,
-        [FromQuery] double? lng,
-        [FromQuery] int? radius,
-        [FromQuery] decimal? salaryMin,
-        [FromQuery] JobType? jobType,
-        [FromQuery] bool? isFlashJob,
-        [FromQuery] bool? verifiedOnly,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 20)
-    {
-        var query = new SearchJobsQuery(
-            keyword, categoryId, lat, lng, radius, salaryMin,
-            jobType, isFlashJob, verifiedOnly, page, pageSize);
-        
-        var result = await _mediator.Send(query);
-        return Ok(result);
-    }
+        public JobsController(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
 
-    /// <summary>
-    /// Get jobs near current location
-    /// </summary>
-    [HttpGet("nearby")]
-    [Authorize]
-    [ProducesResponseType(typeof(List<JobDto>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetNearbyJobs(
-        [FromQuery] double lat,
-        [FromQuery] double lng,
-        [FromQuery] int radius = 5)
-    {
-        // Would use GetNearbyJobsQuery
-        return Ok(new List<JobDto>());
-    }
+        [HttpGet]
+        public async Task<ActionResult<SearchJobsResponse>> SearchJobs([FromQuery] SearchJobsQuery query)
+        {
+            var response = await _mediator.Send(query);
+            return Ok(response);
+        }
 
-    /// <summary>
-    /// Get job details
-    /// </summary>
-    [HttpGet("{id}")]
-    [ProducesResponseType(typeof(JobDto), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetJobById(long id)
-    {
-        // Would use GetJobByIdQuery
-        return Ok();
-    }
+        [HttpGet("nearby")]
+        public async Task<ActionResult<SearchJobsResponse>> SearchNearbyJobs(
+            [FromQuery] double lat,
+            [FromQuery] double lng,
+            [FromQuery] double radius = 10,
+            [FromQuery] ulong? categoryId = null,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20)
+        {
+            var query = new SearchJobsQuery
+            {
+                Latitude = lat,
+                Longitude = lng,
+                RadiusKm = radius,
+                CategoryId = categoryId,
+                Page = page,
+                PageSize = pageSize
+            };
 
-    /// <summary>
-    /// Post a new job
-    /// </summary>
-    [HttpPost]
-    [Authorize(Roles = "EMPLOYER")]
-    [ProducesResponseType(typeof(CreateJobResponse), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public async Task<IActionResult> CreateJob([FromBody] CreateJobRequest request)
-    {
-        var userId = long.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
-        var command = new CreateJobCommand(request, userId);
-        var result = await _mediator.Send(command);
-        return CreatedAtAction(nameof(GetJobById), new { id = result.JobId }, result);
-    }
+            var response = await _mediator.Send(query);
+            return Ok(response);
+        }
 
-    /// <summary>
-    /// Post a flash job (urgent)
-    /// </summary>
-    [HttpPost("flash")]
-    [Authorize(Roles = "EMPLOYER")]
-    [ProducesResponseType(typeof(CreateJobResponse), StatusCodes.Status201Created)]
-    public async Task<IActionResult> CreateFlashJob([FromBody] CreateFlashJobRequest request)
-    {
-        // Would use CreateFlashJobCommand
-        return CreatedAtAction(nameof(GetJobById), new { id = 0 }, new { message = "Flash job created" });
-    }
-
-    /// <summary>
-    /// Update job
-    /// </summary>
-    [HttpPut("{id}")]
-    [Authorize(Roles = "EMPLOYER")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> UpdateJob(long id, [FromBody] CreateJobRequest request)
-    {
-        return Ok();
-    }
-
-    /// <summary>
-    /// Delete job
-    /// </summary>
-    [HttpDelete("{id}")]
-    [Authorize(Roles = "EMPLOYER,ADMIN")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> DeleteJob(long id)
-    {
-        return NoContent();
-    }
-
-    /// <summary>
-    /// Close job manually
-    /// </summary>
-    [HttpPut("{id}/close")]
-    [Authorize(Roles = "EMPLOYER")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> CloseJob(long id)
-    {
-        return Ok();
+        [HttpPost]
+        public async Task<ActionResult<CreateJobResponse>> CreateJob([FromBody] CreateJobCommand command)
+        {
+            try
+            {
+                var response = await _mediator.Send(command);
+                return CreatedAtAction(nameof(CreateJob), new { id = response.JobId }, response);
+            }
+            catch (System.InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
     }
 }
-
-public class CreateFlashJobRequest : CreateJobRequest
-{
-    public DateTime FlashDeadlineAt { get; set; }
-}
-

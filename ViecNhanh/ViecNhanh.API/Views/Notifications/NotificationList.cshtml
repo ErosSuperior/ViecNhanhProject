@@ -1,0 +1,151 @@
+@model ViecNhanh.API.ViewModels.Notifications.NotificationsViewModel
+@{
+    ViewData["Title"] = "Thông báo";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Thông báo</h1>
+        <div>
+            @if (Model.UnreadCount > 0)
+            {
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="markAllAsRead()">
+                    <i class="bi bi-check-all"></i> Đánh dấu tất cả đã đọc
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" onclick="filterNotifications(false)">
+                Tất cả <span class="badge bg-secondary">@Model.TotalCount</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" onclick="filterNotifications(true)">
+                Chưa đọc <span class="badge bg-danger">@Model.UnreadCount</span>
+            </button>
+        </li>
+    </ul>
+
+    @if (Model.Notifications.Any())
+    {
+        <div class="list-group">
+            @foreach (var notification in Model.Notifications)
+            {
+                <div class="list-group-item list-group-item-action @(!notification.IsRead ? "list-group-item-primary" : "")" 
+                     onclick="@(!string.IsNullOrEmpty(notification.ActionUrl) ? $"window.location.href='{notification.ActionUrl}'" : "")"
+                     style="@(!string.IsNullOrEmpty(notification.ActionUrl) ? "cursor: pointer;" : "")">
+                    <div class="d-flex align-items-start">
+                        <div class="me-3">
+                            <i class="@notification.IconClass fs-4"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <h6 class="mb-0 @(!notification.IsRead ? "fw-bold" : "")">@notification.Title</h6>
+                                @if (!notification.IsRead)
+                                {
+                                    <span class="badge bg-primary">Mới</span>
+                                }
+                            </div>
+                            <p class="mb-1 text-muted small">@notification.Body</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">@notification.TimeAgo</small>
+                                @if (!notification.IsRead)
+                                {
+                                    <button type="button" class="btn btn-sm btn-link text-primary" 
+                                            onclick="event.stopPropagation(); markAsRead(@notification.Id)">
+                                        <i class="bi bi-check"></i> Đánh dấu đã đọc
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    @if (Model.CurrentPage > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="?page=@(Model.CurrentPage - 1)">Trước</a>
+                        </li>
+                    }
+                    
+                    @for (int i = Math.Max(1, Model.CurrentPage - 2); i <= Math.Min(Model.TotalPages, Model.CurrentPage + 2); i++)
+                    {
+                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                            <a class="page-link" href="?page=@i">@i</a>
+                        </li>
+                    }
+                    
+                    @if (Model.CurrentPage < Model.TotalPages)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="?page=@(Model.CurrentPage + 1)">Sau</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        @await Html.PartialAsync("_EmptyState", ("Không có thông báo nào", "bi-bell-slash"))
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function filterNotifications(unreadOnly) {
+            const url = new URL(window.location.href);
+            if (unreadOnly) {
+                url.searchParams.set('unreadOnly', 'true');
+            } else {
+                url.searchParams.delete('unreadOnly');
+            }
+            url.searchParams.set('page', '1');
+            window.location.href = url.toString();
+        }
+
+        function markAsRead(notificationId) {
+            fetch('/Notifications/' + notificationId + '/MarkAsRead', {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+        }
+
+        function markAllAsRead() {
+            if (confirm('Bạn có chắc muốn đánh dấu tất cả thông báo đã đọc?')) {
+                fetch('/Notifications/MarkAllAsRead', {
+                    method: 'POST',
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    }
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+            }
+        }
+    </script>
+}

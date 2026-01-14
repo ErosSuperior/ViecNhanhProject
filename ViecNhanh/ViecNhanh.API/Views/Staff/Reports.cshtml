@@ -1,0 +1,133 @@
+@model ViecNhanh.API.ViewModels.Staff.ReportsQueueViewModel
+@{
+    ViewData["Title"] = "Báo cáo";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Báo cáo</h1>
+        <a asp-controller="Staff" asp-action="Dashboard" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Status Tabs -->
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == null || Model.CurrentStatus == "ALL" ? "active" : "")" 
+                    onclick="filterReports('ALL')">
+                Tất cả <span class="badge bg-secondary">@Model.Reports.Count</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == "OPEN" ? "active" : "")" 
+                    onclick="filterReports('OPEN')">
+                Mở <span class="badge bg-danger">@(Model.StatusCounts.GetValueOrDefault("OPEN", 0))</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == "IN_REVIEW" ? "active" : "")" 
+                    onclick="filterReports('IN_REVIEW')">
+                Đang xem xét <span class="badge bg-warning">@(Model.StatusCounts.GetValueOrDefault("IN_REVIEW", 0))</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == "RESOLVED" ? "active" : "")" 
+                    onclick="filterReports('RESOLVED')">
+                Đã xử lý <span class="badge bg-success">@(Model.StatusCounts.GetValueOrDefault("RESOLVED", 0))</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(Model.CurrentStatus == "REJECTED" ? "active" : "")" 
+                    onclick="filterReports('REJECTED')">
+                Đã từ chối <span class="badge bg-secondary">@(Model.StatusCounts.GetValueOrDefault("REJECTED", 0))</span>
+            </button>
+        </li>
+    </ul>
+
+    @if (Model.Reports.Any())
+    {
+        <div class="row g-4">
+            @foreach (var report in Model.Reports)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="card-title mb-0">@report.ReportType</h6>
+                                <span class="badge @(report.Priority == "HIGH" ? "bg-danger" : report.Priority == "MEDIUM" ? "bg-warning" : "bg-info")">
+                                    @report.Priority
+                                </span>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">Báo cáo về:</small>
+                                <div class="fw-bold">@report.TargetPreview</div>
+                                <small class="text-muted">(@report.TargetType)</small>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">Lý do:</small>
+                                <div>@report.Reason</div>
+                            </div>
+                            
+                            @if (!string.IsNullOrEmpty(report.Description))
+                            {
+                                <div class="mb-2">
+                                    <small class="text-muted">Mô tả:</small>
+                                    <div class="small">@(report.Description.Length > 100 ? report.Description.Substring(0, 100) + "..." : report.Description)</div>
+                                </div>
+                            }
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">Người báo cáo:</small>
+                                <div>@report.ReporterName</div>
+                            </div>
+                            
+                            @if (report.EvidenceCount > 0)
+                            {
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="bi bi-paperclip"></i> @report.EvidenceCount bằng chứng
+                                    </small>
+                                </div>
+                            }
+                            
+                            <div class="mb-3">
+                                <small class="text-muted">@report.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                            </div>
+                            
+                            @await Html.PartialAsync("_StatusBadge", report.Status)
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a asp-action="ReportDetail" asp-route-id="@report.Id" class="btn btn-sm btn-primary w-100">
+                                <i class="bi bi-eye"></i> Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        @await Html.PartialAsync("_EmptyState", ("Không có báo cáo nào", "bi-flag"))
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function filterReports(status) {
+            window.location.href = '@Url.Action("Reports")?status=' + status;
+        }
+    </script>
+}

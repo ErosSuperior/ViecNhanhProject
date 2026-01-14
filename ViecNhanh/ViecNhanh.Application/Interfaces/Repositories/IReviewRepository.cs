@@ -1,12 +1,14 @@
-using ViecNhanh.Domain.Entities;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
-namespace ViecNhanh.Application.Interfaces.Repositories;
-
-public interface IReviewRepository : IRepository<Review>
+namespace ViecNhanh.Application.Interfaces.Repositories
 {
-    Task<IEnumerable<Review>> GetReviewsForUserAsync(long userId, int page = 1, int pageSize = 10, CancellationToken cancellationToken = default);
-    Task<(decimal? AverageRating, int TotalReviews)> GetUserRatingStatsAsync(long userId, CancellationToken cancellationToken = default);
-    Task<bool> HasReviewedAsync(long jobId, long fromUserId, long toUserId, CancellationToken cancellationToken = default);
-    Task<Review?> GetByJobAndUsersAsync(long jobId, long fromUserId, long toUserId, CancellationToken cancellationToken = default);
+    public interface IReviewRepository : IGenericRepository<Domain.Entities.Review>
+    {
+        Task<IEnumerable<Domain.Entities.Review>> GetByUserAsync(ulong userId);
+        Task<IEnumerable<Domain.Entities.Review>> GetByJobAsync(ulong jobId);
+        Task<(double AverageRating, int TotalReviews)> GetUserRatingAsync(ulong userId);
+        Task<bool> HasReviewedAsync(ulong fromUserId, ulong toUserId, ulong jobId);
+        Task<Domain.Entities.Review?> GetReviewAsync(ulong fromUserId, ulong toUserId, ulong jobId);
+    }
 }
-

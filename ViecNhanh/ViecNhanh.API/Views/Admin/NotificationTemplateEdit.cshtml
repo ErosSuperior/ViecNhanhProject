@@ -1,0 +1,142 @@
+@model ViecNhanh.API.ViewModels.Admin.NotificationTemplateDetailViewModel
+
+@{
+    ViewData["Title"] = "Edit Template: " + Model.TemplateName;
+}
+
+<style>
+    .form-section {
+        background: white;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--bs-border-color);
+    }
+    .form-section-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--bs-light);
+    }
+    .variable-chip {
+        display: inline-block;
+        background: var(--bs-light);
+        padding: 0.375rem 0.75rem;
+        border-radius: 0.375rem;
+        font-family: 'Courier New', monospace;
+        font-size: 0.875rem;
+        margin: 0.25rem;
+        cursor: pointer;
+        transition: all 200ms ease;
+    }
+    .variable-chip:hover {
+        background: var(--bs-primary);
+        color: white;
+    }
+    .editor-toolbar {
+        background: var(--bs-light);
+        padding: 0.5rem;
+        border-radius: 0.375rem 0.375rem 0 0;
+        border: 1px solid var(--bs-border-color);
+        border-bottom: none;
+    }
+    .form-control {
+        transition: border-color 200ms ease, box-shadow 200ms ease;
+    }
+    .form-control:focus {
+        border-color: var(--bs-primary);
+        box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.15);
+    }
+</style>
+
+<div class="container py-4" style="max-width: 900px;">
+    <div class="d-flex align-items-center mb-4">
+        <a href="@Url.Action("Index")" class="btn btn-link text-decoration-none cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+            </svg>
+            Back to Templates
+        </a>
+    </div>
+
+    <h2 class="mb-1">@ViewData["Title"]</h2>
+    <p class="text-muted mb-4">Template Key: <code>@Model.TemplateKey</code></p>
+
+    <form method="post" action="@Url.Action("Save", new { key = Model.TemplateKey })">
+        @Html.AntiForgeryToken()
+
+        <!-- Subject (Email only) -->
+        @if (Model.Channel == "EMAIL")
+        {
+            <div class="form-section">
+                <h3 class="form-section-title">Email Subject</h3>
+                <input type="text" 
+                       class="form-control" 
+                       name="Subject" 
+                       value="@Model.Subject"
+                       placeholder="Subject line"
+                       required>
+            </div>
+        }
+
+        <!-- Template Body -->
+        <div class="form-section">
+            <h3 class="form-section-title">Template Content</h3>
+            
+            <div class="editor-toolbar">
+                <small class="text-muted fw-semibold">Available Variables (click to copy):</small>
+                <div class="mt-2">
+                    @foreach (var variable in Model.AvailableVariables)
+                    {
+                        <span class="variable-chip" onclick="copyToClipboard('@variable')" title="Click to copy">
+                            @variable
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <textarea class="form-control" 
+                      name="Body" 
+                      rows="12"
+                      style="border-radius: 0 0 0.375rem 0.375rem; font-family: 'Courier New', monospace;"
+                      placeholder="Template content..."
+                      required>@Model.Body</textarea>
+        </div>
+
+        <!-- Status -->
+        <div class="form-section">
+            <div class="form-check form-switch">
+                <input class="form-check-input cursor-pointer" 
+                       type="checkbox" 
+                       role="switch"
+                       name="IsActive" 
+                       value="true"
+                       @(Model.IsActive ? "checked" : "")>
+                <label class="form-check-label cursor-pointer">
+                    Active (template will be used for notifications)
+                </label>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
+                    <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/>
+                </svg>
+                Save Template
+            </button>
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary cursor-pointer">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        // Optional: Show toast notification
+        console.log('Copied:', text);
+    });
+}
+</script>

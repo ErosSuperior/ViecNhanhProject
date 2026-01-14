@@ -1,0 +1,132 @@
+@model ViecNhanh.API.ViewModels.Reviews.ReviewsViewModel
+@{
+    ViewData["Title"] = "Đánh giá";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">Đánh giá</h1>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.Reviews.Any())
+    {
+        <!-- Summary Card -->
+        @if (Model.AverageRating.HasValue)
+        {
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-4 text-center">
+                            <h2 class="display-4 mb-0">@Model.AverageRating.Value.ToString("0.0")</h2>
+                            <div class="mb-2">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi @(i <= Math.Round(Model.AverageRating.Value) ? "bi-star-fill text-warning" : "bi-star text-muted") fs-4"></i>
+                                }
+                            </div>
+                            <p class="text-muted mb-0">@Model.TotalCount đánh giá</p>
+                        </div>
+                        <div class="col-md-8">
+                            @for (int rating = 5; rating >= 1; rating--)
+                            {
+                                var count = Model.RatingDistribution.GetValueOrDefault(rating, 0);
+                                var percentage = Model.TotalCount > 0 ? (count * 100.0 / Model.TotalCount) : 0;
+                                <div class="mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <span class="me-2" style="width: 20px;">@rating <i class="bi bi-star-fill text-warning"></i></span>
+                                        <div class="progress flex-grow-1 me-2" style="height: 20px;">
+                                            <div class="progress-bar bg-warning" role="progressbar" 
+                                                 style="width: @percentage.ToString("0")%" 
+                                                 aria-valuenow="@percentage" aria-valuemin="0" aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                        <span class="text-muted small">@count</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Reviews List -->
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-4">Tất cả đánh giá</h5>
+                <div class="list-group list-group-flush">
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <div class="list-group-item px-0">
+                            <div class="d-flex align-items-start">
+                                <div class="me-3">
+                                    @if (!string.IsNullOrEmpty(review.ReviewerAvatar))
+                                    {
+                                        <img src="@review.ReviewerAvatar" class="rounded-circle" width="50" height="50" alt="Avatar" />
+                                    }
+                                    else
+                                    {
+                                        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                            <i class="bi bi-person fs-5"></i>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <h6 class="mb-0">
+                                                @review.ReviewerName
+                                                @if (review.ReviewerVerified)
+                                                {
+                                                    @await Html.PartialAsync("_VerifiedBadge")
+                                                }
+                                            </h6>
+                                            @if (!string.IsNullOrEmpty(review.JobTitle))
+                                            {
+                                                <small class="text-muted">Công việc: @review.JobTitle</small>
+                                            }
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="mb-1">
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    <i class="bi @(i <= review.Rating ? "bi-star-fill text-warning" : "bi-star text-muted")"></i>
+                                                }
+                                            </div>
+                                            <small class="text-muted">@review.TimeAgo</small>
+                                        </div>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(review.Comment))
+                                    {
+                                        <p class="mb-0">@review.Comment</p>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        @await Html.PartialAsync("_EmptyState", ("Chưa có đánh giá nào", "bi-star"))
+    }
+</div>

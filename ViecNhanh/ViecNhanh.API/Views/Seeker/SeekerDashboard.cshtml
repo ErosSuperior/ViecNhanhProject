@@ -1,0 +1,251 @@
+@model ViecNhanh.API.ViewModels.Dashboard.JobSeekerDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4">
+    <!-- Welcome Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Xin chào, @Model.UserProfile.DisplayName!</h1>
+            <p class="text-muted mb-0">Chào mừng bạn quay trở lại</p>
+        </div>
+        @if (Model.UserProfile.TrustScore != null)
+        {
+            @await Html.PartialAsync("_TrustScoreBadge", Model.UserProfile.TrustScore)
+        }
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column -->
+        <div class="col-lg-8">
+            <!-- Profile Completion Card -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0">Hoàn thiện hồ sơ</h5>
+                        <span class="badge bg-primary">@Model.ProfileCompletionPercentage%</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 10px;">
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: @Model.ProfileCompletionPercentage%" 
+                             aria-valuenow="@Model.ProfileCompletionPercentage" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                        </div>
+                    </div>
+                    @if (Model.ProfileCompletionPercentage < 80)
+                    {
+                        <a asp-controller="Profile" asp-action="Index" class="btn btn-sm btn-primary">
+                            <i class="bi bi-pencil"></i> Hoàn thiện hồ sơ ngay
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="text-success small mb-0">
+                            <i class="bi bi-check-circle"></i> Hồ sơ của bạn đã hoàn thiện!
+                        </p>
+                    }
+                </div>
+            </div>
+
+            <!-- Statistics Card -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Thống kê ứng tuyển</h5>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <div class="text-center">
+                                <div class="h4 text-primary mb-1">@Model.Stats.PendingApplications</div>
+                                <div class="small text-muted">Đang chờ</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="text-center">
+                                <div class="h4 text-success mb-1">@Model.Stats.AcceptedApplications</div>
+                                <div class="small text-muted">Đã chấp nhận</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="text-center">
+                                <div class="h4 text-info mb-1">@Model.Stats.CompletedJobs</div>
+                                <div class="small text-muted">Đã hoàn thành</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="text-center">
+                                <div class="h4 mb-1">@Model.Stats.TotalApplications</div>
+                                <div class="small text-muted">Tổng ứng tuyển</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Applications -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0">Ứng tuyển gần đây</h5>
+                        <a asp-controller="Applications" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                            Xem tất cả <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                    @if (Model.RecentApplications.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var app in Model.RecentApplications)
+                            {
+                                <div class="list-group-item px-0">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">
+                                                <a asp-controller="JobsMvc" asp-action="Details" asp-route-id="@app.JobId" class="text-decoration-none">
+                                                    @app.JobTitle
+                                                </a>
+                                            </h6>
+                                            <p class="text-muted small mb-1">
+                                                <i class="bi bi-building"></i> @app.EmployerName
+                                            </p>
+                                            <small class="text-muted">@app.TimeAgo</small>
+                                        </div>
+                                        <div>
+                                            @await Html.PartialAsync("_StatusBadge", app.Status)
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        @await Html.PartialAsync("_EmptyState", ("Chưa có ứng tuyển nào", "bi-inbox"))
+                    }
+                </div>
+            </div>
+
+            <!-- Recommended Jobs -->
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Việc làm đề xuất cho bạn</h5>
+                    @if (Model.RecommendedJobs.Any())
+                    {
+                        <div class="row g-3">
+                            @foreach (var job in Model.RecommendedJobs)
+                            {
+                                <div class="col-md-6">
+                                    @await Html.PartialAsync("_JobCard", job)
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        @await Html.PartialAsync("_EmptyState", ("Chưa có việc làm đề xuất", "bi-briefcase"))
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+            <!-- Flash Jobs Alert -->
+            @if (Model.FlashJobsNearby.Any())
+            {
+                <div class="card border-danger mb-4">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-lightning-charge-fill"></i> Flash Jobs gần bạn
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var job in Model.FlashJobsNearby)
+                        {
+                            <div class="mb-3 pb-3 border-bottom">
+                                <h6 class="mb-1">
+                                    <a asp-controller="JobsMvc" asp-action="Details" asp-route-id="@job.Id" class="text-decoration-none">
+                                        @job.Title
+                                    </a>
+                                </h6>
+                                <p class="text-muted small mb-1">@job.EmployerName</p>
+                                @if (!string.IsNullOrEmpty(job.SalaryDisplay))
+                                {
+                                    <span class="badge bg-success">@job.SalaryDisplay</span>
+                                }
+                            </div>
+                        }
+                        <a asp-controller="JobsMvc" asp-action="Search" asp-route-isFlashJob="true" class="btn btn-danger btn-sm w-100">
+                            Xem tất cả Flash Jobs
+                        </a>
+                    </div>
+                </div>
+            }
+
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Thao tác nhanh</h5>
+                    <div class="d-grid gap-2">
+                        <a asp-controller="JobsMvc" asp-action="Search" class="btn btn-primary">
+                            <i class="bi bi-search"></i> Tìm việc làm
+                        </a>
+                        <a asp-controller="Profile" asp-action="Index" class="btn btn-outline-primary">
+                            <i class="bi bi-person"></i> Cập nhật hồ sơ
+                        </a>
+                        <a asp-controller="Applications" asp-action="Index" class="btn btn-outline-primary">
+                            <i class="bi bi-file-earmark-text"></i> Ứng tuyển của tôi
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Chart (Placeholder for Chart.js) -->
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Phân bổ ứng tuyển</h5>
+                    <canvas id="applicationsChart" style="max-height: 250px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script>
+        // Applications Status Chart
+        const ctx = document.getElementById('applicationsChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Đang chờ', 'Đã chấp nhận', 'Đã hoàn thành', 'Khác'],
+                    datasets: [{
+                        data: [
+                            @Model.Stats.PendingApplications,
+                            @Model.Stats.AcceptedApplications,
+                            @Model.Stats.CompletedJobs,
+                            @(Model.Stats.TotalApplications - Model.Stats.PendingApplications - Model.Stats.AcceptedApplications - Model.Stats.CompletedJobs)
+                        ],
+                        backgroundColor: [
+                            '#F59E0B',
+                            '#10B981',
+                            '#3B82F6',
+                            '#6B7280'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}

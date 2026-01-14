@@ -1,0 +1,60 @@
+@{
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <style>
+        .employer-sidebar {
+            background: var(--vn-bg-secondary);
+            border-right: 1px solid var(--vn-border);
+            min-height: calc(100vh - 56px);
+        }
+        .employer-nav-link {
+            color: var(--vn-text-secondary);
+            padding: 0.75rem 1rem;
+            border-radius: var(--vn-radius-sm);
+            transition: all 0.2s;
+        }
+        .employer-nav-link:hover,
+        .employer-nav-link.active {
+            background: var(--vn-primary);
+            color: white;
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <aside class="col-md-3 col-lg-2 employer-sidebar p-3">
+            <nav class="nav flex-column">
+                <a class="nav-link employer-nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")" 
+                   asp-controller="Employer" asp-action="Dashboard">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a class="nav-link employer-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "EmployerJobs" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" 
+                   asp-controller="EmployerJobs" asp-action="Index">
+                    <i class="bi bi-briefcase"></i> Việc làm của tôi
+                </a>
+                <a class="nav-link employer-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "EmployerJobs" && ViewContext.RouteData.Values["action"]?.ToString() == "Create" ? "active" : "")" 
+                   asp-controller="EmployerJobs" asp-action="Create">
+                    <i class="bi bi-plus-circle"></i> Đăng việc mới
+                </a>
+                <a class="nav-link employer-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "EmployerProfile" ? "active" : "")" 
+                   asp-controller="EmployerProfile" asp-action="Index">
+                    <i class="bi bi-building"></i> Hồ sơ doanh nghiệp
+                </a>
+                <a class="nav-link employer-nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Subscription" ? "active" : "")" 
+                   asp-controller="Subscription" asp-action="Index">
+                    <i class="bi bi-credit-card"></i> Gói đăng ký
+                </a>
+            </nav>
+        </aside>
+        <main class="col-md-9 col-lg-10 py-4">
+            @RenderBody()
+        </main>
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

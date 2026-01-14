@@ -1,8 +1,8 @@
-namespace ViecNhanh.Application.Interfaces.Services;
-
-public interface IPasswordHasher
+namespace ViecNhanh.Application.Interfaces.Services
 {
-    string HashPassword(string password);
-    bool VerifyPassword(string password, string passwordHash);
+    public interface IPasswordHasher
+    {
+        string HashPassword(string password);
+        bool VerifyPassword(string password, string passwordHash);
+    }
 }
-

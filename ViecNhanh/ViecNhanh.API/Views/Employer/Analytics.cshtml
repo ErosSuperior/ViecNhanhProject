@@ -1,0 +1,456 @@
+@model ViecNhanh.API.ViewModels.Employer.EmployerAnalyticsViewModel
+@{
+    ViewData["Title"] = "Phân tích & Báo cáo";
+    Layout = "_EmployerLayout";
+}
+
+@section Styles {
+    <style>
+        .analytics-header {
+            background: linear-gradient(135deg, var(--vn-primary) 0%, #0056b3 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: var(--vn-border-radius);
+        }
+        
+        .metric-card {
+            background: white;
+            border: 1px solid var(--vn-border-color);
+            border-radius: var(--vn-border-radius);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: default;
+            height: 100%;
+        }
+        
+        .metric-card:hover {
+            box-shadow: var(--vn-shadow);
+            transform: translateY(-2px);
+        }
+        
+        .metric-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--vn-text-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-label {
+            color: var(--vn-text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-trend {
+            font-size: 0.813rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .trend-up { color: #10b981; }
+        .trend-down { color: #ef4444; }
+        
+        .chart-card {
+            background: white;
+            border: 1px solid var(--vn-border-color);
+            border-radius: var(--vn-border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--vn-border-color);
+        }
+        
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .period-selector {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .period-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--vn-border-color);
+            background: white;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .period-btn:hover {
+            background: #f8fafc;
+        }
+        
+        .period-btn.active {
+            background: var(--vn-primary);
+            color: white;
+            border-color: var(--vn-primary);
+        }
+        
+        .legend-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        
+        .top-job-item {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s ease;
+        }
+        
+        .top-job-item:hover {
+            background: #e7f3ff;
+            cursor: pointer;
+        }
+        
+        .job-rank {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--vn-primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 1rem;
+        }
+        
+        .best-job-banner {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border-radius: var(--vn-border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Applications Over Time Chart
+            const applicationsCtx = document.getElementById('applicationsChart');
+            if (applicationsCtx) {
+                new Chart(applicationsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: @Html.Raw(Json.Serialize(Model.ApplicationsOverTime.Select(x => x.Label))),
+                        datasets: [{
+                            label: 'Đơn ứng tuyển',
+                            data: @Html.Raw(Json.Serialize(Model.ApplicationsOverTime.Select(x => x.Value))),
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Applications by Status Chart
+            const statusCtx = document.getElementById('statusChart');
+            if (statusCtx && @Model.ApplicationsByStatus.Count > 0) {
+                new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: @Html.Raw(Json.Serialize(Model.ApplicationsByStatus.Select(x => x.Category))),
+                        datasets: [{
+                            data: @Html.Raw(Json.Serialize(Model.ApplicationsByStatus.Select(x => x.Count))),
+                            backgroundColor: @Html.Raw(Json.Serialize(Model.ApplicationsByStatus.Select(x => x.Color)))
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+}
+
+<div class="container">
+    @* Header *@
+    <div class="analytics-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="mb-2">
+                        <i class="bi bi-graph-up me-2"></i>
+                        Phân tích & Báo cáo
+                    </h1>
+                    <p class="mb-0 opacity-75">
+                        Từ @Model.StartDate.ToString("dd/MM/yyyy") đến @Model.EndDate.ToString("dd/MM/yyyy")
+                    </p>
+                </div>
+                <div class="period-selector">
+                    <a href="?period=7days" class="period-btn @(Model.Period == "7days" ? "active" : "")">7 ngày</a>
+                    <a href="?period=30days" class="period-btn @(Model.Period == "30days" ? "active" : "")">30 ngày</a>
+                    <a href="?period=90days" class="period-btn @(Model.Period == "90days" ? "active" : "")">90 ngày</a>
+                    <a href="?period=1year" class="period-btn @(Model.Period == "1year" ? "active" : "")">1 năm</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    @* Best Performing Job Banner *@
+    @if (Model.BestPerformingJob != null)
+    {
+        <div class="best-job-banner">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-trophy-fill" style="font-size: 3rem; margin-right: 2rem;"></i>
+                <div>
+                    <h3 class="mb-2">Tin tuyển dụng xuất sắc nhất</h3>
+                    <h4 class="mb-2">@Model.BestPerformingJob.JobTitle</h4>
+                    <p class="mb-0">
+                        <strong>@Model.BestPerformingJob.ApplicationCount</strong> đơn ứng tuyển
+                    </p>
+                </div>
+            </div>
+        </div>
+    }
+    
+    @* Key Metrics *@
+    <div class="row mb-4">
+        <div class="col-md-3 col-6 mb-3">
+            <div class="metric-card">
+                <div class="metric-icon" style="background: #dbeafe; color: #1e40af;">
+                    <i class="bi bi-briefcase-fill"></i>
+                </div>
+                <div class="metric-value">@Model.TotalJobsPosted</div>
+                <div class="metric-label">Tin đăng tuyển</div>
+                <div class="metric-trend">
+                    <small class="text-muted">@Model.ActiveJobs đang tuyển</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-6 mb-3">
+            <div class="metric-card">
+                <div class="metric-icon" style="background: #d1fae5; color: #065f46;">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div class="metric-value">@Model.TotalApplications</div>
+                <div class="metric-label">Đơn ứng tuyển</div>
+                @if (Model.ApplicationsTrend != 0)
+                {
+                    <div class="metric-trend @(Model.ApplicationsTrend > 0 ? "trend-up" : "trend-down")">
+                        <i class="bi bi-arrow-@(Model.ApplicationsTrend > 0 ? "up" : "down")"></i>
+                        @Math.Abs(Model.ApplicationsTrend).ToString("0.0")%
+                    </div>
+                }
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-6 mb-3">
+            <div class="metric-card">
+                <div class="metric-icon" style="background: #fef3c7; color: #92400e;">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+                <div class="metric-value">@Model.AcceptanceRate.ToString("0.0")%</div>
+                <div class="metric-label">Tỷ lệ chấp nhận</div>
+                <div class="metric-trend">
+                    <small class="text-muted">@Model.AcceptedApplications/@Model.TotalApplications</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-6 mb-3">
+            <div class="metric-card">
+                <div class="metric-icon" style="background: #fce7f3; color: #831843;">
+                    <i class="bi bi-clock-fill"></i>
+                </div>
+                <div class="metric-value">@Model.AverageResponseTime.ToString("0.0")h</div>
+                <div class="metric-label">Thời gian phản hồi TB</div>
+                <div class="metric-trend">
+                    <small class="text-muted">Từ khi nhận đơn</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            @* Applications Over Time Chart *@
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="bi bi-graph-up me-2"></i>
+                        Đơn ứng tuyển theo thời gian
+                    </h3>
+                </div>
+                <div style="height: 300px;">
+                    <canvas id="applicationsChart"></canvas>
+                </div>
+            </div>
+            
+            @* Top Performing Jobs *@
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="bi bi-star-fill me-2"></i>
+                        Top tin tuyển dụng
+                    </h3>
+                </div>
+                
+                @if (Model.TopPerformingJobs.Any())
+                {
+                    @for (int i = 0; i < Model.TopPerformingJobs.Count; i++)
+                    {
+                        var job = Model.TopPerformingJobs[i];
+                        <div class="top-job-item">
+                            <div class="job-rank">@(i + 1)</div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">@job.Category</h6>
+                                <small class="text-muted">@job.Count đơn ứng tuyển</small>
+                            </div>
+                            <div class="text-end">
+                                <strong class="text-primary">@job.Percentage.ToString("0.0")%</strong>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                        <p class="mb-0 mt-2">Chưa có dữ liệu</p>
+                    </div>
+                }
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            @* Applications by Status *@
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="bi bi-pie-chart-fill me-2"></i>
+                        Trạng thái đơn
+                    </h3>
+                </div>
+                <div style="height: 250px;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+                
+                @if (Model.ApplicationsByStatus.Any())
+                {
+                    <div class="legend-list mt-3">
+                        @foreach (var status in Model.ApplicationsByStatus)
+                        {
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: @status.Color;"></div>
+                                <span>@status.Category (@status.Count)</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+            
+            @* Additional Stats *@
+            <div class="chart-card">
+                <h4 class="mb-3">
+                    <i class="bi bi-bar-chart-fill me-2"></i>
+                    Thống kê bổ sung
+                </h4>
+                
+                <div class="d-flex justify-content-between py-3 border-bottom">
+                    <span class="text-muted">Ứng viên unique</span>
+                    <strong>@Model.UniqueApplicants</strong>
+                </div>
+                
+                <div class="d-flex justify-content-between py-3 border-bottom">
+                    <span class="text-muted">Công việc hoàn thành</span>
+                    <strong>@Model.CompletedJobs</strong>
+                </div>
+                
+                <div class="d-flex justify-content-between py-3">
+                    <span class="text-muted">Tổng chi tiêu</span>
+                    <strong class="text-success">@Model.TotalSpent.ToString("N0") VND</strong>
+                </div>
+            </div>
+            
+            @* Quick Actions *@
+            <div class="chart-card">
+                <h4 class="mb-3">Hành động nhanh</h4>
+                <a href="@Url.Action("Create", "EmployerJobs")" class="btn btn-primary w-100 mb-2">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Đăng tin mới
+                </a>
+                <a href="@Url.Action("Dashboard", "Employer")" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-speedometer2 me-2"></i>
+                    Về Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

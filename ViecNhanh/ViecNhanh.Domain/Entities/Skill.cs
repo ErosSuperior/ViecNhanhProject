@@ -1,34 +1,38 @@
-using ViecNhanh.Domain.Common;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class Skill : BaseEntity
+[Table("skills")]
+[Index("IsActive", Name = "idx_skills_active")]
+[Index("Name", Name = "uq_skills_name", IsUnique = true)]
+public partial class Skill
 {
-    public string Name { get; private set; } = string.Empty;
-    public string? Category { get; private set; }
-    public bool IsActive { get; private set; } = true;
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    private Skill() : base() { }
+    [Column("name")]
+    [StringLength(80)]
+    public string Name { get; set; } = null!;
 
-    public Skill(string name, string? category = null)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-            throw new ArgumentException("Skill name is required", nameof(name));
+    [Column("category")]
+    [StringLength(80)]
+    public string? Category { get; set; }
 
-        Name = name;
-        Category = category;
-    }
+    [Required]
+    [Column("is_active")]
+    public bool? IsActive { get; set; }
 
-    public void Deactivate()
-    {
-        IsActive = false;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
 
-    public void Activate()
-    {
-        IsActive = true;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [InverseProperty("Skill")]
+    public virtual ICollection<JobRequiredSkill> JobRequiredSkills { get; set; } = new List<JobRequiredSkill>();
+
+    [InverseProperty("Skill")]
+    public virtual ICollection<JobSeekerSkill> JobSeekerSkills { get; set; } = new List<JobSeekerSkill>();
 }
-

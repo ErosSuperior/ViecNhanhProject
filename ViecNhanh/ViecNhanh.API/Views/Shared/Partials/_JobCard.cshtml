@@ -1,0 +1,44 @@
+@model ViecNhanh.API.ViewModels.Shared.JobCardViewModel
+
+<div class="card job-card card-clickable h-100" onclick="window.location.href='/JobsMvc/Details/@Model.Id'">
+    <div class="card-body">
+        <div class="job-card-header">
+            <h5 class="job-card-title">@Model.Title</h5>
+            @if (Model.IsFlashJob)
+            {
+                <span class="badge bg-danger flash-badge">FLASH</span>
+            }
+        </div>
+        
+        <p class="job-card-employer">
+            <i class="bi bi-building"></i> @Model.EmployerName
+            @if (Model.EmployerVerified)
+            {
+                <i class="bi bi-patch-check-fill text-success" title="Đã xác minh"></i>
+            }
+        </p>
+        
+        <p class="job-card-description text-truncate">@Model.ShortDescription</p>
+        
+        <div class="job-card-meta">
+            @if (!string.IsNullOrEmpty(Model.SalaryDisplay))
+            {
+                <span class="badge bg-success">@Model.SalaryDisplay</span>
+            }
+            @if (Model.DistanceKm.HasValue)
+            {
+                <span class="badge bg-secondary">
+                    <i class="bi bi-geo-alt"></i> @Model.DistanceKm.Value.ToString("0.0")km
+                </span>
+            }
+        </div>
+        
+        <div class="job-card-footer">
+            <span>
+                <i class="bi bi-people"></i> 
+                @Model.PositionsFilled/@Model.PositionsAvailable người
+            </span>
+            <span>@Model.TimeAgo</span>
+        </div>
+    </div>
+</div>

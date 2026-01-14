@@ -1,0 +1,167 @@
+@model ViecNhanh.API.ViewModels.Applications.QuickApplyViewModel
+
+<div class="modal fade" id="applyModal" tabindex="-1" aria-labelledby="applyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="applyModalLabel">
+                    <i class="bi bi-send"></i> Ứng tuyển: @Model.JobTitle
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="quickApplyForm">
+                <div class="modal-body">
+                    <input type="hidden" id="jobId" value="@Model.JobId" />
+                    
+                    <!-- Job Info -->
+                    <div class="alert alert-info mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-briefcase fs-4 me-2"></i>
+                            <div>
+                                <strong>@Model.JobTitle</strong><br>
+                                <small class="text-muted">@Model.EmployerName</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile Summary -->
+                    @if (Model.UserProfile != null)
+                    {
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Thông tin của bạn</h6>
+                                <div class="d-flex align-items-center mb-2">
+                                    @if (!string.IsNullOrEmpty(Model.UserProfile.AvatarUrl))
+                                    {
+                                        <img src="@Model.UserProfile.AvatarUrl" class="rounded-circle me-2" width="40" height="40" alt="Avatar" />
+                                    }
+                                    else
+                                    {
+                                        <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                            <i class="bi bi-person"></i>
+                                        </div>
+                                    }
+                                    <div>
+                                        <div class="fw-bold">@Model.UserProfile.DisplayName</div>
+                                        @if (Model.UserProfile.IsVerified)
+                                        {
+                                            @await Html.PartialAsync("_VerifiedBadge")
+                                        }
+                                    </div>
+                                </div>
+                                
+                                @if (Model.UserProfile.Skills.Any())
+                                {
+                                    <div class="mt-2">
+                                        <small class="text-muted">Kỹ năng:</small>
+                                        <div class="d-flex flex-wrap gap-1 mt-1">
+                                            @foreach (var skill in Model.UserProfile.Skills.Take(5))
+                                            {
+                                                <span class="badge bg-secondary small">@skill</span>
+                                            }
+                                            @if (Model.UserProfile.Skills.Count > 5)
+                                            {
+                                                <span class="badge bg-secondary small">+@(Model.UserProfile.Skills.Count - 5)</span>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Note Field -->
+                    <div class="mb-3">
+                        <label for="seekerNote" class="form-label">
+                            Ghi chú (tùy chọn)
+                        </label>
+                        <textarea id="seekerNote" name="seekerNote" class="form-control" rows="3" 
+                                  placeholder="Giới thiệu ngắn gọn về bản thân hoặc lý do bạn phù hợp với công việc này..."></textarea>
+                        <small class="text-muted">Tối đa 500 ký tự</small>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="applyLoading" class="d-none text-center py-3">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Đang xử lý...</span>
+                        </div>
+                        <p class="mt-2 text-muted">Đang gửi đơn ứng tuyển...</p>
+                    </div>
+
+                    <!-- Success State -->
+                    <div id="applySuccess" class="d-none alert alert-success">
+                        <i class="bi bi-check-circle"></i> Đã gửi đơn ứng tuyển thành công!
+                    </div>
+
+                    <!-- Error State -->
+                    <div id="applyError" class="d-none alert alert-danger"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="submitApplyBtn">
+                        <i class="bi bi-send"></i> Gửi đơn ứng tuyển
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        $('#applyModal').on('show.bs.modal', function() {
+            // Reset form
+            $('#quickApplyForm')[0].reset();
+            $('#applyLoading').addClass('d-none');
+            $('#applySuccess').addClass('d-none');
+            $('#applyError').addClass('d-none');
+            $('#submitApplyBtn').prop('disabled', false);
+        });
+
+        $('#quickApplyForm').on('submit', function(e) {
+            e.preventDefault();
+            
+            const jobId = $('#jobId').val();
+            const seekerNote = $('#seekerNote').val();
+            
+            // Show loading
+            $('#applyLoading').removeClass('d-none');
+            $('#applySuccess').addClass('d-none');
+            $('#applyError').addClass('d-none');
+            $('#submitApplyBtn').prop('disabled', true);
+            
+            // Submit via AJAX
+            $.ajax({
+                url: '/api/applications',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    jobId: parseInt(jobId),
+                    seekerNote: seekerNote || null
+                }),
+                success: function(response) {
+                    $('#applyLoading').addClass('d-none');
+                    $('#applySuccess').removeClass('d-none');
+                    
+                    // Close modal after 2 seconds
+                    setTimeout(function() {
+                        $('#applyModal').modal('hide');
+                        // Reload page to update UI
+                        window.location.reload();
+                    }, 2000);
+                },
+                error: function(xhr) {
+                    $('#applyLoading').addClass('d-none');
+                    $('#applyError').removeClass('d-none');
+                    
+                    let errorMessage = 'Có lỗi xảy ra khi gửi đơn ứng tuyển.';
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMessage = xhr.responseJSON.message;
+                    }
+                    $('#applyError').html('<i class="bi bi-exclamation-triangle"></i> ' + errorMessage);
+                    $('#submitApplyBtn').prop('disabled', false);
+                }
+            });
+        });
+    });
+</script>

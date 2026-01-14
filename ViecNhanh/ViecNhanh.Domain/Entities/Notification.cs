@@ -1,49 +1,56 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class Notification : BaseEntity
+[Table("notifications")]
+[Index("TemplateKey", Name = "idx_noti_template")]
+[Index("UserId", "IsRead", "CreatedAt", Name = "idx_noti_user_read")]
+public partial class Notification
 {
-    public long UserId { get; private set; }
-    public string? TemplateKey { get; private set; }
-    
-    public NotificationType Type { get; private set; }
-    public string Title { get; private set; } = string.Empty;
-    public string Body { get; private set; } = string.Empty;
-    public string? PayloadJson { get; private set; }
-    
-    public bool IsRead { get; private set; }
-    public DateTime? ReadAt { get; private set; }
+    [Key]
+    [Column("id")]
+    public ulong Id { get; set; }
 
-    // Navigation
-    public User User { get; private set; } = null!;
+    [Column("user_id")]
+    public ulong UserId { get; set; }
 
-    private Notification() : base() { }
+    [Column("template_key")]
+    [StringLength(60)]
+    public string? TemplateKey { get; set; }
 
-    public Notification(long userId, NotificationType type, string title, string body, 
-                        string? templateKey = null, string? payloadJson = null)
-    {
-        if (string.IsNullOrWhiteSpace(title))
-            throw new ArgumentException("Title is required", nameof(title));
+    [Column("type")]
+    [StringLength(50)]
+    public string Type { get; set; } = null!;
 
-        UserId = userId;
-        Type = type;
-        Title = title;
-        Body = body;
-        TemplateKey = templateKey;
-        PayloadJson = payloadJson;
-        IsRead = false;
-    }
+    [Column("title")]
+    [StringLength(180)]
+    public string Title { get; set; } = null!;
 
-    public void MarkAsRead()
-    {
-        if (!IsRead)
-        {
-            IsRead = true;
-            ReadAt = DateTime.UtcNow;
-            UpdatedAt = DateTime.UtcNow;
-        }
-    }
+    [Column("body")]
+    [StringLength(1000)]
+    public string Body { get; set; } = null!;
+
+    [Column("payload_json", TypeName = "json")]
+    public string? PayloadJson { get; set; }
+
+    [Column("is_read")]
+    public bool IsRead { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [Column("read_at", TypeName = "datetime")]
+    public DateTime? ReadAt { get; set; }
+
+    [ForeignKey("TemplateKey")]
+    [InverseProperty("Notifications")]
+    public virtual NotificationTemplate? TemplateKeyNavigation { get; set; }
+
+    [ForeignKey("UserId")]
+    [InverseProperty("Notifications")]
+    public virtual User User { get; set; } = null!;
 }
-

@@ -1,22 +1,32 @@
-using ViecNhanh.Domain.Common;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class JobRequiredSkill : BaseEntity
+[PrimaryKey("JobId", "SkillId")]
+[Table("job_required_skills")]
+[Index("SkillId", Name = "idx_job_req_skill")]
+public partial class JobRequiredSkill
 {
-    public long JobId { get; private set; }
-    public long SkillId { get; private set; }
+    [Key]
+    [Column("job_id")]
+    public ulong JobId { get; set; }
 
-    // Navigation
-    public Job Job { get; private set; } = null!;
-    public Skill Skill { get; private set; } = null!;
+    [Key]
+    [Column("skill_id")]
+    public ulong SkillId { get; set; }
 
-    private JobRequiredSkill() : base() { }
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
 
-    public JobRequiredSkill(long jobId, long skillId)
-    {
-        JobId = jobId;
-        SkillId = skillId;
-    }
+    [ForeignKey("JobId")]
+    [InverseProperty("JobRequiredSkills")]
+    public virtual Job Job { get; set; } = null!;
+
+    [ForeignKey("SkillId")]
+    [InverseProperty("JobRequiredSkills")]
+    public virtual Skill Skill { get; set; } = null!;
 }
-

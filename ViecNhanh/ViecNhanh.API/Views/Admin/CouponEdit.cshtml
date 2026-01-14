@@ -1,0 +1,239 @@
+@model ViecNhanh.API.ViewModels.Admin.CouponDetailViewModel
+
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Edit Coupon" : "Create Coupon";
+}
+
+<style>
+    .form-section {
+        background: white;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--bs-border-color);
+    }
+    .form-section-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--bs-light);
+    }
+    .form-label {
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        color: var(--bs-dark);
+    }
+    .form-control, .form-select {
+        transition: border-color 200ms ease, box-shadow 200ms ease;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--bs-primary);
+        box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.15);
+    }
+    .form-switch .form-check-input {
+        cursor: pointer;
+        width: 3rem;
+        height: 1.5rem;
+        transition: all 200ms ease;
+    }
+    .code-input {
+        font-family: 'Courier New', monospace;
+        font-size: 1.125rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .info-box {
+        background: var(--bs-light);
+        border-left: 4px solid var(--bs-info);
+        padding: 1rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+    }
+    .stats-card {
+        background: linear-gradient(135deg, var(--bs-primary), var(--bs-info));
+        color: white;
+        padding: 1.25rem;
+        border-radius: 0.5rem;
+        text-align: center;
+    }
+    .stats-number {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+</style>
+
+<div class="container py-4" style="max-width: 900px;">
+    <div class="d-flex align-items-center mb-4">
+        <a href="@Url.Action("Index")" class="btn btn-link text-decoration-none cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+            </svg>
+            Back to Coupons
+        </a>
+    </div>
+
+    <h2 class="mb-4">@ViewData["Title"]</h2>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model.Id.HasValue && Model.RedeemedCount > 0)
+    {
+        <div class="stats-card mb-4">
+            <div class="stats-number">@Model.RedeemedCount</div>
+            <div>Times Redeemed</div>
+        </div>
+    }
+
+    <form method="post" action="@Url.Action("Save")">
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.Id)
+
+        <!-- Coupon Code -->
+        <div class="form-section">
+            <h3 class="form-section-title">Coupon Code</h3>
+            
+            <div class="mb-0">
+                <label class="form-label" for="Code">
+                    Code <span class="text-danger">*</span>
+                </label>
+                <input type="text" 
+                       class="form-control code-input" 
+                       id="Code" 
+                       name="Code" 
+                       value="@Model.Code"
+                       @(Model.Id.HasValue ? "readonly" : "")
+                       required
+                       maxlength="40"
+                       pattern="[A-Z0-9_-]+"
+                       placeholder="SUMMER2024">
+                <small class="text-muted">
+                    Uppercase letters, numbers, hyphens, and underscores only. Cannot be changed after creation.
+                </small>
+            </div>
+        </div>
+
+        <!-- Discount Configuration -->
+        <div class="form-section">
+            <h3 class="form-section-title">Discount Value</h3>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="DiscountType">
+                        Discount Type <span class="text-danger">*</span>
+                    </label>
+                    <select class="form-select cursor-pointer" 
+                            id="DiscountType" 
+                            name="DiscountType" 
+                            required>
+                        <option value="PERCENT" selected="@(Model.DiscountType == "PERCENT")">Percentage Discount</option>
+                        <option value="FIXED" selected="@(Model.DiscountType == "FIXED")">Fixed Amount (VNĐ)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="DiscountValue">
+                        Discount Value <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" 
+                           class="form-control" 
+                           id="DiscountValue" 
+                           name="DiscountValue" 
+                           value="@Model.DiscountValue"
+                           required
+                           min="0"
+                           step="0.01">
+                    <small class="text-muted">
+                        For percentage: 0-100. For fixed: amount in VNĐ
+                    </small>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-info-circle me-2" viewBox="0 0 16 16">
+                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                    <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533z"/>
+                    <circle cx="8" cy="4.5" r="1"/>
+                </svg>
+                <strong>Percentage discounts</strong> apply a percentage off the total price.
+                <strong>Fixed discounts</strong> subtract a specific amount from the total.
+            </div>
+        </div>
+
+        <!-- Usage Limits & Validity -->
+        <div class="form-section">
+            <h3 class="form-section-title">Usage & Validity</h3>
+            
+            <div class="mb-3">
+                <label class="form-label" for="MaxRedemptions">
+                    Maximum Redemptions
+                </label>
+                <input type="number" 
+                       class="form-control" 
+                       id="MaxRedemptions" 
+                       name="MaxRedemptions" 
+                       value="@Model.MaxRedemptions"
+                       min="1">
+                <small class="text-muted">
+                    Leave empty for unlimited usage
+                </small>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="ValidFrom">
+                        Valid From
+                    </label>
+                    <input type="datetime-local" 
+                           class="form-control" 
+                           id="ValidFrom" 
+                           name="ValidFrom" 
+                           value="@(Model.ValidFrom?.ToString("yyyy-MM-ddTHH:mm"))">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="ValidTo">
+                        Valid Until
+                    </label>
+                    <input type="datetime-local" 
+                           class="form-control" 
+                           id="ValidTo" 
+                           name="ValidTo" 
+                           value="@(Model.ValidTo?.ToString("yyyy-MM-ddTHH:mm"))">
+                </div>
+            </div>
+
+            <div class="form-check form-switch">
+                <input class="form-check-input cursor-pointer" 
+                       type="checkbox" 
+                       role="switch"
+                       id="IsActive" 
+                       name="IsActive" 
+                       value="true"
+                       @(Model.IsActive ? "checked" : "")>
+                <label class="form-check-label cursor-pointer" for="IsActive">
+                    Active (coupon is available for use)
+                </label>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-lg" viewBox="0 0 16 16">
+                    <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/>
+                </svg>
+                Save Coupon
+            </button>
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary cursor-pointer">Cancel</a>
+        </div>
+    </form>
+</div>

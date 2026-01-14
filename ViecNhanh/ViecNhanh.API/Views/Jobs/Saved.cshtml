@@ -1,0 +1,137 @@
+@model ViecNhanh.API.ViewModels.Jobs.SavedJobsViewModel
+@{
+    ViewData["Title"] = "Việc làm đã lưu";
+    Layout = "_Layout";
+}
+
+<!-- Hero Header -->
+<div class="bg-gradient-to-r from-primary to-accent text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                    <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-heading text-3xl md:text-4xl font-bold mb-1">Việc làm đã lưu</h1>
+                    <p class="text-white/80 text-lg">Danh sách các công việc bạn quan tâm</p>
+                </div>
+            </div>
+            <div class="hidden md:block">
+                <div class="bg-white/20 backdrop-blur-sm rounded-2xl px-6 py-3 text-center">
+                    <div class="text-3xl font-bold">@Model.TotalCount</div>
+                    <div class="text-sm text-white/80">Việc làm</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    @if (Model.SavedJobs.Any())
+    {
+        <!-- Jobs Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="savedJobsGrid">
+            @foreach (var job in Model.SavedJobs)
+            {
+                <div class="saved-job-card" data-job-id="@job.Id">
+                    @await Html.PartialAsync("_JobCard", job)
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- Empty State -->
+        <div class="bg-white rounded-2xl shadow-sm border border-border p-12 text-center">
+            <div class="max-w-md mx-auto">
+                <!-- Icon -->
+                <div class="w-24 h-24 bg-gray-100 rounded-full mx-auto mb-6 flex items-center justify-center">
+                    <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                    </svg>
+                </div>
+                
+                <!-- Text -->
+                <h3 class="font-heading text-2xl font-bold text-primary mb-2">Chưa có việc làm nào được lưu</h3>
+                <p class="text-gray-600 mb-6">Bắt đầu lưu các công việc bạn quan tâm để dễ dàng xem lại sau</p>
+                
+                <!-- CTA Button -->
+                <a asp-controller="Jobs" asp-action="Search" 
+                   class="inline-flex items-center space-x-2 bg-accent hover:bg-accent/90 text-white font-semibold px-6 py-3 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <span>Tìm việc làm</span>
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Handle unsave from job cards
+        document.addEventListener('click', function(e) {
+            const unsaveBtn = e.target.closest('[data-action="unsave"]');
+            if (unsaveBtn) {
+                e.preventDefault();
+                const jobId = unsaveBtn.dataset.jobId;
+                const card = document.querySelector(`[data-job-id="${jobId}"]`);
+                
+                fetch('/Jobs/ToggleSave/' + jobId, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.saved) {
+                        // Animate removal
+                        card.style.opacity = '0';
+                        card.style.transform = 'scale(0.9)';
+                        card.style.transition = 'all 0.3s ease';
+                        
+                        setTimeout(() => {
+                            card.remove();
+                            
+                            // Check if empty
+                            const grid = document.getElementById('savedJobsGrid');
+                            if (grid && grid.children.length === 0) {
+                                location.reload();
+                            }
+                        }, 300);
+                        
+                        // Show notification
+                        showNotification('Đã xóa việc làm khỏi danh sách', 'success');
+                    }
+                })
+                .catch(error => {
+                    showNotification('Có lỗi xảy ra. Vui lòng thử lại.', 'error');
+                });
+            }
+        });
+        
+        function showNotification(message, type) {
+            const bgColor = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+            const notification = document.createElement('div');
+            notification.className = `fixed bottom-4 right-4 ${bgColor} text-white px-6 py-4 rounded-xl shadow-2xl flex items-center space-x-3 z-50 animate-slide-up`;
+            notification.innerHTML = `
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+                <span class="font-semibold">${message}</span>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+    </script>
+}

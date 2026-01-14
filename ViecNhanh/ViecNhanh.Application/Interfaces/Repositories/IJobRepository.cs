@@ -1,46 +1,46 @@
-using ViecNhanh.Domain.Entities;
-using ViecNhanh.Domain.Enums;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
-namespace ViecNhanh.Application.Interfaces.Repositories;
-
-public interface IJobRepository : IRepository<Job>
+namespace ViecNhanh.Application.Interfaces.Repositories
 {
-    Task<IEnumerable<Job>> SearchJobsAsync(
-        string? keyword = null,
-        long? categoryId = null,
-        double? lat = null,
-        double? lng = null,
-        int? radiusKm = null,
-        decimal? salaryMin = null,
-        decimal? salaryMax = null,
-        JobType? jobType = null,
-        bool? isFlashJob = null,
-        bool? verifiedOnly = null,
-        int page = 1,
-        int pageSize = 20,
-        CancellationToken cancellationToken = default);
+    public interface IJobRepository : IGenericRepository<Domain.Entities.Job>
+    {
+        // Location-based search
+        Task<IEnumerable<Domain.Entities.Job>> SearchNearbyAsync(
+            double latitude, 
+            double longitude, 
+            double radiusKm,
+            ulong? categoryId = null,
+            decimal? minSalary = null,
+            decimal? maxSalary = null,
+            bool? isFlashJob = null,
+            bool? verifiedOnly = null,
+            int page = 1,
+            int pageSize = 20);
+        
+        Task<(IEnumerable<Domain.Entities.Job> Items, int TotalCount)> SearchNearbyWithCountAsync(
+            double latitude,
+            double longitude,
+            double radiusKm,
+            ulong? categoryId = null,
+            decimal? minSalary = null,
+            decimal? maxSalary = null,
+            bool? isFlashJob = null,
+            bool? verifiedOnly = null,
+            int page = 1,
+            int pageSize = 20);
 
-    Task<IEnumerable<Job>> GetNearbyJobsAsync(
-        double lat,
-        double lng,
-        int radiusKm,
-        int limit = 20,
-        CancellationToken cancellationToken = default);
-
-    Task<IEnumerable<Job>> GetJobsByEmployerAsync(
-        long employerId,
-        JobStatus? status = null,
-        CancellationToken cancellationToken = default);
-
-    Task<IEnumerable<Job>> GetFlashJobsAsync(
-        bool activeOnly = true,
-        CancellationToken cancellationToken = default);
-
-    Task<int> GetTotalCountAsync(
-        string? keyword = null,
-        long? categoryId = null,
-        CancellationToken cancellationToken = default);
-
-    Task<Job?> GetWithDetailsAsync(long jobId, CancellationToken cancellationToken = default);
+        // Job management
+        Task<Domain.Entities.Job?> GetWithDetailsAsync(ulong jobId);
+        Task<IEnumerable<Domain.Entities.Job>> GetByEmployerAsync(ulong employerId);
+        Task<IEnumerable<Domain.Entities.Job>> GetActiveJobsByEmployerAsync(ulong employerId);
+        Task<IEnumerable<Domain.Entities.Job>> GetFlashJobsAsync();
+        Task<IEnumerable<Domain.Entities.Job>> GetExpiringJobsAsync(DateTime beforeDate);
+        
+        // Statistics
+        Task<int> GetActiveJobsCountAsync();
+        Task<int> GetJobsCountByEmployerAsync(ulong employerId);
+        Task<bool> HasReachedJobLimitAsync(ulong employerId, int limit);
+    }
 }
-

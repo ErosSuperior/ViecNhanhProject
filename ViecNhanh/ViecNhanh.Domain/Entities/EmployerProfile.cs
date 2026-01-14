@@ -1,87 +1,85 @@
-using ViecNhanh.Domain.Common;
-using ViecNhanh.Domain.Enums;
-using ViecNhanh.Domain.ValueObjects;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace ViecNhanh.Domain.Entities;
 
-public class EmployerProfile : BaseEntity
+[Table("employer_profiles")]
+[Index("VerifiedBy", Name = "fk_emp_verified_by")]
+[Index("EmployerLegalType", Name = "idx_emp_legal_type")]
+[Index("VerificationStatus", Name = "idx_emp_verify_status")]
+public partial class EmployerProfile
 {
-    public long UserId { get; private set; }
-    
-    public EmployerLegalType EmployerLegalType { get; private set; }
-    
-    public string BusinessName { get; private set; } = string.Empty;
-    public string? BusinessType { get; private set; }
-    public string? BusinessPhone { get; private set; }
-    public string? BusinessEmail { get; private set; }
-    
-    public string? TaxCodeHash { get; private set; }
-    public string? TaxCodeMasked { get; private set; }
-    public string? BusinessRegNoHash { get; private set; }
-    public string? BusinessRegNoMasked { get; private set; }
-    
-    public string AddressText { get; private set; } = string.Empty;
-    public Location BusinessLocation { get; private set; } = null!;
-    
-    public VerificationStatus VerificationStatus { get; private set; } = VerificationStatus.UNVERIFIED;
-    public bool VerifiedBadge { get; private set; }
-    public DateTime? VerifiedAt { get; private set; }
-    public long? VerifiedBy { get; private set; }
+    [Key]
+    [Column("user_id")]
+    public ulong UserId { get; set; }
 
-    // Navigation
-    public User User { get; private set; } = null!;
-    public ICollection<EmployerRepresentative> Representatives { get; private set; } = new List<EmployerRepresentative>();
-    public ICollection<EmployerVerificationDocument> Documents { get; private set; } = new List<EmployerVerificationDocument>();
+    [Column("employer_legal_type")]
+    [StringLength(20)]
+    public string EmployerLegalType { get; set; } = null!;
 
-    private EmployerProfile() : base() { }
+    [Column("business_name")]
+    [StringLength(180)]
+    public string BusinessName { get; set; } = null!;
 
-    public EmployerProfile(long userId, EmployerLegalType legalType, string businessName, 
-                           Location businessLocation, string addressText)
-    {
-        if (string.IsNullOrWhiteSpace(businessName))
-            throw new ArgumentException("Business name is required", nameof(businessName));
+    [Column("business_type")]
+    [StringLength(80)]
+    public string? BusinessType { get; set; }
 
-        UserId = userId;
-        EmployerLegalType = legalType;
-        BusinessName = businessName;
-        BusinessLocation = businessLocation ?? throw new ArgumentNullException(nameof(businessLocation));
-        AddressText = addressText;
-    }
+    [Column("business_phone")]
+    [StringLength(30)]
+    public string? BusinessPhone { get; set; }
 
-    public void UpdateBusinessInfo(string businessName, string? businessType, string? businessPhone, string? businessEmail)
-    {
-        if (string.IsNullOrWhiteSpace(businessName))
-            throw new ArgumentException("Business name is required", nameof(businessName));
+    [Column("business_email")]
+    [StringLength(255)]
+    public string? BusinessEmail { get; set; }
 
-        BusinessName = businessName;
-        BusinessType = businessType;
-        BusinessPhone = businessPhone;
-        BusinessEmail = businessEmail;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("tax_code_hash")]
+    [StringLength(64)]
+    public string? TaxCodeHash { get; set; }
 
-    public void SetTaxCode(string taxCodeHash, string taxCodeMasked)
-    {
-        TaxCodeHash = taxCodeHash;
-        TaxCodeMasked = taxCodeMasked;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("tax_code_masked")]
+    [StringLength(30)]
+    public string? TaxCodeMasked { get; set; }
 
-    public void ApproveVerification(long verifiedBy)
-    {
-        VerificationStatus = VerificationStatus.APPROVED;
-        VerifiedBadge = true;
-        VerifiedAt = DateTime.UtcNow;
-        VerifiedBy = verifiedBy;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("business_reg_no_hash")]
+    [StringLength(64)]
+    public string? BusinessRegNoHash { get; set; }
 
-    public void RejectVerification(long verifiedBy)
-    {
-        VerificationStatus = VerificationStatus.REJECTED;
-        VerifiedBadge = false;
-        VerifiedBy = verifiedBy;
-        UpdatedAt = DateTime.UtcNow;
-    }
+    [Column("business_reg_no_masked")]
+    [StringLength(30)]
+    public string? BusinessRegNoMasked { get; set; }
+
+    [Column("address_text")]
+    [StringLength(255)]
+    public string AddressText { get; set; } = null!;
+
+    [Column("verification_status")]
+    [StringLength(20)]
+    public string VerificationStatus { get; set; } = null!;
+
+    [Column("verified_badge")]
+    public bool VerifiedBadge { get; set; }
+
+    [Column("verified_at", TypeName = "datetime")]
+    public DateTime? VerifiedAt { get; set; }
+
+    [Column("verified_by")]
+    public ulong? VerifiedBy { get; set; }
+
+    [Column("created_at", TypeName = "datetime")]
+    public DateTime CreatedAt { get; set; }
+
+    [Column("updated_at", TypeName = "datetime")]
+    public DateTime UpdatedAt { get; set; }
+
+    [ForeignKey("UserId")]
+    [InverseProperty("EmployerProfileUser")]
+    public virtual User User { get; set; } = null!;
+
+    [ForeignKey("VerifiedBy")]
+    [InverseProperty("EmployerProfileVerifiedByNavigations")]
+    public virtual User? VerifiedByNavigation { get; set; }
 }
-

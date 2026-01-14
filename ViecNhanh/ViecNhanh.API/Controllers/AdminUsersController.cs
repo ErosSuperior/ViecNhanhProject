@@ -1,0 +1,216 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ViecNhanh.API.ViewModels.Admin;
+using ViecNhanh.Infrastructure.Persistence;
+
+namespace ViecNhanh.API.Controllers
+{
+    [Authorize(Roles = "ADMIN")]
+    public class AdminUsersController : Controller
+    {
+        private readonly AppDbContext _context;
+
+        public AdminUsersController(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Index(string? search, string? role, string? status, int page = 1, int pageSize = 20)
+        {
+            var query = _context.Users.AsQueryable();
+
+            // Apply search
+            if (!string.IsNullOrEmpty(search))
+            {
+                query = query.Where(u => u.Email.Contains(search) || 
+                                        (u.DisplayName != null && u.DisplayName.Contains(search)));
+            }
+
+            // Apply role filter
+            if (!string.IsNullOrEmpty(role) && role != "ALL")
+            {
+                query = query.Where(u => u.Role == role);
+            }
+
+            // Apply status filter
+            if (!string.IsNullOrEmpty(status) && status != "ALL")
+            {
+                query = query.Where(u => u.Status == status);
+            }
+
+            var totalRecords = await _context.Users.CountAsync();
+            var filteredRecords = await query.CountAsync();
+
+            var users = await query
+                .Include(u => u.TrustScoreCache)
+                .OrderByDescending(u => u.CreatedAt)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            var userList = users.Select(u => new UserListItemViewModel
+            {
+                Id = u.Id,
+                DisplayName = u.DisplayName ?? "",
+                Email = u.Email,
+                Phone = u.Phone,
+                Role = u.Role,
+                Status = u.Status,
+                VerifiedBadge = u.VerifiedBadge,
+                TrustScore = u.TrustScoreCache?.TrustScore,
+                CreatedAt = u.CreatedAt
+            }).ToList();
+
+            var viewModel = new UserManagementViewModel
+            {
+                Users = userList,
+                TotalRecords = totalRecords,
+                FilteredRecords = filteredRecords
+            };
+
+            return View("Admin/UserManagement", viewModel);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> Details(ulong id)
+        {
+            var user = await _context.Users
+                .Include(u => u.TrustScoreCache)
+                .FirstOrDefaultAsync(u => u.Id == id);
+
+            if (user == null)
+                return NotFound();
+
+            // Count stats based on role
+            var jobsPosted = user.Role == "EMPLOYER" 
+                ? await _context.Jobs.CountAsync(j => j.EmployerId == id)
+                : 0;
+                
+            var applicationsSubmitted = user.Role == "JOB_SEEKER"
+                ? await _context.Applications.CountAsync(a => a.SeekerId == id)
+                : 0;
+                
+            var reviewsGiven = await _context.Reviews.CountAsync(r => r.FromUserId == id);
+            var reviewsReceived = await _context.Reviews.CountAsync(r => r.ToUserId == id);
+            
+            var averageRating = reviewsReceived > 0
+                ? await _context.Reviews
+                    .Where(r => r.ToUserId == id)
+                    .AverageAsync(r => (decimal)r.Rating)
+                : 0;
+            
+            // Get recent activities (placeholder - would need activity tracking table)
+            var recentActivities = new List<UserActivity>();
+            
+            // Add user creation as first activity
+            recentActivities.Add(new UserActivity
+            {
+                Timestamp = user.CreatedAt,
+                Action = "USER_REGISTERED",
+                Description = "Đăng ký tài khoản"
+            });
+            
+            // Add recent jobs if employer
+            if (user.Role == "EMPLOYER")
+            {
+                var recentJobs = await _context.Jobs
+                    .Where(j => j.EmployerId == id)
+                    .OrderByDescending(j => j.CreatedAt)
+                    .Take(5)
+                    .Select(j => new UserActivity
+                    {
+                        Timestamp = j.CreatedAt,
+                        Action = "JOB_POSTED",
+                        Description = $"Đăng tin: {j.Title}"
+                    })
+                    .ToListAsync();
+                recentActivities.AddRange(recentJobs);
+            }
+            
+            // Add recent applications if job seeker
+            if (user.Role == "JOB_SEEKER")
+            {
+                var recentApplications = await _context.Applications
+                    .Include(a => a.Job)
+                    .Where(a => a.SeekerId == id)
+                    .OrderByDescending(a => a.AppliedAt)
+                    .Take(5)
+                    .Select(a => new UserActivity
+                    {
+                        Timestamp = a.AppliedAt,
+                        Action = "APPLICATION_SUBMITTED",
+                        Description = $"Ứng tuyển: {a.Job.Title}"
+                    })
+                    .ToListAsync();
+                recentActivities.AddRange(recentApplications);
+            }
+            
+            recentActivities = recentActivities
+                .OrderByDescending(a => a.Timestamp)
+                .Take(10)
+                .ToList();
+
+            var viewModel = new UserDetailViewModel
+            {
+                UserId = user.Id,
+                DisplayName = user.DisplayName ?? "",
+                Email = user.Email,
+                Phone = user.Phone,
+                Role = user.Role,
+                Status = user.Status,
+                VerifiedBadge = user.VerifiedBadge,
+                TrustScore = user.TrustScoreCache != null ? (int?)user.TrustScoreCache.TrustScore : null,
+                CreatedAt = user.CreatedAt,
+                UpdatedAt = user.UpdatedAt,
+                JobsPosted = jobsPosted,
+                ApplicationsSubmitted = applicationsSubmitted,
+                ReviewsGiven = reviewsGiven,
+                ReviewsReceived = reviewsReceived,
+                AverageRating = averageRating,
+                RecentActivities = recentActivities,
+                ReportsFiledByUser = 0, // TODO: Count from Reports table
+                ReportsAgainstUser = 0  // TODO: Count from Reports table
+            };
+
+            return View("Admin/UserDetail", viewModel);
+        }
+
+        [HttpPost("{id}/Suspend")]
+        public async Task<IActionResult> SuspendUser(ulong id)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null)
+                return NotFound();
+
+            user.Status = "SUSPENDED";
+            user.UpdatedAt = DateTime.UtcNow;
+
+            // TODO: Create audit log
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Đã tạm ngưng người dùng";
+            return Json(new { success = true });
+        }
+
+        [HttpPost("{id}/Activate")]
+        public async Task<IActionResult> ActivateUser(ulong id)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null)
+                return NotFound();
+
+            user.Status = "ACTIVE";
+            user.UpdatedAt = DateTime.UtcNow;
+
+            // TODO: Create audit log
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Đã kích hoạt người dùng";
+            return Json(new { success = true });
+        }
+    }
+}
