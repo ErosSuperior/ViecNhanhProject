@@ -279,7 +279,6 @@ C:\Users\baluc\OneDrive\Desktop\ViecNhanhProject\ViecNhanh\ViecNhanh.API\obj\Deb
 C:\Users\baluc\OneDrive\Desktop\ViecNhanhProject\ViecNhanh\ViecNhanh.API\obj\Debug\net8.0\staticwebassets.development.json
 C:\Users\baluc\OneDrive\Desktop\ViecNhanhProject\ViecNhanh\ViecNhanh.API\obj\Debug\net8.0\staticwebassets.build.endpoints.json
 C:\Users\baluc\OneDrive\Desktop\ViecNhanhProject\ViecNhanh\ViecNhanh.API\obj\Debug\net8.0\swae.build.ex.cache
-C:\Users\baluc\OneDrive\Desktop\ViecNhanhProject\ViecNhanh\ViecNhanh.API\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
 C:\Users\baluc\OneDrive\Desktop\ViecNhanhProject\ViecNhanh\ViecNhanh.API\obj\Debug\net8.0\ViecNhan.201F88EC.Up2Date
 C:\Users\baluc\OneDrive\Desktop\ViecNhanhProject\ViecNhanh\ViecNhanh.API\obj\Debug\net8.0\ViecNhanh.API.dll
 C:\Users\baluc\OneDrive\Desktop\ViecNhanhProject\ViecNhanh\ViecNhanh.API\obj\Debug\net8.0\refint\ViecNhanh.API.dll

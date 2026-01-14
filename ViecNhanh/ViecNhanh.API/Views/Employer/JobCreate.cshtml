@@ -4,275 +4,6 @@
     Layout = "_Layout";
 }
 
-<div class="container py-4">
-    <h1 class="h3 mb-4">Đăng việc làm mới</h1>
-
-    <!-- Progress Indicator -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center">
-                @for (int i = 1; i <= 7; i++)
-                {
-                    <div class="d-flex flex-column align-items-center" style="flex: 1;">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center mb-2 step-indicator" 
-                             data-step="@i"
-                             style="width: 40px; height: 40px; background-color: #e9ecef; color: #6c757d;">
-                            @i
-                        </div>
-                        <small class="text-center step-label text-muted" style="font-size: 0.75rem;">
-                            @(i switch {
-                                1 => "Thông tin cơ bản",
-                                2 => "Lương thưởng",
-                                3 => "Lịch làm việc",
-                                4 => "Yêu cầu",
-                                5 => "Địa điểm",
-                                6 => "Hình ảnh",
-                                7 => "Tùy chọn",
-                                _ => $"Bước {i}"
-                            })
-                        </small>
-                    </div>
-                    @if (i < 7)
-                    {
-                        <div class="flex-grow-1 mx-2">
-                            <hr class="step-connector" style="border-color: #e9ecef;" />
-                        </div>
-                    }
-                }
-            </div>
-        </div>
-    </div>
-
-    <form asp-action="Create" method="post" id="postJobForm" enctype="multipart/form-data">
-        @Html.AntiForgeryToken()
-        
-        <!-- Step 1: Basic Info -->
-        <div class="form-step card mb-4" data-step="1">
-            <div class="card-body">
-                <h5 class="card-title mb-4">Thông tin cơ bản</h5>
-                
-                <div class="mb-3">
-                    <label asp-for="Title" class="form-label"></label>
-                    <input asp-for="Title" class="form-control" placeholder="VD: Tuyển nhân viên phục vụ part-time" />
-                    <span asp-validation-for="Title" class="text-danger"></span>
-                </div>
-                
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label asp-for="CategoryId" class="form-label"></label>
-                        <select asp-for="CategoryId" class="form-select">
-                            <option value="">Chọn danh mục...</option>
-                            @foreach (var category in Model.Categories)
-                            {
-                                <option value="@category.Id">@category.Name</option>
-                            }
-                        </select>
-                        <span asp-validation-for="CategoryId" class="text-danger"></span>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label asp-for="JobType" class="form-label"></label>
-                        <select asp-for="JobType" class="form-select">
-                            <option value="">Chọn loại việc...</option>
-                            <option value="FULL_TIME">Toàn thời gian</option>
-                            <option value="PART_TIME">Bán thời gian</option>
-                            <option value="CONTRACT">Hợp đồng</option>
-                            <option value="FREELANCE">Freelance</option>
-                        </select>
-                        <span asp-validation-for="JobType" class="text-danger"></span>
-                    </div>
-                </div>
-                
-                <div class="mb-3">
-                    <label asp-for="Description" class="form-label"></label>
-                    <textarea asp-for="Description" class="form-control" rows="6" 
-                              placeholder="Mô tả chi tiết về công việc, yêu cầu, quyền lợi..."></textarea>
-                    <span asp-validation-for="Description" class="text-danger"></span>
-                    <small class="text-muted">Tối thiểu 100 ký tự</small>
-                </div>
-            </div>
-        </div>
-
-        <!-- Step 2: Compensation -->
-        <div class="form-step card mb-4" data-step="2" style="display: none;">
-            <div class="card-body">
-                <h5 class="card-title mb-4">Lương thưởng</h5>
-                
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label asp-for="SalaryMin" class="form-label"></label>
-                        <div class="input-group">
-                            <input asp-for="SalaryMin" type="number" class="form-control" placeholder="0" />
-                            <span class="input-group-text">VND</span>
-                        </div>
-                        <span asp-validation-for="SalaryMin" class="text-danger"></span>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label asp-for="SalaryMax" class="form-label"></label>
-                        <div class="input-group">
-                            <input asp-for="SalaryMax" type="number" class="form-control" placeholder="0" />
-                            <span class="input-group-text">VND</span>
-                        </div>
-                        <span asp-validation-for="SalaryMax" class="text-danger"></span>
-                    </div>
-                </div>
-                
-                <div class="alert alert-info mt-3">
-                    <i class="bi bi-info-circle"></i> 
-                    <strong>Lưu ý:</strong> Để trống nếu lương thỏa thuận. Có thể chỉ nhập lương tối thiểu hoặc tối đa.
-                </div>
-            </div>
-        </div>
-
-        <!-- Step 3: Schedule -->
-        <div class="form-step card mb-4" data-step="3" style="display: none;">
-            <div class="card-body">
-                <h5 class="card-title mb-4">Lịch làm việc</h5>
-                
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label asp-for="ShiftStart" class="form-label"></label>
-                        <input asp-for="ShiftStart" type="datetime-local" class="form-control" />
-                        <span asp-validation-for="ShiftStart" class="text-danger"></span>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label asp-for="ShiftEnd" class="form-label"></label>
-                        <input asp-for="ShiftEnd" type="datetime-local" class="form-control" />
-                        <span asp-validation-for="ShiftEnd" class="text-danger"></span>
-                    </div>
-                </div>
-                
-                <div class="alert alert-info mt-3">
-                    <i class="bi bi-info-circle"></i> 
-                    Có thể để trống nếu linh hoạt theo thỏa thuận.
-                </div>
-            </div>
-        </div>
-
-        <!-- Step 4: Requirements -->
-        <div class="form-step card mb-4" data-step="4" style="display: none;">
-            <div class="card-body">
-                <h5 class="card-title mb-4">Yêu cầu</h5>
-                
-                <div class="mb-3">
-                    <label asp-for="PositionsAvailable" class="form-label"></label>
-                    <input asp-for="PositionsAvailable" type="number" min="1" max="100" class="form-control" />
-                    <span asp-validation-for="PositionsAvailable" class="text-danger"></span>
-                </div>
-                
-                <div class="mb-3">
-                    <label class="form-label">Kỹ năng yêu cầu</label>
-                    <select id="requiredSkills" class="form-select" multiple size="8">
-                        @foreach (var skill in Model.AvailableSkills)
-                        {
-                            <option value="@skill.Id">@skill.Name</option>
-                        }
-                    </select>
-                    <small class="text-muted">Giữ Ctrl/Cmd để chọn nhiều kỹ năng</small>
-                    <div id="selectedSkills" class="mt-2"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Step 5: Location -->
-        <div class="form-step card mb-4" data-step="5" style="display: none;">
-            <div class="card-body">
-                <h5 class="card-title mb-4">Địa điểm</h5>
-                
-                <div class="mb-3">
-                    <div class="form-check">
-                        <input asp-for="UseBusinessLocation" class="form-check-input" type="checkbox" id="useBusinessLocation" />
-                        <label class="form-check-label" for="useBusinessLocation">
-                            Sử dụng địa chỉ doanh nghiệp
-                        </label>
-                    </div>
-                </div>
-                
-                <div id="customLocationSection" style="display: none;">
-                    <div class="mb-3">
-                        <label asp-for="CustomAddress" class="form-label"></label>
-                        <input asp-for="CustomAddress" class="form-control" placeholder="Nhập địa chỉ..." />
-                        <span asp-validation-for="CustomAddress" class="text-danger"></span>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <div id="locationMap" style="height: 300px; border: 1px solid #dee2e6; border-radius: 0.375rem;"></div>
-                        <small class="text-muted">Kéo marker để chọn vị trí chính xác</small>
-                    </div>
-                    
-                    <input type="hidden" asp-for="Latitude" id="latitude" />
-                    <input type="hidden" asp-for="Longitude" id="longitude" />
-                </div>
-            </div>
-        </div>
-
-        <!-- Step 6: Media -->
-        <div class="form-step card mb-4" data-step="6" style="display: none;">
-            <div class="card-body">
-                <h5 class="card-title mb-4">Hình ảnh</h5>
-                
-                <div class="mb-3">
-                    <label asp-for="Photos" class="form-label"></label>
-                    <input asp-for="Photos" type="file" class="form-control" multiple accept="image/*" />
-                    <span asp-validation-for="Photos" class="text-danger"></span>
-                    <small class="text-muted">Tối đa 5 ảnh, mỗi ảnh tối đa 5MB (JPG, PNG, WEBP)</small>
-                </div>
-                
-                <div id="imagePreview" class="row g-3 mt-3"></div>
-            </div>
-        </div>
-
-        <!-- Step 7: Options -->
-        <div class="form-step card mb-4" data-step="7" style="display: none;">
-            <div class="card-body">
-                <h5 class="card-title mb-4">Tùy chọn</h5>
-                
-                <div class="mb-3">
-                    <div class="form-check">
-                        <input asp-for="IsFlashJob" class="form-check-input" type="checkbox" id="isFlashJob" />
-                        <label class="form-check-label" for="isFlashJob">
-                            Việc làm Flash (cần tuyển gấp)
-                        </label>
-                    </div>
-                    <small class="text-muted">Việc làm Flash sẽ được ưu tiên hiển thị</small>
-                </div>
-                
-                <div id="flashDeadlineSection" style="display: none;">
-                    <div class="mb-3">
-                        <label asp-for="FlashDeadlineAt" class="form-label"></label>
-                        <input asp-for="FlashDeadlineAt" type="datetime-local" class="form-control" />
-                        <span asp-validation-for="FlashDeadlineAt" class="text-danger"></span>
-                    </div>
-                </div>
-                
-                <div class="mb-3">
-                    <label asp-for="ExpiryDays" class="form-label"></label>
-                    <input asp-for="ExpiryDays" type="number" min="1" max="90" class="form-control" />
-                    <span asp-validation-for="ExpiryDays" class="text-danger"></span>
-                    <small class="text-muted">Số ngày việc làm sẽ tự động hết hạn (1-90 ngày)</small>
-                </div>
-            </div>
-        </div>
-
-        <!-- Navigation Buttons -->
-        <div class="d-flex justify-content-between">
-            <button type="button" class="btn btn-outline-secondary" id="btnPrev" style="display: none;">
-                <i class="bi bi-arrow-left"></i> Quay lại
-            </button>
-            <div class="ms-auto">
-                <button type="button" class="btn btn-primary" id="btnNext">
-                    Tiếp tục <i class="bi bi-arrow-right"></i>
-                </button>
-                <button type="submit" class="btn btn-success" id="btnSubmit" style="display: none;">
-                    <i class="bi bi-check-circle"></i> Đăng việc làm
-                </button>
-            </div>
-        </div>
-    </form>
-</div>
-
 @section Scripts {
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -282,67 +13,67 @@
         let map = null;
         let marker = null;
 
-        // Initialize step indicators
         function updateStepIndicators() {
-            $('.step-indicator').each(function() {
-                const step = parseInt($(this).data('step'));
+            document.querySelectorAll('.step-indicator').forEach(el => {
+                const step = parseInt(el.dataset.step);
+                const circle = el.querySelector('.step-circle');
+                const line = el.querySelector('.step-line');
+                
                 if (step < currentStep) {
-                    $(this).html('<i class="bi bi-check"></i>').removeClass('bg-secondary text-white').addClass('bg-success text-white');
+                    circle.className = 'step-circle bg-emerald-500 text-white';
+                    circle.innerHTML = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>';
+                    if (line) line.className = 'step-line bg-emerald-500';
                 } else if (step === currentStep) {
-                    $(this).removeClass('bg-secondary text-white').addClass('bg-primary text-white');
+                    circle.className = 'step-circle bg-accent text-white';
+                    circle.textContent = step;
+                    if (line) line.className = 'step-line bg-slate-200';
                 } else {
-                    $(this).html(step).removeClass('bg-primary text-white bg-success text-white').addClass('bg-secondary text-white');
-                }
-            });
-            
-            $('.step-connector').each(function(index) {
-                if (index + 1 < currentStep) {
-                    $(this).removeClass('border-secondary').addClass('border-success');
-                } else {
-                    $(this).removeClass('border-success').addClass('border-secondary');
+                    circle.className = 'step-circle bg-slate-200 text-slate-600';
+                    circle.textContent = step;
+                    if (line) line.className = 'step-line bg-slate-200';
                 }
             });
         }
 
-        // Show/hide steps
         function showStep(step) {
-            $('.form-step').hide();
-            $(`.form-step[data-step="${step}"]`).show();
+            document.querySelectorAll('.form-step').forEach(el => {
+                el.style.display = el.dataset.step == step ? 'block' : 'none';
+            });
             
-            $('#btnPrev').toggle(step > 1);
-            $('#btnNext').toggle(step < totalSteps);
-            $('#btnSubmit').toggle(step === totalSteps);
+            document.getElementById('btnPrev').style.display = step > 1 ? 'block' : 'none';
+            document.getElementById('btnNext').style.display = step < totalSteps ? 'block' : 'none';
+            document.getElementById('btnSubmit').style.display = step === totalSteps ? 'block' : 'none';
+            
+            if (step === 5 && !map) {
+                setTimeout(initMap, 100);
+            }
         }
 
-        // Validate current step
         function validateStep(step) {
-            const form = $('#postJobForm')[0];
-            const stepElement = $(`.form-step[data-step="${step}"]`);
-            
-            // Get all inputs in current step
-            const inputs = stepElement.find('input[required], select[required], textarea[required]');
+            const stepElement = document.querySelector(`.form-step[data-step="${step}"]`);
+            const inputs = stepElement.querySelectorAll('input[required], select[required], textarea[required]');
             let isValid = true;
             
-            inputs.each(function() {
-                if (!this.value.trim()) {
+            inputs.forEach(input => {
+                if (!input.value.trim()) {
                     isValid = false;
-                    $(this).addClass('is-invalid');
+                    input.classList.add('border-red-500');
                 } else {
-                    $(this).removeClass('is-invalid');
+                    input.classList.remove('border-red-500');
                 }
             });
             
-            // Special validations
             if (step === 1) {
-                if ($('#Description').val().length < 100) {
+                const desc = document.getElementById('Description');
+                if (desc.value.length < 100) {
                     isValid = false;
-                    $('#Description').addClass('is-invalid');
+                    desc.classList.add('border-red-500');
                 }
             }
             
             if (step === 2) {
-                const min = parseFloat($('#SalaryMin').val()) || 0;
-                const max = parseFloat($('#SalaryMax').val()) || 0;
+                const min = parseFloat(document.getElementById('SalaryMin').value) || 0;
+                const max = parseFloat(document.getElementById('SalaryMax').value) || 0;
                 if (min > 0 && max > 0 && min > max) {
                     isValid = false;
                     alert('Lương tối thiểu không được lớn hơn lương tối đa');
@@ -352,112 +83,432 @@
             return isValid;
         }
 
-        // Navigation
-        $('#btnNext').on('click', function() {
-            if (validateStep(currentStep)) {
-                currentStep++;
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('btnNext').addEventListener('click', function() {
+                if (validateStep(currentStep)) {
+                    currentStep++;
+                    updateStepIndicators();
+                    showStep(currentStep);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+
+            document.getElementById('btnPrev').addEventListener('click', function() {
+                currentStep--;
                 updateStepIndicators();
                 showStep(currentStep);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            document.getElementById('useBusinessLocation').addEventListener('change', function() {
+                document.getElementById('customLocationSection').style.display = this.checked ? 'none' : 'block';
+            });
+
+            document.getElementById('isFlashJob').addEventListener('change', function() {
+                document.getElementById('flashDeadlineSection').style.display = this.checked ? 'block' : 'none';
+            });
+
+            document.getElementById('Photos').addEventListener('change', function() {
+                const files = this.files;
+                const preview = document.getElementById('imagePreview');
+                preview.innerHTML = '';
                 
-                // Initialize map on step 5
-                if (currentStep === 5 && !map) {
-                    initMap();
-                }
-            }
-        });
-
-        $('#btnPrev').on('click', function() {
-            currentStep--;
-            updateStepIndicators();
-            showStep(currentStep);
-        });
-
-        // Use business location toggle
-        $('#useBusinessLocation').on('change', function() {
-            $('#customLocationSection').toggle(!this.checked);
-        });
-
-        // Flash job toggle
-        $('#isFlashJob').on('change', function() {
-            $('#flashDeadlineSection').toggle(this.checked);
-        });
-
-        // Image preview
-        $('#Photos').on('change', function() {
-            const files = this.files;
-            const preview = $('#imagePreview');
-            preview.empty();
-            
-            Array.from(files).slice(0, 5).forEach((file, index) => {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    preview.append(`
-                        <div class="col-md-3">
-                            <div class="card">
-                                <img src="${e.target.result}" class="card-img-top" style="height: 150px; object-fit: cover;" alt="Preview ${index + 1}" />
+                Array.from(files).slice(0, 5).forEach((file, index) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const div = document.createElement('div');
+                        div.className = 'relative group';
+                        div.innerHTML = `
+                            <img src="${e.target.result}" class="w-full h-32 object-cover rounded-lg" alt="Preview ${index + 1}" />
+                            <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
+                                <span class="text-white text-sm">Ảnh ${index + 1}</span>
                             </div>
-                        </div>
-                    `);
-                };
-                reader.readAsDataURL(file);
+                        `;
+                        preview.appendChild(div);
+                    };
+                    reader.readAsDataURL(file);
+                });
             });
+
+            document.getElementById('postJobForm').addEventListener('submit', function(e) {
+                if (!validateStep(currentStep)) {
+                    e.preventDefault();
+                    return false;
+                }
+                
+                const btn = document.getElementById('btnSubmit');
+                btn.disabled = true;
+                btn.innerHTML = '<svg class="animate-spin w-5 h-5 mr-2 inline" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Đang xử lý...';
+            });
+            
+            updateStepIndicators();
+            showStep(1);
         });
 
-        // Required skills
-        $('#requiredSkills').on('change', function() {
-            const selected = Array.from(this.selectedOptions).map(opt => ({
-                id: opt.value,
-                name: opt.text
-            }));
-            
-            const container = $('#selectedSkills');
-            container.empty();
-            
-            selected.forEach(skill => {
-                container.append(`
-                    <span class="badge bg-primary me-2 mb-2">
-                        ${skill.name} <i class="bi bi-x" data-skill-id="${skill.id}"></i>
-                    </span>
-                `);
-            });
-            
-            // Update hidden field
-            $('input[name="RequiredSkillIds"]').remove();
-            selected.forEach(skill => {
-                $('#postJobForm').append(`<input type="hidden" name="RequiredSkillIds" value="${skill.id}" />`);
-            });
-        });
-
-        // Initialize map
         function initMap() {
-            map = L.map('locationMap').setView([10.762622, 106.660172], 13); // Ho Chi Minh City
+            const mapEl = document.getElementById('locationMap');
+            if (!mapEl || map) return;
+            
+            map = L.map('locationMap').setView([10.762622, 106.660172], 13);
             
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap contributors'
+                attribution: '© OpenStreetMap'
             }).addTo(map);
             
             marker = L.marker([10.762622, 106.660172], { draggable: true }).addTo(map);
             
             marker.on('dragend', function() {
                 const latlng = marker.getLatLng();
-                $('#latitude').val(latlng.lat);
-                $('#longitude').val(latlng.lng);
+                document.getElementById('latitude').value = latlng.lat;
+                document.getElementById('longitude').value = latlng.lng;
             });
         }
-
-        // Form submission
-        $('#postJobForm').on('submit', function(e) {
-            if (!validateStep(currentStep)) {
-                e.preventDefault();
-                return false;
-            }
-            
-            // Show loading
-            $('#btnSubmit').prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Đang xử lý...');
-        });
-
-        // Initialize
-        updateStepIndicators();
-        showStep(1);
     </script>
 }
+
+<!-- Header -->
+<div class="bg-gradient-to-br from-primary via-accent to-sky-600 text-white rounded-xl p-8 mb-8 shadow-lg">
+    <h1 class="text-3xl font-bold mb-2 flex items-center gap-2">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        </svg>
+        Đăng việc làm mới
+    </h1>
+    <p class="text-sky-100">Điền thông tin để đăng tin tuyển dụng</p>
+</div>
+
+<!-- Progress Stepper -->
+<div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100 mb-8">
+    <div class="flex items-center justify-between">
+        @for (int i = 1; i <= 7; i++)
+        {
+            <div class="step-indicator flex-1 flex items-center" data-step="@i">
+                <div class="flex flex-col items-center w-full">
+                    <div class="step-circle w-12 h-12 rounded-full flex items-center justify-center font-bold mb-2 transition-all duration-300 @(i == 1 ? "bg-accent text-white" : "bg-slate-200 text-slate-600")">
+                        @i
+                    </div>
+                    <span class="text-xs text-center text-slate-600 px-1">
+                        @(i switch {
+                            1 => "Cơ bản",
+                            2 => "Lương",
+                            3 => "Lịch",
+                            4 => "Yêu cầu",
+                            5 => "Địa điểm",
+                            6 => "Hình ảnh",
+                            7 => "Tùy chọn",
+                            _ => $"Bước {i}"
+                        })
+                    </span>
+                </div>
+                @if (i < 7)
+                {
+                    <div class="step-line h-1 bg-slate-200 flex-1 mx-2 rounded transition-all duration-300"></div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<form asp-action="Create" method="post" id="postJobForm" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    
+    <!-- Step 1: Basic Info -->
+    <div class="form-step" data-step="1">
+        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+            <h5 class="text-xl font-semibold text-slate-900 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Thông tin cơ bản
+            </h5>
+            
+            <div class="space-y-6">
+                <div>
+                    <label asp-for="Title" class="block text-sm font-medium text-slate-700 mb-2">Tiêu đề công việc *</label>
+                    <input asp-for="Title" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all" placeholder="VD: Tuyển nhân viên phục vụ part-time" />
+                    <span asp-validation-for="Title" class="text-red-600 text-sm"></span>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label asp-for="CategoryId" class="block text-sm font-medium text-slate-700 mb-2">Danh mục *</label>
+                        <select asp-for="CategoryId" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all">
+                            <option value="">Chọn danh mục...</option>
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category.Id">@category.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-red-600 text-sm"></span>
+                    </div>
+                    
+                    <div>
+                        <label asp-for="JobType" class="block text-sm font-medium text-slate-700 mb-2">Loại công việc *</label>
+                        <select asp-for="JobType" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all">
+                            <option value="">Chọn loại việc...</option>
+                            <option value="FULL_TIME">Toàn thời gian</option>
+                            <option value="PART_TIME">Bán thời gian</option>
+                            <option value="CONTRACT">Hợp đồng</option>
+                            <option value="FREELANCE">Freelance</option>
+                        </select>
+                        <span asp-validation-for="JobType" class="text-red-600 text-sm"></span>
+                    </div>
+                </div>
+                
+                <div>
+                    <label asp-for="Description" class="block text-sm font-medium text-slate-700 mb-2">Mô tả công việc *</label>
+                    <textarea asp-for="Description" id="Description" rows="8" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all" placeholder="Mô tả chi tiết về công việc, yêu cầu, quyền lợi..."></textarea>
+                    <span asp-validation-for="Description" class="text-red-600 text-sm"></span>
+                    <p class="text-sm text-slate-500 mt-1">Tối thiểu 100 ký tự</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2: Compensation -->
+    <div class="form-step" data-step="2" style="display: none;">
+        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+            <h5 class="text-xl font-semibold text-slate-900 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Lương thưởng
+            </h5>
+            
+            <div class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label asp-for="SalaryMin" class="block text-sm font-medium text-slate-700 mb-2">Lương tối thiểu</label>
+                        <div class="relative">
+                            <input asp-for="SalaryMin" id="SalaryMin" type="number" class="w-full px-4 py-3 pr-16 border border-slate-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all" placeholder="0" />
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 font-medium">VND</span>
+                        </div>
+                        <span asp-validation-for="SalaryMin" class="text-red-600 text-sm"></span>
+                    </div>
+                    
+                    <div>
+                        <label asp-for="SalaryMax" class="block text-sm font-medium text-slate-700 mb-2">Lương tối đa</label>
+                        <div class="relative">
+                            <input asp-for="SalaryMax" id="SalaryMax" type="number" class="w-full px-4 py-3 pr-16 border border-slate-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all" placeholder="0" />
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 font-medium">VND</span>
+                        </div>
+                        <span asp-validation-for="SalaryMax" class="text-red-600 text-sm"></span>
+                    </div>
+                </div>
+                
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div class="flex gap-3">
+                        <svg class="w-5 h-5 text-blue-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                        </svg>
+                        <div>
+                            <p class="font-medium text-blue-900 mb-1">Lưu ý về lương</p>
+                            <p class="text-sm text-blue-800">Để trống nếu lương thỏa thuận. Có thể chỉ nhập lương tối thiểu hoặc tối đa.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 3: Schedule -->
+    <div class="form-step" data-step="3" style="display: none;">
+        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+            <h5 class="text-xl font-semibold text-slate-900 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                Lịch làm việc
+            </h5>
+            
+            <div class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label asp-for="ShiftStart" class="block text-sm font-medium text-slate-700 mb-2">Bắt đầu ca làm</label>
+                        <input asp-for="ShiftStart" type="datetime-local" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all" />
+                        <span asp-validation-for="ShiftStart" class="text-red-600 text-sm"></span>
+                    </div>
+                    
+                    <div>
+                        <label asp-for="ShiftEnd" class="block text-sm font-medium text-slate-700 mb-2">Kết thúc ca làm</label>
+                        <input asp-for="ShiftEnd" type="datetime-local" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all" />
+                        <span asp-validation-for="ShiftEnd" class="text-red-600 text-sm"></span>
+                    </div>
+                </div>
+                
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                    <div class="flex gap-3">
+                        <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                        </svg>
+                        <p class="text-sm text-amber-800">Có thể để trống nếu lịch làm việc linh hoạt theo thỏa thuận.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 4: Requirements -->
+    <div class="form-step" data-step="4" style="display: none;">
+        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+            <h5 class="text-xl font-semibold text-slate-900 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                </svg>
+                Yêu cầu công việc
+            </h5>
+            
+            <div class="space-y-6">
+                <div>
+                    <label asp-for="PositionsAvailable" class="block text-sm font-medium text-slate-700 mb-2">Số lượng tuyển dụng *</label>
+                    <input asp-for="PositionsAvailable" type="number" min="1" max="100" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all" />
+                    <span asp-validation-for="PositionsAvailable" class="text-red-600 text-sm"></span>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Kỹ năng yêu cầu</label>
+                    <select id="requiredSkills" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all" multiple size="8">
+                        @foreach (var skill in Model.AvailableSkills)
+                        {
+                            <option value="@skill.Id">@skill.Name</option>
+                        }
+                    </select>
+                    <p class="text-sm text-slate-500 mt-1">Giữ Ctrl/Cmd để chọn nhiều kỹ năng</p>
+                    <div id="selectedSkills" class="flex flex-wrap gap-2 mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 5: Location -->
+    <div class="form-step" data-step="5" style="display: none;">
+        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+            <h5 class="text-xl font-semibold text-slate-900 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                Địa điểm làm việc
+            </h5>
+            
+            <div class="space-y-6">
+                <div class="flex items-center gap-3 p-4 bg-slate-50 rounded-lg">
+                    <input asp-for="UseBusinessLocation" id="useBusinessLocation" class="w-5 h-5 text-accent focus:ring-2 focus:ring-accent rounded" type="checkbox" />
+                    <label for="useBusinessLocation" class="text-sm font-medium text-slate-700 cursor-pointer">
+                        Sử dụng địa chỉ doanh nghiệp
+                    </label>
+                </div>
+                
+                <div id="customLocationSection" style="display: none;">
+                    <div class="mb-4">
+                        <label asp-for="CustomAddress" class="block text-sm font-medium text-slate-700 mb-2">Địa chỉ tùy chỉnh</label>
+                        <input asp-for="CustomAddress" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all" placeholder="Nhập địa chỉ..." />
+                        <span asp-validation-for="CustomAddress" class="text-red-600 text-sm"></span>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Chọn vị trí trên bản đồ</label>
+                        <div id="locationMap" class="w-full h-80 border border-slate-300 rounded-lg"></div>
+                        <p class="text-sm text-slate-500 mt-2">Kéo marker để chọn vị trí chính xác</p>
+                    </div>
+                    
+                    <input type="hidden" asp-for="Latitude" id="latitude" />
+                    <input type="hidden" asp-for="Longitude" id="longitude" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 6: Media -->
+    <div class="form-step" data-step="6" style="display: none;">
+        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+            <h5 class="text-xl font-semibold text-slate-900 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                Hình ảnh minh họa
+            </h5>
+            
+            <div class="space-y-6">
+                <div>
+                    <label asp-for="Photos" class="block text-sm font-medium text-slate-700 mb-2">Tải lên hình ảnh</label>
+                    <div class="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center hover:border-accent transition-colors cursor-pointer">
+                        <input asp-for="Photos" id="Photos" type="file" class="hidden" multiple accept="image/*" />
+                        <label for="Photos" class="cursor-pointer">
+                            <svg class="w-12 h-12 text-slate-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                            </svg>
+                            <p class="text-slate-700 font-medium mb-1">Click để chọn ảnh</p>
+                            <p class="text-sm text-slate-500">Tối đa 5 ảnh, mỗi ảnh tối đa 5MB (JPG, PNG, WEBP)</p>
+                        </label>
+                    </div>
+                    <span asp-validation-for="Photos" class="text-red-600 text-sm"></span>
+                </div>
+                
+                <div id="imagePreview" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 7: Options -->
+    <div class="form-step" data-step="7" style="display: none;">
+        <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+            <h5 class="text-xl font-semibold text-slate-900 mb-6 flex items-center gap-2">
+                <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                Tùy chọn nâng cao
+            </h5>
+            
+            <div class="space-y-6">
+                <div class="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                    <div class="flex items-start gap-3">
+                        <input asp-for="IsFlashJob" id="isFlashJob" class="w-5 h-5 text-amber-600 focus:ring-2 focus:ring-amber-500 rounded mt-1" type="checkbox" />
+                        <div class="flex-1">
+                            <label for="isFlashJob" class="font-medium text-amber-900 cursor-pointer">Việc làm Flash (cần tuyển gấp)</label>
+                            <p class="text-sm text-amber-800 mt-1">Việc làm Flash sẽ được ưu tiên hiển thị và có biểu tượng đặc biệt</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="flashDeadlineSection" style="display: none;">
+                    <label asp-for="FlashDeadlineAt" class="block text-sm font-medium text-slate-700 mb-2">Hạn chót tuyển dụng Flash</label>
+                    <input asp-for="FlashDeadlineAt" type="datetime-local" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all" />
+                    <span asp-validation-for="FlashDeadlineAt" class="text-red-600 text-sm"></span>
+                </div>
+                
+                <div>
+                    <label asp-for="ExpiryDays" class="block text-sm font-medium text-slate-700 mb-2">Thời hạn đăng tin (ngày)</label>
+                    <input asp-for="ExpiryDays" type="number" min="1" max="90" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all" />
+                    <span asp-validation-for="ExpiryDays" class="text-red-600 text-sm"></span>
+                    <p class="text-sm text-slate-500 mt-1">Tin đăng sẽ tự động hết hạn sau số ngày này (1-90 ngày)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="flex justify-between items-center mt-8">
+        <button type="button" class="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-medium transition-colors duration-200 flex items-center gap-2" id="btnPrev" style="display: none;">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Quay lại
+        </button>
+        <div class="flex gap-3 ml-auto">
+            <button type="button" class="px-6 py-3 bg-accent hover:bg-accent/90 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2 shadow-sm hover:shadow-md" id="btnNext">
+                Tiếp tục
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+            <button type="submit" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2 shadow-sm hover:shadow-md" id="btnSubmit" style="display: none;">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                Đăng việc làm
+            </button>
+        </div>
+    </div>
+</form>

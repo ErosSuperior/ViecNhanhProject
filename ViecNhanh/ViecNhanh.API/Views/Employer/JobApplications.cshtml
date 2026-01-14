@@ -4,64 +4,73 @@
     Layout = "_Layout";
 }
 
-<div class="container-fluid py-4">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1 class="h3 mb-1">@Model.JobTitle</h1>
-            <p class="text-muted mb-0">Quản lý ứng tuyển</p>
+<div class="min-h-screen bg-background py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+            <div>
+                <h1 class="text-3xl font-bold font-heading text-primary mb-2">@Model.JobTitle</h1>
+                <p class="text-secondary">Quản lý ứng tuyển</p>
+            </div>
+            <a asp-action="Index" 
+               class="inline-flex items-center px-4 py-2 bg-white text-secondary border border-border rounded-lg hover:bg-accent/5 hover:border-accent/30 transition-colors duration-200 font-medium cursor-pointer">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Quay lại
+            </a>
         </div>
-        <a asp-action="Index" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Quay lại
-        </a>
-    </div>
 
-    <!-- Status Tabs -->
-    <ul class="nav nav-tabs mb-4" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == null || Model.CurrentStatus == "ALL" ? "active" : "")" 
-                    onclick="filterApplications('ALL')">
-                Tất cả <span class="badge bg-secondary">@Model.Applicants.Count</span>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == "PENDING" ? "active" : "")" 
-                    onclick="filterApplications('PENDING')">
-                Chờ duyệt <span class="badge bg-warning">@(Model.StatusCounts.GetValueOrDefault("PENDING", 0))</span>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == "ACCEPTED" ? "active" : "")" 
-                    onclick="filterApplications('ACCEPTED')">
-                Đã chấp nhận <span class="badge bg-success">@(Model.StatusCounts.GetValueOrDefault("ACCEPTED", 0))</span>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == "REJECTED" ? "active" : "")" 
-                    onclick="filterApplications('REJECTED')">
-                Đã từ chối <span class="badge bg-danger">@(Model.StatusCounts.GetValueOrDefault("REJECTED", 0))</span>
-            </button>
-        </li>
-    </ul>
+        <!-- Status Tabs -->
+        <div class="bg-white rounded-xl shadow-sm p-1 mb-6 border border-border overflow-x-auto">
+            <div class="flex space-x-1 min-w-max">
+                <button onclick="filterApplications('ALL')" 
+                        class="tab-button px-4 py-3 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == null || Model.CurrentStatus == "ALL" ? "bg-accent text-white" : "text-secondary hover:bg-accent/5")">
+                    Tất cả
+                    <span class="inline-flex items-center ml-2 px-2 py-0.5 rounded-full text-xs @(Model.CurrentStatus == null || Model.CurrentStatus == "ALL" ? "bg-white/20" : "bg-gray-100")">
+                        @Model.Applicants.Count
+                    </span>
+                </button>
+                <button onclick="filterApplications('PENDING')" 
+                        class="tab-button px-4 py-3 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == "PENDING" ? "bg-accent text-white" : "text-secondary hover:bg-accent/5")">
+                    Chờ duyệt
+                    <span class="inline-flex items-center ml-2 px-2 py-0.5 rounded-full text-xs @(Model.CurrentStatus == "PENDING" ? "bg-white/20" : "bg-amber-100 text-amber-800")">
+                        @(Model.StatusCounts.GetValueOrDefault("PENDING", 0))
+                    </span>
+                </button>
+                <button onclick="filterApplications('ACCEPTED')" 
+                        class="tab-button px-4 py-3 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == "ACCEPTED" ? "bg-accent text-white" : "text-secondary hover:bg-accent/5")">
+                    Đã chấp nhận
+                    <span class="inline-flex items-center ml-2 px-2 py-0.5 rounded-full text-xs @(Model.CurrentStatus == "ACCEPTED" ? "bg-white/20" : "bg-green-100 text-green-800")">
+                        @(Model.StatusCounts.GetValueOrDefault("ACCEPTED", 0))
+                    </span>
+                </button>
+                <button onclick="filterApplications('REJECTED')" 
+                        class="tab-button px-4 py-3 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == "REJECTED" ? "bg-accent text-white" : "text-secondary hover:bg-accent/5")">
+                    Đã từ chối
+                    <span class="inline-flex items-center ml-2 px-2 py-0.5 rounded-full text-xs @(Model.CurrentStatus == "REJECTED" ? "bg-white/20" : "bg-red-100 text-red-800")">
+                        @(Model.StatusCounts.GetValueOrDefault("REJECTED", 0))
+                    </span>
+                </button>
+            </div>
+        </div>
 
-    <!-- Applicants List -->
-    @if (Model.Applicants.Any())
-    {
-        <div class="row g-4">
-            @foreach (var applicant in Model.Applicants)
-            {
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <!-- Header -->
-                            <div class="d-flex align-items-start mb-3">
+        <!-- Applicants Grid -->
+        @if (Model.Applicants.Any())
+        {
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach (var applicant in Model.Applicants)
+                {
+                    <div class="bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-200 border border-border overflow-hidden">
+                        <div class="p-6">
+                            <!-- Header with Avatar -->
+                            <div class="flex items-start gap-4 mb-4">
                                 <img src="@(applicant.SeekerAvatar ?? "/images/default-avatar.png")" 
-                                     class="rounded-circle me-3" 
-                                     style="width: 50px; height: 50px; object-fit: cover;" 
+                                     class="w-14 h-14 rounded-full object-cover border-2 border-border" 
                                      alt="@applicant.SeekerName" />
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">@applicant.SeekerName</h6>
-                                    <div class="d-flex align-items-center gap-2">
+                                <div class="flex-1 min-w-0">
+                                    <h6 class="font-semibold text-lg text-primary mb-1 truncate">@applicant.SeekerName</h6>
+                                    <div class="flex flex-wrap items-center gap-2">
                                         @if (applicant.IsVerified)
                                         {
                                             @await Html.PartialAsync("_VerifiedBadge")
@@ -74,30 +83,34 @@
                                 </div>
                             </div>
 
-                            <!-- Skill Match -->
-                            <div class="mb-3">
-                                <div class="d-flex justify-content-between small mb-1">
-                                    <span>Khớp kỹ năng</span>
-                                    <strong>@applicant.SkillMatchPercentage%</strong>
+                            <!-- Skill Match Progress -->
+                            <div class="mb-4">
+                                <div class="flex justify-between items-center text-sm mb-2">
+                                    <span class="text-secondary">Khớp kỹ năng</span>
+                                    <strong class="text-primary font-semibold">@applicant.SkillMatchPercentage%</strong>
                                 </div>
-                                <div class="progress" style="height: 8px;">
-                                    <div class="progress-bar @(applicant.SkillMatchPercentage >= 70 ? "bg-success" : applicant.SkillMatchPercentage >= 40 ? "bg-warning" : "bg-danger")" 
-                                         role="progressbar" 
-                                         style="width: @applicant.SkillMatchPercentage%">
-                                    </div>
+                                <div class="relative w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
+                                    <div class="absolute top-0 left-0 h-full rounded-full transition-all duration-500 @(applicant.SkillMatchPercentage >= 70 ? "bg-green-500" : applicant.SkillMatchPercentage >= 40 ? "bg-amber-500" : "bg-red-500")"
+                                         style="width: @applicant.SkillMatchPercentage%"></div>
                                 </div>
                             </div>
 
                             <!-- Skills -->
                             @if (applicant.Skills.Any())
                             {
-                                <div class="mb-3">
-                                    <small class="text-muted d-block mb-1">Kỹ năng:</small>
-                                    <div>
+                                <div class="mb-4">
+                                    <small class="text-secondary font-medium block mb-2">Kỹ năng:</small>
+                                    <div class="flex flex-wrap gap-1.5">
                                         @foreach (var skill in applicant.Skills)
                                         {
                                             var isMatching = applicant.MatchingSkills.Any(ms => ms.Id == skill.Id);
-                                            <span class="badge @(isMatching ? "bg-success" : "bg-secondary") me-1 mb-1">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @(isMatching ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-700")">
+                                                @if (isMatching)
+                                                {
+                                                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                                    </svg>
+                                                }
                                                 @skill.Name
                                             </span>
                                         }
@@ -108,184 +121,158 @@
                             <!-- Application Note -->
                             @if (!string.IsNullOrEmpty(applicant.SeekerNote))
                             {
-                                <div class="mb-3">
-                                    <small class="text-muted d-block mb-1">Ghi chú ứng tuyển:</small>
-                                    <p class="small mb-0">@applicant.SeekerNote</p>
+                                <div class="mb-4 p-3 bg-gray-50 rounded-lg border border-border">
+                                    <small class="text-secondary font-medium block mb-1">Ghi chú ứng tuyển:</small>
+                                    <p class="text-sm text-primary">@applicant.SeekerNote</p>
                                 </div>
                             }
 
                             <!-- Applied Date -->
-                            <div class="small text-muted mb-3">
-                                <i class="bi bi-clock"></i> Ứng tuyển: @applicant.AppliedAt.ToString("dd/MM/yyyy HH:mm")
+                            <div class="flex items-center text-xs text-muted mb-3">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                Ứng tuyển: @applicant.AppliedAt.ToString("dd/MM/yyyy HH:mm")
                             </div>
 
                             <!-- Status Badge -->
-                            <div class="mb-3">
+                            <div class="mb-4">
                                 @await Html.PartialAsync("_StatusBadge", applicant.ApplicationStatus)
                             </div>
                         </div>
-                        <div class="card-footer bg-transparent">
+
+                        <!-- Footer Actions -->
+                        <div class="border-t border-border p-4 bg-gray-50">
                             @if (applicant.ApplicationStatus == "PENDING")
                             {
-                                <div class="d-grid gap-2">
-                                    <button type="button" class="btn btn-success btn-sm" 
-                                            onclick="acceptApplication(@applicant.ApplicationId)">
-                                        <i class="bi bi-check-circle"></i> Chấp nhận
+                                <div class="space-y-2">
+                                    <button type="button" onclick="acceptApplication(@applicant.ApplicationId)" 
+                                            class="flex items-center justify-center w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 font-medium cursor-pointer">
+                                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        Chấp nhận
                                     </button>
-                                    <button type="button" class="btn btn-outline-danger btn-sm" 
-                                            onclick="rejectApplication(@applicant.ApplicationId)">
-                                        <i class="bi bi-x-circle"></i> Từ chối
+                                    <button type="button" onclick="rejectApplication(@applicant.ApplicationId)" 
+                                            class="flex items-center justify-center w-full px-4 py-2 bg-white text-red-600 border border-red-300 rounded-lg hover:bg-red-50 transition-colors duration-200 font-medium cursor-pointer">
+                                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        Từ chối
                                     </button>
                                 </div>
                             }
                             else if (applicant.ApplicationStatus == "ACCEPTED")
                             {
-                                <div class="alert alert-success alert-sm py-2 mb-0">
-                                    <i class="bi bi-check-circle"></i> Đã chấp nhận
+                                <div class="flex items-center justify-center p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm font-medium">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Đã chấp nhận
                                 </div>
                             }
                             else if (applicant.ApplicationStatus == "REJECTED")
                             {
-                                <div class="alert alert-danger alert-sm py-2 mb-0">
-                                    <i class="bi bi-x-circle"></i> Đã từ chối
+                                <div class="flex items-center justify-center p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm font-medium">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Đã từ chối
                                 </div>
                             }
                         </div>
                     </div>
+                }
+            </div>
+        }
+        else
+        {
+            <!-- Empty State -->
+            <div class="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
+                <div class="p-12 text-center">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gray-100 mb-6">
+                        <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold font-heading text-primary mb-2">Chưa có ứng tuyển nào</h3>
+                    <p class="text-secondary max-w-md mx-auto">
+                        Khi có người ứng tuyển vào công việc này, họ sẽ xuất hiện ở đây.
+                    </p>
                 </div>
-            }
-        </div>
-    }
-    else
-    {
-        @await Html.PartialAsync("_EmptyState", ("Chưa có ứng tuyển nào", "bi-inbox"))
-    }
-</div>
-
-<!-- Accept Modal -->
-<div class="modal fade" id="acceptModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Chấp nhận ứng tuyển</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body">
-                <form id="acceptForm">
-                    <input type="hidden" id="acceptApplicationId" />
-                    <div class="mb-3">
-                        <label for="employerNote" class="form-label">Ghi chú (tùy chọn)</label>
-                        <textarea id="employerNote" class="form-control" rows="3" 
-                                  placeholder="Nhập thông tin liên hệ hoặc hướng dẫn cho ứng viên..."></textarea>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                <button type="button" class="btn btn-success" onclick="confirmAccept()">
-                    <i class="bi bi-check-circle"></i> Chấp nhận
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Reject Modal -->
-<div class="modal fade" id="rejectModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Từ chối ứng tuyển</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <form id="rejectForm">
-                    <input type="hidden" id="rejectApplicationId" />
-                    <div class="mb-3">
-                        <label for="rejectReason" class="form-label">Lý do từ chối (tùy chọn)</label>
-                        <textarea id="rejectReason" class="form-control" rows="3" 
-                                  placeholder="Nhập lý do từ chối..."></textarea>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                <button type="button" class="btn btn-danger" onclick="confirmReject()">
-                    <i class="bi bi-x-circle"></i> Từ chối
-                </button>
-            </div>
-        </div>
+        }
     </div>
 </div>
 
 @section Scripts {
     <script>
         function filterApplications(status) {
-            window.location.href = '@Url.Action("Applications", new { jobId = Model.JobId })&status=' + status;
+            const url = new URL(window.location.href);
+            if (status === 'ALL') {
+                url.searchParams.delete('status');
+            } else {
+                url.searchParams.set('status', status);
+            }
+            window.location.href = url.toString();
         }
-        
+
         function acceptApplication(applicationId) {
-            $('#acceptApplicationId').val(applicationId);
-            $('#employerNote').val('');
-            new bootstrap.Modal(document.getElementById('acceptModal')).show();
-        }
-        
-        function confirmAccept() {
-            const applicationId = $('#acceptApplicationId').val();
-            const note = $('#employerNote').val();
-            
-            fetch('@Url.Action("AcceptApplication")', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
-                },
-                body: JSON.stringify({
-                    applicationId: applicationId,
-                    employerNote: note
+            if (confirm('Bạn có chắc muốn chấp nhận ứng viên này?')) {
+                fetch(`/Employer/Applications/${applicationId}/Accept`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    }
                 })
-            })
-            .then(r => r.json())
-            .then(data => {
-                if (data.success) {
-                    bootstrap.Modal.getInstance(document.getElementById('acceptModal')).hide();
-                    location.reload();
-                } else {
-                    alert(data.message || 'Có lỗi xảy ra');
-                }
-            });
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('Đã chấp nhận ứng viên', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showNotification(data.message || 'Có lỗi xảy ra', 'error');
+                    }
+                })
+                .catch(() => showNotification('Không thể kết nối', 'error'));
+            }
         }
-        
+
         function rejectApplication(applicationId) {
-            $('#rejectApplicationId').val(applicationId);
-            $('#rejectReason').val('');
-            new bootstrap.Modal(document.getElementById('rejectModal')).show();
-        }
-        
-        function confirmReject() {
-            const applicationId = $('#rejectApplicationId').val();
-            const reason = $('#rejectReason').val();
-            
-            fetch('@Url.Action("RejectApplication")', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
-                },
-                body: JSON.stringify({
-                    applicationId: applicationId,
-                    reason: reason
+            if (confirm('Bạn có chắc muốn từ chối ứng viên này?')) {
+                fetch(`/Employer/Applications/${applicationId}/Reject`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                    }
                 })
-            })
-            .then(r => r.json())
-            .then(data => {
-                if (data.success) {
-                    bootstrap.Modal.getInstance(document.getElementById('rejectModal')).hide();
-                    location.reload();
-                } else {
-                    alert(data.message || 'Có lỗi xảy ra');
-                }
-            });
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('Đã từ chối ứng viên', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showNotification(data.message || 'Có lỗi xảy ra', 'error');
+                    }
+                })
+                .catch(() => showNotification('Không thể kết nối', 'error'));
+            }
+        }
+
+        // Notification Toast
+        function showNotification(message, type = 'success') {
+            const bgColor = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+            const notification = document.createElement('div');
+            notification.className = `fixed bottom-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
         }
     </script>
 }

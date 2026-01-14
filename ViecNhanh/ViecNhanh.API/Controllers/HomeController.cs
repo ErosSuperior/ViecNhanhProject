@@ -72,7 +72,7 @@ namespace ViecNhanh.API.Controllers
                 Stats = stats
             };
 
-            return View("Home/Homepage", viewModel);
+            return View("Homepage", viewModel);
         }
 
         private string FormatSalary(decimal? min, decimal? max)

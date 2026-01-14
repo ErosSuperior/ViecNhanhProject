@@ -23,20 +23,20 @@
         <!-- Stats -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
             <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
-                <div class="text-3xl font-bold mb-1">@Model.TotalRecommendations</div>
+                <div class="text-3xl font-bold mb-1">@Model.FeaturedJobs.Count</div>
                 <div class="text-sm text-white/80">Gợi ý</div>
             </div>
             <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
-                <div class="text-3xl font-bold mb-1">@Model.SkillMatches</div>
+                <div class="text-3xl font-bold mb-1">@Model.SkillMatchJobs.Count</div>
                 <div class="text-sm text-white/80">Khớp kỹ năng</div>
             </div>
             <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
-                <div class="text-3xl font-bold mb-1">@Model.LocationMatches</div>
-                <div class="text-sm text-white/80">Gần bạn</div>
+                <div class="text-3xl font-bold mb-1">@(Model.FeaturedJobs.Count + Model.SkillMatchJobs.Count)</div>
+                <div class="text-sm text-white/80">Tổng số</div>
             </div>
             <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 text-center">
-                <div class="text-3xl font-bold mb-1">@Model.NewToday</div>
-                <div class="text-sm text-white/80">Mới hôm nay</div>
+                <div class="text-3xl font-bold mb-1">@Model.FeaturedJobs.Take(3).Count()</div>
+                <div class="text-sm text-white/80">Mới nhất</div>
             </div>
         </div>
     </div>
@@ -77,28 +77,6 @@
 }
 
 <div class="recommendations-hero">
-    <div class="container">
-        <h1 class="mb-3">
-            <i class="bi bi-stars me-2"></i>
-            Việc làm dành riêng cho bạn, @Model.UserName
-        </h1>
-        <p class="lead mb-0">
-            Dựa trên @Model.UserSkills.Count kỹ năng của bạn và sở thích cá nhân
-        </p>
-        @if (Model.UserSkills.Any())
-        {
-            <div class="mt-3">
-                <small class="opacity-75">Kỹ năng của bạn:</small>
-                <div class="d-flex flex-wrap gap-2 mt-2">
-                    @foreach (var skill in Model.UserSkills.Take(5))
-                    {
-                        <span class="badge bg-light text-dark">@skill</span>
-                    }
-                    @if (Model.UserSkills.Count > 5)
-                    {
-                        <span class="badge bg-light text-dark">+@(Model.UserSkills.Count - 5) khác</span>
-                    }
-    
     <!-- Featured Jobs Section -->
     @if (Model.FeaturedJobs.Any())
     {

@@ -4,140 +4,232 @@
     Layout = "_Layout";
 }
 
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Việc làm của tôi</h1>
-        <a asp-action="Create" class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i> Đăng việc làm mới
-        </a>
-    </div>
+<div class="min-h-screen bg-background py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+            <div>
+                <h1 class="text-3xl font-bold font-heading text-primary mb-2">Việc làm của tôi</h1>
+                <p class="text-secondary">Quản lý và theo dõi các tin tuyển dụng</p>
+            </div>
+            <a asp-action="Create" 
+               class="inline-flex items-center px-5 py-3 bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors duration-200 font-medium shadow-sm hover:shadow-md cursor-pointer">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Đăng việc làm mới
+            </a>
+        </div>
 
-    <!-- Status Tabs -->
-    <ul class="nav nav-tabs mb-4" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == null || Model.CurrentStatus == "ALL" ? "active" : "")" 
-                    onclick="filterJobs('ALL')">
-                Tất cả <span class="badge bg-secondary">@Model.Jobs.Count</span>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == "OPEN" ? "active" : "")" 
-                    onclick="filterJobs('OPEN')">
-                Đang mở <span class="badge bg-success">@(Model.StatusCounts.GetValueOrDefault("OPEN", 0))</span>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == "CLOSED" ? "active" : "")" 
-                    onclick="filterJobs('CLOSED')">
-                Đã đóng <span class="badge bg-secondary">@(Model.StatusCounts.GetValueOrDefault("CLOSED", 0))</span>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == "EXPIRED" ? "active" : "")" 
-                    onclick="filterJobs('EXPIRED')">
-                Hết hạn <span class="badge bg-warning">@(Model.StatusCounts.GetValueOrDefault("EXPIRED", 0))</span>
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(Model.CurrentStatus == "DRAFT" ? "active" : "")" 
-                    onclick="filterJobs('DRAFT')">
-                Nháp <span class="badge bg-info">@(Model.StatusCounts.GetValueOrDefault("DRAFT", 0))</span>
-            </button>
-        </li>
-    </ul>
+        <!-- Status Tabs -->
+        <div class="bg-white rounded-xl shadow-sm p-1 mb-6 border border-border overflow-x-auto">
+            <div class="flex space-x-1 min-w-max">
+                <button onclick="filterJobs('ALL')" 
+                        class="tab-button px-4 py-3 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == null || Model.CurrentStatus == "ALL" ? "bg-accent text-white" : "text-secondary hover:bg-accent/5")">
+                    Tất cả
+                    <span class="inline-flex items-center ml-2 px-2 py-0.5 rounded-full text-xs @(Model.CurrentStatus == null || Model.CurrentStatus == "ALL" ? "bg-white/20" : "bg-gray-100")">
+                        @Model.Jobs.Count
+                    </span>
+                </button>
+                <button onclick="filterJobs('OPEN')" 
+                        class="tab-button px-4 py-3 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == "OPEN" ? "bg-accent text-white" : "text-secondary hover:bg-accent/5")">
+                    Đang mở
+                    <span class="inline-flex items-center ml-2 px-2 py-0.5 rounded-full text-xs @(Model.CurrentStatus == "OPEN" ? "bg-white/20" : "bg-green-100 text-green-800")">
+                        @(Model.StatusCounts.GetValueOrDefault("OPEN", 0))
+                    </span>
+                </button>
+                <button onclick="filterJobs('CLOSED')" 
+                        class="tab-button px-4 py-3 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == "CLOSED" ? "bg-accent text-white" : "text-secondary hover:bg-accent/5")">
+                    Đã đóng
+                    <span class="inline-flex items-center ml-2 px-2 py-0.5 rounded-full text-xs @(Model.CurrentStatus == "CLOSED" ? "bg-white/20" : "bg-gray-100")">
+                        @(Model.StatusCounts.GetValueOrDefault("CLOSED", 0))
+                    </span>
+                </button>
+                <button onclick="filterJobs('EXPIRED')" 
+                        class="tab-button px-4 py-3 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == "EXPIRED" ? "bg-accent text-white" : "text-secondary hover:bg-accent/5")">
+                    Hết hạn
+                    <span class="inline-flex items-center ml-2 px-2 py-0.5 rounded-full text-xs @(Model.CurrentStatus == "EXPIRED" ? "bg-white/20" : "bg-amber-100 text-amber-800")">
+                        @(Model.StatusCounts.GetValueOrDefault("EXPIRED", 0))
+                    </span>
+                </button>
+                <button onclick="filterJobs('DRAFT')" 
+                        class="tab-button px-4 py-3 rounded-lg font-medium transition-all duration-200 cursor-pointer @(Model.CurrentStatus == "DRAFT" ? "bg-accent text-white" : "text-secondary hover:bg-accent/5")">
+                    Nháp
+                    <span class="inline-flex items-center ml-2 px-2 py-0.5 rounded-full text-xs @(Model.CurrentStatus == "DRAFT" ? "bg-white/20" : "bg-blue-100 text-blue-800")">
+                        @(Model.StatusCounts.GetValueOrDefault("DRAFT", 0))
+                    </span>
+                </button>
+            </div>
+        </div>
 
-    <!-- Jobs List -->
-    @if (Model.Jobs.Any())
-    {
-        <div class="row g-4">
-            @foreach (var job in Model.Jobs)
-            {
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <h5 class="card-title mb-0">
-                                    <a asp-action="Details" asp-route-id="@job.Id" class="text-decoration-none">
+        <!-- Jobs Grid -->
+        @if (Model.Jobs.Any())
+        {
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach (var job in Model.Jobs)
+                {
+                    <div class="bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-200 border border-border overflow-hidden group">
+                        <div class="p-6">
+                            <!-- Header -->
+                            <div class="flex justify-between items-start mb-3">
+                                <h5 class="font-semibold text-lg text-primary group-hover:text-accent transition-colors duration-200 flex-1 pr-2 line-clamp-2">
+                                    <a asp-action="Details" asp-route-id="@job.Id" class="cursor-pointer">
                                         @job.Title
                                     </a>
                                 </h5>
-                                <div class="dropdown">
-                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown">
-                                        <i class="bi bi-three-dots"></i>
+                                <div class="relative dropdown">
+                                    <button type="button" 
+                                            class="p-2 text-secondary hover:text-accent hover:bg-accent/5 rounded-lg transition-colors duration-200 cursor-pointer"
+                                            onclick="toggleDropdown(this)">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
+                                        </svg>
                                     </button>
-                                    <ul class="dropdown-menu">
-                                        <li><a class="dropdown-item" asp-action="Details" asp-route-id="@job.Id">
-                                            <i class="bi bi-eye"></i> Xem chi tiết
-                                        </a></li>
-                                        <li><a class="dropdown-item" asp-action="Applications" asp-route-jobId="@job.Id">
-                                            <i class="bi bi-file-earmark-text"></i> Ứng tuyển (@job.ApplicationsCount)
-                                        </a></li>
-                                        <li><hr class="dropdown-divider"></li>
-                                        <li><a class="dropdown-item text-warning" href="#" onclick="closeJob(@job.Id)">
-                                            <i class="bi bi-x-circle"></i> Đóng việc làm
-                                        </a></li>
-                                        <li><a class="dropdown-item text-danger" href="#" onclick="deleteJob(@job.Id)">
-                                            <i class="bi bi-trash"></i> Xóa
-                                        </a></li>
-                                    </ul>
+                                    <div class="dropdown-menu hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-border py-1 z-10">
+                                        <a asp-action="Details" asp-route-id="@job.Id" 
+                                           class="flex items-center px-4 py-2 text-sm text-secondary hover:bg-accent/5 hover:text-accent transition-colors duration-200 cursor-pointer">
+                                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                            </svg>
+                                            Xem chi tiết
+                                        </a>
+                                        <a asp-action="Applications" asp-route-jobId="@job.Id" 
+                                           class="flex items-center px-4 py-2 text-sm text-secondary hover:bg-accent/5 hover:text-accent transition-colors duration-200 cursor-pointer">
+                                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                            </svg>
+                                            Ứng tuyển (@job.ApplicationsCount)
+                                        </a>
+                                        <div class="border-t border-border my-1"></div>
+                                        <button type="button" onclick="closeJob(@job.Id)" 
+                                                class="flex items-center w-full px-4 py-2 text-sm text-amber-600 hover:bg-amber-50 transition-colors duration-200 cursor-pointer">
+                                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                            Đóng việc làm
+                                        </button>
+                                        <button type="button" onclick="deleteJob(@job.Id)" 
+                                                class="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors duration-200 cursor-pointer">
+                                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                            </svg>
+                                            Xóa
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             
-                            @await Html.PartialAsync("_StatusBadge", job.Status)
+                            <!-- Badges -->
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                @await Html.PartialAsync("_StatusBadge", job.Status)
+                                @if (job.IsFlashJob)
+                                {
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/>
+                                        </svg>
+                                        Flash
+                                    </span>
+                                }
+                            </div>
                             
-                            @if (job.IsFlashJob)
+                            <!-- Stats -->
+                            <div class="flex items-center justify-between text-sm text-secondary mb-3">
+                                <span class="flex items-center">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                    </svg>
+                                    @job.PositionsFilled/@job.PositionsAvailable vị trí
+                                </span>
+                                <span class="flex items-center">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                    </svg>
+                                    @job.ApplicationsCount ứng tuyển
+                                </span>
+                            </div>
+                            
+                            <!-- Pending Alert -->
+                            @if (job.PendingApplicationsCount > 0)
                             {
-                                <span class="badge bg-danger ms-2">Flash</span>
+                                <div class="flex items-center p-3 bg-amber-50 border border-amber-200 rounded-lg mb-3">
+                                    <svg class="w-5 h-5 text-amber-600 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                    </svg>
+                                    <span class="text-sm text-amber-800">
+                                        <strong>@job.PendingApplicationsCount</strong> ứng tuyển chờ duyệt
+                                    </span>
+                                </div>
                             }
                             
-                            <div class="mt-3">
-                                <div class="d-flex justify-content-between small text-muted mb-2">
-                                    <span><i class="bi bi-people"></i> Vị trí: @job.PositionsFilled/@job.PositionsAvailable</span>
-                                    <span><i class="bi bi-file-earmark-text"></i> @job.ApplicationsCount ứng tuyển</span>
-                                </div>
-                                
-                                @if (job.PendingApplicationsCount > 0)
-                                {
-                                    <div class="alert alert-warning alert-sm py-2 mb-2">
-                                        <i class="bi bi-exclamation-triangle"></i> 
-                                        <strong>@job.PendingApplicationsCount</strong> ứng tuyển chờ duyệt
-                                    </div>
-                                }
-                                
-                                <div class="progress mb-2" style="height: 6px;">
-                                    <div class="progress-bar" role="progressbar" 
-                                         style="width: @((job.PositionsAvailable > 0 ? (double)job.PositionsFilled / job.PositionsAvailable : 0) * 100)%">
-                                    </div>
-                                </div>
-                                
-                                <div class="small text-muted">
-                                    <i class="bi bi-calendar"></i> Đăng: @job.CreatedAt.ToString("dd/MM/yyyy")
-                                    @if (job.ExpiresAt.HasValue)
-                                    {
-                                        <br><i class="bi bi-clock"></i> <text>Hết hạn:</text> @job.ExpiresAt.Value.ToString("dd/MM/yyyy")
-                                    }
+                            <!-- Progress Bar -->
+                            <div class="mb-3">
+                                <div class="relative w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                                    <div class="absolute top-0 left-0 h-full bg-gradient-to-r from-accent to-blue-500 rounded-full transition-all duration-500"
+                                         style="width: @((job.PositionsAvailable > 0 ? (double)job.PositionsFilled / job.PositionsAvailable : 0) * 100)%"></div>
                                 </div>
                             </div>
+                            
+                            <!-- Dates -->
+                            <div class="text-xs text-muted space-y-1">
+                                <div class="flex items-center">
+                                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                    Đăng: @job.CreatedAt.ToString("dd/MM/yyyy")
+                                </div>
+                                @if (job.ExpiresAt.HasValue)
+                                {
+                                    <div class="flex items-center">
+                                        <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        Hết hạn: @job.ExpiresAt.Value.ToString("dd/MM/yyyy")
+                                    </div>
+                                }
+                            </div>
                         </div>
-                        <div class="card-footer bg-transparent">
-                            <a asp-action="Applications" asp-route-jobId="@job.Id" class="btn btn-sm btn-outline-primary w-100">
-                                <i class="bi bi-file-earmark-text"></i> Xem ứng tuyển
+                        
+                        <!-- Footer -->
+                        <div class="border-t border-border p-4 bg-gray-50">
+                            <a asp-action="Applications" asp-route-jobId="@job.Id" 
+                               class="flex items-center justify-center w-full px-4 py-2 bg-white text-accent border border-accent rounded-lg hover:bg-accent/5 transition-colors duration-200 font-medium cursor-pointer">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                                Xem ứng tuyển
                             </a>
                         </div>
                     </div>
+                }
+            </div>
+        }
+        else
+        {
+            <!-- Empty State -->
+            <div class="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
+                <div class="p-12 text-center">
+                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gray-100 mb-6">
+                        <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold font-heading text-primary mb-2">Chưa có việc làm nào</h3>
+                    <p class="text-secondary max-w-md mx-auto mb-6">
+                        Bắt đầu đăng tuyển để tìm kiếm ứng viên phù hợp cho doanh nghiệp của bạn.
+                    </p>
+                    <a asp-action="Create" 
+                       class="inline-flex items-center px-5 py-3 bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors duration-200 font-medium shadow-sm hover:shadow-md cursor-pointer">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Đăng việc làm đầu tiên
+                    </a>
                 </div>
-            }
-        </div>
-    }
-    else
-    {
-        @await Html.PartialAsync("_EmptyState", ("Chưa có việc làm nào", "bi-briefcase"))
-        <div class="text-center mt-3">
-            <a asp-action="Create" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> Đăng việc làm đầu tiên
-            </a>
-        </div>
-    }
+            </div>
+        }
+    </div>
 </div>
 
 @section Scripts {
@@ -146,42 +238,78 @@
             window.location.href = '@Url.Action("Index")?status=' + status;
         }
         
+        function toggleDropdown(button) {
+            const dropdown = button.nextElementSibling;
+            const allDropdowns = document.querySelectorAll('.dropdown-menu');
+            allDropdowns.forEach(d => {
+                if (d !== dropdown) d.classList.add('hidden');
+            });
+            dropdown.classList.toggle('hidden');
+        }
+        
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown-menu').forEach(d => d.classList.add('hidden'));
+            }
+        });
+        
         function closeJob(jobId) {
             if (confirm('Bạn có chắc muốn đóng việc làm này?')) {
-                fetch('/api/jobs/' + jobId + '/close', {
-                    method: 'PUT',
+                fetch(`/Employer/Jobs/${jobId}/Close`, {
+                    method: 'POST',
                     headers: {
+                        'Content-Type': 'application/json',
                         'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
                     }
                 })
                 .then(r => r.json())
                 .then(data => {
                     if (data.success) {
-                        location.reload();
+                        showNotification('Đã đóng việc làm', 'success');
+                        setTimeout(() => location.reload(), 1000);
                     } else {
-                        alert(data.message || 'Có lỗi xảy ra');
+                        showNotification('Có lỗi xảy ra', 'error');
                     }
-                });
+                })
+                .catch(() => showNotification('Không thể kết nối', 'error'));
             }
         }
         
         function deleteJob(jobId) {
-            if (confirm('Bạn có chắc muốn xóa việc làm này? Hành động này không thể hoàn tác.')) {
-                fetch('/api/jobs/' + jobId, {
+            if (confirm('Bạn có chắc muốn xóa việc làm này? Hành động không thể hoàn tác.')) {
+                fetch(`/Employer/Jobs/${jobId}`, {
                     method: 'DELETE',
                     headers: {
+                        'Content-Type': 'application/json',
                         'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
                     }
                 })
                 .then(r => r.json())
                 .then(data => {
                     if (data.success) {
-                        location.reload();
+                        showNotification('Đã xóa việc làm', 'success');
+                        setTimeout(() => location.reload(), 1000);
                     } else {
-                        alert(data.message || 'Có lỗi xảy ra');
+                        showNotification('Có lỗi xảy ra', 'error');
                     }
-                });
+                })
+                .catch(() => showNotification('Không thể kết nối', 'error'));
             }
+        }
+        
+        // Notification Toast
+        function showNotification(message, type = 'success') {
+            const bgColor = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+            const notification = document.createElement('div');
+            notification.className = `fixed bottom-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
         }
     </script>
 }
