@@ -156,4 +156,7 @@ public partial class User
 
     [InverseProperty("User")]
     public virtual ICollection<SavedJob> SavedJobs { get; set; } = new List<SavedJob>();
+
+    [InverseProperty("User")]
+    public virtual ICollection<SavedSearch> SavedSearches { get; set; } = new List<SavedSearch>();
 }

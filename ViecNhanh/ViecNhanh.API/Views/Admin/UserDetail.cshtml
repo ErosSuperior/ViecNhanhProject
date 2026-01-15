@@ -1,7 +1,7 @@
 @model ViecNhanh.API.ViewModels.Admin.UserDetailViewModel
 @{
     ViewData["Title"] = $"Chi tiết người dùng - {Model.DisplayName}";
-    Layout = "_Layout";
+    Layout = "_AdminLayout";
     
     var trustLevel = Model.TrustScore.HasValue ? 
         (Model.TrustScore.Value >= 80 ? "excellent" :
@@ -362,3 +362,4 @@ document.addEventListener('DOMContentLoaded', function() {
     tabBtns[0].classList.remove('text-slate-600', 'hover:bg-slate-50');
 });
 </script>
+

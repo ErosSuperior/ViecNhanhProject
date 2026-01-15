@@ -983,3 +983,37 @@ BEGIN
 END$$
 
 DELIMITER ;
+
+-- ============================================================
+-- Saved Searches (Job Search Filters)
+-- ============================================================
+
+CREATE TABLE saved_searches (
+  id                      BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id                 BIGINT UNSIGNED NOT NULL,
+  name                    VARCHAR(255) NOT NULL,
+  search_criteria_json    JSON NOT NULL,
+  notification_enabled    TINYINT(1) NOT NULL DEFAULT 0,
+  created_at              DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at              DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_saved_searches_user_id (user_id),
+  KEY idx_saved_searches_created_at (created_at),
+  CONSTRAINT fk_saved_searches_user_id 
+    FOREIGN KEY (user_id) 
+    REFERENCES users (id) 
+    ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Sample saved search criteria JSON structure:
+-- {
+--   "Keywords": "lập trình",
+--   "CategoryId": 1,
+--   "JobType": "PartTime",
+--   "MinSalary": 50000,
+--   "MaxSalary": 150000,
+--   "City": "Hồ Chí Minh",
+--   "District": "Quận 1",
+--   "IsFlashJob": true,
+--   "SkillIds": [1, 2, 3]
+-- }

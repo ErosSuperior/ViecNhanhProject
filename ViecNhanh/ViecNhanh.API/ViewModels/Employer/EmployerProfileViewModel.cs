@@ -103,4 +103,55 @@ namespace ViecNhanh.API.ViewModels.Employer
         public string? Comment { get; set; }
         public DateTime CreatedAt { get; set; }
     }
+
+    /// <summary>
+    /// ViewModel để cập nhật thông tin pháp lý
+    /// Dữ liệu nhạy cảm sẽ được hash và mask trước khi lưu
+    /// </summary>
+    public class LegalInfoUpdateViewModel
+    {
+        [Display(Name = "Loại hình pháp lý")]
+        public string? EmployerLegalType { get; set; }
+
+        [StringLength(20, MinimumLength = 10, ErrorMessage = "Mã số thuế phải có 10-20 ký tự")]
+        [RegularExpression(@"^\d{10,14}(-\d{3})?$", ErrorMessage = "Mã số thuế không hợp lệ")]
+        [Display(Name = "Mã số thuế (MST)")]
+        public string? TaxCode { get; set; }
+
+        [StringLength(30, ErrorMessage = "Số ĐKKD không được vượt quá 30 ký tự")]
+        [Display(Name = "Số đăng ký kinh doanh")]
+        public string? BusinessRegNo { get; set; }
+    }
+
+    /// <summary>
+    /// ViewModel để thêm người đại diện pháp lý
+    /// CCCD sẽ được hash và mask trước khi lưu
+    /// </summary>
+    public class RepresentativeViewModel
+    {
+        [Required(ErrorMessage = "Vui lòng nhập họ tên người đại diện")]
+        [StringLength(120, ErrorMessage = "Họ tên không được vượt quá 120 ký tự")]
+        [Display(Name = "Họ và tên")]
+        public string FullName { get; set; } = string.Empty;
+
+        [StringLength(80, ErrorMessage = "Chức vụ không được vượt quá 80 ký tự")]
+        [Display(Name = "Chức vụ")]
+        public string? PositionTitle { get; set; }
+
+        [StringLength(30, ErrorMessage = "Số điện thoại không được vượt quá 30 ký tự")]
+        [Phone(ErrorMessage = "Số điện thoại không hợp lệ")]
+        [Display(Name = "Số điện thoại")]
+        public string? Phone { get; set; }
+
+        [StringLength(255, ErrorMessage = "Email không được vượt quá 255 ký tự")]
+        [EmailAddress(ErrorMessage = "Email không hợp lệ")]
+        [Display(Name = "Email")]
+        public string? Email { get; set; }
+
+        [Required(ErrorMessage = "Vui lòng nhập số CCCD")]
+        [StringLength(12, MinimumLength = 12, ErrorMessage = "Số CCCD phải có đúng 12 số")]
+        [RegularExpression(@"^\d{12}$", ErrorMessage = "Số CCCD phải có đúng 12 chữ số")]
+        [Display(Name = "Số CCCD")]
+        public string CccdNumber { get; set; } = string.Empty;
+    }
 }

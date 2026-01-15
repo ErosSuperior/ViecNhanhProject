@@ -75,6 +75,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<SavedJob> SavedJobs { get; set; }
 
+    public virtual DbSet<SavedSearch> SavedSearches { get; set; }
+
     public virtual DbSet<Skill> Skills { get; set; }
 
     public virtual DbSet<Subscription> Subscriptions { get; set; }

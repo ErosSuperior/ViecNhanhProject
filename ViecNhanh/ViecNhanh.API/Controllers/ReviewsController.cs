@@ -1,8 +1,10 @@
+using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using ViecNhanh.API.ViewModels.Reviews;
+using ViecNhanh.Application.Interfaces.Services;
 using ViecNhanh.Domain.Entities;
 using ViecNhanh.Infrastructure.Persistence;
 
@@ -11,10 +13,12 @@ namespace ViecNhanh.API.Controllers
     public class ReviewsController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly ITrustScoreService _trustScoreService;
 
-        public ReviewsController(AppDbContext context)
+        public ReviewsController(AppDbContext context, ITrustScoreService trustScoreService)
         {
             _context = context;
+            _trustScoreService = trustScoreService;
         }
 
         [HttpGet]
@@ -164,6 +168,9 @@ namespace ViecNhanh.API.Controllers
 
             _context.Reviews.Add(review);
             await _context.SaveChangesAsync();
+
+            // Update trust score for the reviewed user in background
+            BackgroundJob.Enqueue(() => _trustScoreService.UpdateTrustScoreAsync(model.ToUserId));
 
             TempData["SuccessMessage"] = "Đã gửi đánh giá thành công!";
             return RedirectToAction("Index", "Applications");

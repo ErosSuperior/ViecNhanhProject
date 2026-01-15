@@ -1,7 +1,7 @@
 @model ViecNhanh.API.ViewModels.Admin.PlanDetailViewModel
 @{
     ViewData["Title"] = Model.PlanId.HasValue ? "Chỉnh sửa gói đăng ký" : "Tạo gói đăng ký mới";
-    Layout = "_Layout";
+    Layout = "_AdminLayout";
 }
 
 <div class="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 py-8">
@@ -277,3 +277,4 @@
         </form>
     </div>
 </div>
+

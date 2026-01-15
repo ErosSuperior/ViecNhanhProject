@@ -3,6 +3,7 @@ using Hangfire.MemoryStorage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ViecNhanh.Application.Interfaces;
 using ViecNhanh.Application.Interfaces.Repositories;
 using ViecNhanh.Application.Interfaces.Services;
 using ViecNhanh.Infrastructure.Persistence;
@@ -46,6 +47,10 @@ namespace ViecNhanh.Infrastructure
             services.AddScoped<ISmsService, SmsService>();
             services.AddScoped<IFileStorageService, FileStorageService>();
             services.AddScoped<ITrustScoreService, TrustScoreService>();
+            services.AddSingleton<ISensitiveDataHasher, SensitiveDataHasher>();
+            services.AddScoped<ISubscriptionLimitService, SubscriptionLimitService>();
+            services.AddScoped<INotificationTemplateRenderer, NotificationTemplateRenderer>();
+            services.AddScoped<FlashJobNotificationService>();
             
             // External Services
             services.AddScoped<IPaymentService, PaymentService>();

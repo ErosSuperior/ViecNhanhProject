@@ -2,9 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 using ViecNhanh.API.ViewModels.Profile;
+using ViecNhanh.Application.Interfaces.Services;
 using ViecNhanh.Domain.Entities;
 using ViecNhanh.Infrastructure.Persistence;
 
@@ -15,11 +14,16 @@ namespace ViecNhanh.API.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IWebHostEnvironment _environment;
+        private readonly ISensitiveDataHasher _sensitiveDataHasher;
 
-        public VerifyIdentityController(AppDbContext context, IWebHostEnvironment environment)
+        public VerifyIdentityController(
+            AppDbContext context, 
+            IWebHostEnvironment environment,
+            ISensitiveDataHasher sensitiveDataHasher)
         {
             _context = context;
             _environment = environment;
+            _sensitiveDataHasher = sensitiveDataHasher;
         }
 
         [HttpGet]
@@ -140,9 +144,9 @@ namespace ViecNhanh.API.Controllers
                 return RedirectToAction("Index", new { step = 2 });
             }
 
-            // Hash CCCD number
-            var cccdHash = ComputeSha256Hash(model.CccdNumber);
-            var cccdMasked = MaskCccdNumber(model.CccdNumber);
+            // Hash CCCD number using centralized service
+            var cccdHash = _sensitiveDataHasher.Hash(model.CccdNumber);
+            var cccdMasked = _sensitiveDataHasher.MaskCccd(model.CccdNumber);
 
             // Create or update citizen identity
             CitizenIdentity identity;
@@ -213,24 +217,6 @@ namespace ViecNhanh.API.Controllers
 
             TempData["SuccessMessage"] = "Đã gửi yêu cầu xác minh thành công. Vui lòng chờ duyệt.";
             return RedirectToAction("Index", new { step = 5 });
-        }
-
-        private string ComputeSha256Hash(string input)
-        {
-            using (var sha256 = SHA256.Create())
-            {
-                var bytes = Encoding.UTF8.GetBytes(input);
-                var hash = sha256.ComputeHash(bytes);
-                return Convert.ToHexString(hash).ToLowerInvariant();
-            }
-        }
-
-        private string MaskCccdNumber(string cccd)
-        {
-            if (string.IsNullOrEmpty(cccd) || cccd.Length < 6)
-                return cccd;
-            
-            return cccd.Substring(0, 3) + "***" + cccd.Substring(cccd.Length - 3);
         }
     }
 }

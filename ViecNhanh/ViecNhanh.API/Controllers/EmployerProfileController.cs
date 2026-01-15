@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using ViecNhanh.API.ViewModels.Employer;
+using ViecNhanh.Application.Interfaces.Services;
 using ViecNhanh.Domain.Entities;
 using ViecNhanh.Infrastructure.Persistence;
 using NetTopologySuite.Geometries;
@@ -13,10 +14,14 @@ namespace ViecNhanh.API.Controllers
     public class EmployerProfileController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly ISensitiveDataHasher _sensitiveDataHasher;
 
-        public EmployerProfileController(AppDbContext context)
+        public EmployerProfileController(
+            AppDbContext context,
+            ISensitiveDataHasher sensitiveDataHasher)
         {
             _context = context;
+            _sensitiveDataHasher = sensitiveDataHasher;
         }
 
         [HttpGet]
@@ -159,6 +164,104 @@ namespace ViecNhanh.API.Controllers
 
             TempData["SuccessMessage"] = "Đã cập nhật địa điểm thành công";
             return RedirectToAction("Index", new { tab = "location" });
+        }
+
+        /// <summary>
+        /// Cập nhật thông tin pháp lý (Mã số thuế, Số ĐKKD)
+        /// Các dữ liệu nhạy cảm sẽ được hash và mask
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateLegalInfo(LegalInfoUpdateViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return RedirectToAction("Index", new { tab = "legal" });
+            }
+
+            var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            var profile = await _context.EmployerProfiles
+                .FirstOrDefaultAsync(ep => ep.UserId == userId);
+
+            if (profile == null)
+                return NotFound();
+
+            // Cập nhật loại hình pháp lý
+            if (!string.IsNullOrEmpty(model.EmployerLegalType))
+            {
+                profile.EmployerLegalType = model.EmployerLegalType;
+            }
+
+            // Hash và mask Mã số thuế
+            if (!string.IsNullOrEmpty(model.TaxCode))
+            {
+                profile.TaxCodeHash = _sensitiveDataHasher.Hash(model.TaxCode);
+                profile.TaxCodeMasked = _sensitiveDataHasher.MaskTaxCode(model.TaxCode);
+            }
+
+            // Hash và mask Số đăng ký kinh doanh
+            if (!string.IsNullOrEmpty(model.BusinessRegNo))
+            {
+                profile.BusinessRegNoHash = _sensitiveDataHasher.Hash(model.BusinessRegNo);
+                profile.BusinessRegNoMasked = _sensitiveDataHasher.MaskBusinessRegNo(model.BusinessRegNo);
+            }
+
+            // Đặt trạng thái về PENDING để chờ Staff xác minh
+            profile.VerificationStatus = "PENDING";
+            profile.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Đã cập nhật thông tin pháp lý. Vui lòng chờ xác minh.";
+            return RedirectToAction("Index", new { tab = "legal" });
+        }
+
+        /// <summary>
+        /// Thêm người đại diện pháp lý
+        /// CCCD người đại diện sẽ được hash và mask
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddRepresentative(RepresentativeViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return RedirectToAction("Index", new { tab = "legal" });
+            }
+
+            var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            // Kiểm tra CCCD đã tồn tại chưa
+            var cccdHash = _sensitiveDataHasher.Hash(model.CccdNumber);
+            var existingCccd = await _context.EmployerRepresentatives
+                .FirstOrDefaultAsync(r => r.CccdHash == cccdHash);
+
+            if (existingCccd != null)
+            {
+                TempData["ErrorMessage"] = "CCCD này đã được đăng ký bởi người đại diện khác.";
+                return RedirectToAction("Index", new { tab = "legal" });
+            }
+
+            var representative = new EmployerRepresentative
+            {
+                EmployerUserId = userId,
+                FullName = model.FullName,
+                PositionTitle = model.PositionTitle,
+                Phone = model.Phone,
+                Email = model.Email,
+                CccdHash = cccdHash,
+                CccdMasked = _sensitiveDataHasher.MaskCccd(model.CccdNumber),
+                VerificationStatus = "PENDING",
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+
+            _context.EmployerRepresentatives.Add(representative);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Đã thêm người đại diện. Vui lòng chờ xác minh.";
+            return RedirectToAction("Index", new { tab = "legal" });
         }
     }
 }

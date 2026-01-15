@@ -1,7 +1,7 @@
 @model ViecNhanh.API.ViewModels.Staff.ReportDetailViewModel
 @{
     ViewData["Title"] = "Chi tiết báo cáo";
-    Layout = "_Layout";
+    Layout = "_StaffLayout";
     
     var priorityColor = Model.Priority == "HIGH" ? "red" : Model.Priority == "MEDIUM" ? "amber" : "sky";
     var statusColor = Model.Status == "OPEN" ? "red" : Model.Status == "IN_REVIEW" ? "amber" : Model.Status == "RESOLVED" ? "emerald" : "slate";
@@ -357,3 +357,4 @@
         });
     </script>
 }
+
