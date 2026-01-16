@@ -146,7 +146,7 @@ namespace ViecNhanh.API.Controllers
                 }
             };
 
-            return View("Seeker/SeekerProfile", viewModel);
+            return View("~/Views/Seeker/SeekerProfile.cshtml", viewModel);
         }
 
         [HttpPost]

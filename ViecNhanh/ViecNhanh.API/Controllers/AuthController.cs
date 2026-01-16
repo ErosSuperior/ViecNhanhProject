@@ -64,6 +64,31 @@ namespace ViecNhanh.API.Controllers
                 return View(model);
             }
 
+            // Get current IP address
+            var currentIp = HttpContext.Connection.RemoteIpAddress?.ToString();
+            
+            // Check if login is from a different IP
+            var isNewIpLogin = !string.IsNullOrEmpty(user.LastLoginIp) 
+                               && !string.IsNullOrEmpty(currentIp) 
+                               && user.LastLoginIp != currentIp;
+
+            if (isNewIpLogin)
+            {
+                // Them code thong bao den user ve dang nhap tu IP moi
+
+                //await _emailService.SendAsync(
+                //    user.Email,
+                //    "Đăng nhập từ thiết bị mới",
+                //    $"Tài khoản của bạn vừa được đăng nhập từ địa chỉ IP mới: {currentIp}. " +
+                //    $"Thời gian: {DateTime.UtcNow:dd/MM/yyyy HH:mm} UTC. " +
+                //    $"Nếu không phải bạn, vui lòng đổi mật khẩu ngay."
+                //);
+            }
+
+            // Update last login info
+            await _userRepository.UpdateLoginInfoAsync(user.Id, currentIp);
+            await _context.SaveChangesAsync();
+
             // Create claims
             var claims = new List<Claim>
             {
@@ -84,6 +109,12 @@ namespace ViecNhanh.API.Controllers
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(claimsIdentity),
                 authProperties);
+
+            // Show warning to user if new IP detected
+            if (isNewIpLogin)
+            {
+                TempData["WarningMessage"] = "Đăng nhập từ địa chỉ IP mới được phát hiện. Nếu không phải bạn, vui lòng đổi mật khẩu ngay.";
+            }
 
             if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
             {
@@ -162,7 +193,7 @@ namespace ViecNhanh.API.Controllers
             return RedirectToAction("Index", "Dashboard");
         }
 
-        [HttpPost]
+        [HttpGet]
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

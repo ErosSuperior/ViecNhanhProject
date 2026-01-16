@@ -77,5 +77,16 @@ namespace ViecNhanh.Infrastructure.Repositories
                 .Include(u => u.TrustScoreCache)
                 .FirstOrDefaultAsync(u => u.Id == userId);
         }
+
+        public async Task UpdateLoginInfoAsync(ulong userId, string? ipAddress)
+        {
+            var user = await _dbSet.FindAsync(userId);
+            if (user != null)
+            {
+                user.LastLoginAt = DateTime.UtcNow;
+                user.LastLoginIp = ipAddress;
+                user.UpdatedAt = DateTime.UtcNow;
+            }
+        }
     }
 }

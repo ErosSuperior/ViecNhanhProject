@@ -3,6 +3,62 @@
   "WorkspaceRootPath": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\controllers\\profilecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\controllers\\profilecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\views\\shared\\components\\navigation\\default.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\views\\shared\\components\\navigation\\default.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\controllers\\subscriptioncontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\controllers\\subscriptioncontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\views\\employer\\mysubscription.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\views\\employer\\mysubscription.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\controllers\\employerprofilecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\controllers\\employerprofilecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\controllers\\employercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\controllers\\employercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\controllers\\applicationsmvccontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\controllers\\applicationsmvccontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\views\\shared\\_stafflayout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\views\\shared\\_stafflayout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\views\\shared\\_employerlayout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\views\\shared\\_employerlayout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\views\\home\\homepage.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\views\\home\\homepage.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D1E5DF24-504C-4EC7-B3C1-1730C9BDF1F0}|ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.infrastructure\\persistence\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D1E5DF24-504C-4EC7-B3C1-1730C9BDF1F0}|ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj|solutionrelative:viecnhanh.infrastructure\\persistence\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{5F7DC8F9-F473-46BF-A439-BBEAB0A113F5}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.domain\\entities\\devicetoken.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{5F7DC8F9-F473-46BF-A439-BBEAB0A113F5}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|solutionrelative:viecnhanh.domain\\entities\\devicetoken.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -838,15 +894,190 @@
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:0:0:{6324226f-61b6-4f28-92ee-18d4b5fe1e48}"
+              "Name": "ST:0:0:{d84ee353-0bef-5a41-a649-8f89aca5d84d}"
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:0:0:{d84ee353-0bef-5a41-a649-8f89aca5d84d}"
+              "Name": "ST:0:0:{6324226f-61b6-4f28-92ee-18d4b5fe1e48}"
             },
             {
               "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "ProfileController.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\ProfileController.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Controllers\\ProfileController.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\ProfileController.cs",
+              "RelativeToolTip": "ViecNhanh.API\\Controllers\\ProfileController.cs",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAACIAAABcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-16T03:57:02.151Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "SubscriptionController.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\SubscriptionController.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Controllers\\SubscriptionController.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\SubscriptionController.cs",
+              "RelativeToolTip": "ViecNhanh.API\\Controllers\\SubscriptionController.cs",
+              "ViewState": "AgIAAEgAAAAAAAAAAAAAAD0BAAA8AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-16T03:16:15.179Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "MySubscription.cshtml",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Views\\Employer\\MySubscription.cshtml",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Views\\Employer\\MySubscription.cshtml",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Views\\Employer\\MySubscription.cshtml",
+              "RelativeToolTip": "ViecNhanh.API\\Views\\Employer\\MySubscription.cshtml",
+              "ViewState": "AgIAAGkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-16T03:10:38.452Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "EmployerProfileController.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\EmployerProfileController.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Controllers\\EmployerProfileController.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\EmployerProfileController.cs",
+              "RelativeToolTip": "ViecNhanh.API\\Controllers\\EmployerProfileController.cs",
+              "ViewState": "AgIAAO0AAAAAAAAAAAAAAHIAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-16T02:36:39.92Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Default.cshtml",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Views\\Shared\\Components\\Navigation\\Default.cshtml",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Views\\Shared\\Components\\Navigation\\Default.cshtml",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Views\\Shared\\Components\\Navigation\\Default.cshtml",
+              "RelativeToolTip": "ViecNhanh.API\\Views\\Shared\\Components\\Navigation\\Default.cshtml",
+              "ViewState": "AgIAAHUAAAAAAAAAAAAAAHkAAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-16T01:55:17.903Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "EmployerController.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\EmployerController.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Controllers\\EmployerController.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\EmployerController.cs",
+              "RelativeToolTip": "ViecNhanh.API\\Controllers\\EmployerController.cs",
+              "ViewState": "AgIAAE4AAAAAAAAAAAAYwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-16T03:05:07.577Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "AuthController.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\AuthController.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Controllers\\AuthController.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\AuthController.cs",
+              "RelativeToolTip": "ViecNhanh.API\\Controllers\\AuthController.cs",
+              "ViewState": "AgIAAD0AAAAAAAAAAAAAAF0AAAAVAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-16T01:59:54.532Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "ApplicationsMvcController.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\ApplicationsMvcController.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Controllers\\ApplicationsMvcController.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\ApplicationsMvcController.cs",
+              "RelativeToolTip": "ViecNhanh.API\\Controllers\\ApplicationsMvcController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-16T01:59:53.924Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "_StaffLayout.cshtml",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Views\\Shared\\_StaffLayout.cshtml",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Views\\Shared\\_StaffLayout.cshtml",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Views\\Shared\\_StaffLayout.cshtml",
+              "RelativeToolTip": "ViecNhanh.API\\Views\\Shared\\_StaffLayout.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-16T01:55:02.768Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "_EmployerLayout.cshtml",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Views\\Shared\\_EmployerLayout.cshtml",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Views\\Shared\\_EmployerLayout.cshtml",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Views\\Shared\\_EmployerLayout.cshtml",
+              "RelativeToolTip": "ViecNhanh.API\\Views\\Shared\\_EmployerLayout.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-16T01:54:03.849Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "_Layout.cshtml",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Views\\Shared\\_Layout.cshtml",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Views\\Shared\\_Layout.cshtml",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Views\\Shared\\_Layout.cshtml",
+              "RelativeToolTip": "ViecNhanh.API\\Views\\Shared\\_Layout.cshtml",
+              "ViewState": "AgIAAD8AAAAAAAAAAAAAAJEAAACZAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-16T01:53:11.869Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "Homepage.cshtml",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Views\\Home\\Homepage.cshtml",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Views\\Home\\Homepage.cshtml",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Views\\Home\\Homepage.cshtml",
+              "RelativeToolTip": "ViecNhanh.API\\Views\\Home\\Homepage.cshtml",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-16T01:52:48.996Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "Program.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Program.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Program.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Program.cs",
+              "RelativeToolTip": "ViecNhanh.API\\Program.cs",
+              "ViewState": "AgIAAEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-16T01:40:07.599Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "AppDbContext.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Infrastructure\\Persistence\\AppDbContext.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.Infrastructure\\Persistence\\AppDbContext.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Infrastructure\\Persistence\\AppDbContext.cs",
+              "RelativeToolTip": "ViecNhanh.Infrastructure\\Persistence\\AppDbContext.cs",
+              "ViewState": "AgIAAE8AAAAAAAAAAAAmwFMAAAA0AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-16T01:33:30.614Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
               "Title": "DeviceToken.cs",
               "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\Entities\\DeviceToken.cs",
               "RelativeDocumentMoniker": "ViecNhanh.Domain\\Entities\\DeviceToken.cs",
@@ -854,12 +1085,11 @@
               "RelativeToolTip": "ViecNhanh.Domain\\Entities\\DeviceToken.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAkAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-01-16T01:28:31.623Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-01-16T01:28:31.623Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 15,
               "Title": "EmployerProfile.cs",
               "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\Entities\\EmployerProfile.cs",
               "RelativeDocumentMoniker": "ViecNhanh.Domain\\Entities\\EmployerProfile.cs",
@@ -867,8 +1097,7 @@
               "RelativeToolTip": "ViecNhanh.Domain\\Entities\\EmployerProfile.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-01-16T01:26:46.511Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-01-16T01:26:46.511Z"
             }
           ]
         },
@@ -1045,10 +1274,6 @@
             {
               "$type": "Bookmark",
               "Name": "ST:145:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{004be353-6879-467c-9d1e-9ac23cdf6d49}"
             }
           ]
         }

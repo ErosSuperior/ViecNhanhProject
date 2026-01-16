@@ -3,16 +3,20 @@
   "WorkspaceRootPath": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{D1E5DF24-504C-4EC7-B3C1-1730C9BDF1F0}|ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.infrastructure\\persistence\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{D1E5DF24-504C-4EC7-B3C1-1730C9BDF1F0}|ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj|solutionrelative:viecnhanh.infrastructure\\persistence\\appdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{5F7DC8F9-F473-46BF-A439-BBEAB0A113F5}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.domain\\entities\\devicetoken.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{5F7DC8F9-F473-46BF-A439-BBEAB0A113F5}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|solutionrelative:viecnhanh.domain\\entities\\devicetoken.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{D1E5DF24-504C-4EC7-B3C1-1730C9BDF1F0}|ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.infrastructure\\repositories\\userrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D1E5DF24-504C-4EC7-B3C1-1730C9BDF1F0}|ViecNhanh.Infrastructure\\ViecNhanh.Infrastructure.csproj|solutionrelative:viecnhanh.infrastructure\\repositories\\userrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{5F7DC8F9-F473-46BF-A439-BBEAB0A113F5}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.domain\\entities\\employerprofile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{5F7DC8F9-F473-46BF-A439-BBEAB0A113F5}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|solutionrelative:viecnhanh.domain\\entities\\employerprofile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{85B93DF7-E9FD-478A-AAFC-034BCC7F9718}|ViecNhanh.Application\\ViecNhanh.Application.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.application\\interfaces\\repositories\\iuserrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{85B93DF7-E9FD-478A-AAFC-034BCC7F9718}|ViecNhanh.Application\\ViecNhanh.Application.csproj|solutionrelative:viecnhanh.application\\interfaces\\repositories\\iuserrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5F7DC8F9-F473-46BF-A439-BBEAB0A113F5}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.domain\\entities\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5F7DC8F9-F473-46BF-A439-BBEAB0A113F5}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|solutionrelative:viecnhanh.domain\\entities\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,7 +26,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 1152,
-          "SelectedChildIndex": 204,
+          "SelectedChildIndex": 205,
           "Children": [
             {
               "$type": "Bookmark",
@@ -841,50 +845,59 @@
               "Name": "ST:28:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
             },
             {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "AppDbContext.cs",
-              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Infrastructure\\Persistence\\AppDbContext.cs",
-              "RelativeDocumentMoniker": "ViecNhanh.Infrastructure\\Persistence\\AppDbContext.cs",
-              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Infrastructure\\Persistence\\AppDbContext.cs",
-              "RelativeToolTip": "ViecNhanh.Infrastructure\\Persistence\\AppDbContext.cs",
-              "ViewState": "AgIAAE8AAAAAAAAAAAAmwFMAAAA0AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-01-16T01:33:30.614Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{6324226f-61b6-4f28-92ee-18d4b5fe1e48}"
-            },
-            {
               "$type": "Bookmark",
               "Name": "ST:0:0:{d84ee353-0bef-5a41-a649-8f89aca5d84d}"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "DeviceToken.cs",
-              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\Entities\\DeviceToken.cs",
-              "RelativeDocumentMoniker": "ViecNhanh.Domain\\Entities\\DeviceToken.cs",
-              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\Entities\\DeviceToken.cs",
-              "RelativeToolTip": "ViecNhanh.Domain\\Entities\\DeviceToken.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAkAAAAAAAAAA==",
+              "DocumentIndex": 0,
+              "Title": "AuthController.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\AuthController.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.API\\Controllers\\AuthController.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Controllers\\AuthController.cs",
+              "RelativeToolTip": "ViecNhanh.API\\Controllers\\AuthController.cs",
+              "ViewState": "AgIAACcAAAAAAAAAAAAuwEUAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-01-16T01:28:31.623Z",
+              "WhenOpened": "2026-01-16T04:30:05.013Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "User.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\Entities\\User.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.Domain\\Entities\\User.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\Entities\\User.cs",
+              "RelativeToolTip": "ViecNhanh.Domain\\Entities\\User.cs",
+              "ViewState": "AgIAAB0AAAAAAAAAAAAgwC0AAAAqAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-16T04:23:06.031Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "UserRepository.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Infrastructure\\Repositories\\UserRepository.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.Infrastructure\\Repositories\\UserRepository.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Infrastructure\\Repositories\\UserRepository.cs",
+              "RelativeToolTip": "ViecNhanh.Infrastructure\\Repositories\\UserRepository.cs",
+              "ViewState": "AgIAAD8AAAAAAAAAAAAAAFIAAAA2AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-16T04:16:07.296Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "EmployerProfile.cs",
-              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\Entities\\EmployerProfile.cs",
-              "RelativeDocumentMoniker": "ViecNhanh.Domain\\Entities\\EmployerProfile.cs",
-              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\Entities\\EmployerProfile.cs",
-              "RelativeToolTip": "ViecNhanh.Domain\\Entities\\EmployerProfile.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAA==",
+              "Title": "IUserRepository.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Application\\Interfaces\\Repositories\\IUserRepository.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.Application\\Interfaces\\Repositories\\IUserRepository.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Application\\Interfaces\\Repositories\\IUserRepository.cs",
+              "RelativeToolTip": "ViecNhanh.Application\\Interfaces\\Repositories\\IUserRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAABDAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-01-16T01:26:46.511Z",
+              "WhenOpened": "2026-01-16T04:15:48.426Z",
               "EditorCaption": ""
             }
           ]
@@ -1062,10 +1075,6 @@
             {
               "$type": "Bookmark",
               "Name": "ST:145:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{004be353-6879-467c-9d1e-9ac23cdf6d49}"
             }
           ]
         }

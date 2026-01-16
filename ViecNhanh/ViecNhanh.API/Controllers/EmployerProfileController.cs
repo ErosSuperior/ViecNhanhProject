@@ -42,13 +42,17 @@ namespace ViecNhanh.API.Controllers
                 }
 
                 // Create default profile with the User navigation property set
+                // Default location: Ho Chi Minh City center (or any default coordinates)
+                var defaultLocation = new Point(106.6297, 10.8231) { SRID = 4326 };
+
                 profile = new EmployerProfile
                 {
                     UserId = userId,
-                    User = user, // Set the navigation property to establish the FK relationship
+                    User = user,
                     BusinessName = "Chưa đặt tên",
                     EmployerLegalType = "INDIVIDUAL",
                     AddressText = "",
+                    BusinessLocation = defaultLocation, // Required: set default location
                     VerificationStatus = "PENDING",
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
@@ -109,7 +113,7 @@ namespace ViecNhanh.API.Controllers
                 }
             };
 
-            return View("Employer/ProfileEdit", viewModel);
+            return View("~/Views/Employer/ProfileEdit.cshtml", viewModel);
         }
 
         [HttpPost]

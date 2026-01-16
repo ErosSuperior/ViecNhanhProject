@@ -80,7 +80,7 @@ namespace ViecNhanh.API.Controllers
                 FeatureKeys = featureKeys
             };
 
-            return View("Employer/MySubscription", viewModel);
+            return View("~/Views/Employer/MySubscription.cshtml", viewModel);
         }
 
         [HttpGet("Checkout/{planId}")]
@@ -102,7 +102,7 @@ namespace ViecNhanh.API.Controllers
                 FinalAmount = plan.PriceVnd
             };
 
-            return View("Employer/Checkout", viewModel);
+            return View("~/Views/Employer/Checkout.cshtml", viewModel);
         }
 
         [HttpPost("ApplyCoupon")]

@@ -14,5 +14,6 @@ namespace ViecNhanh.Application.Interfaces.Repositories
         Task<Domain.Entities.User?> GetWithJobSeekerProfileAsync(ulong userId);
         Task<Domain.Entities.User?> GetWithEmployerProfileAsync(ulong userId);
         Task<Domain.Entities.User?> GetWithTrustScoreAsync(ulong userId);
+        Task UpdateLoginInfoAsync(ulong userId, string? ipAddress);
     }
 }
