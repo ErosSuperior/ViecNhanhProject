@@ -9,6 +9,7 @@ using ViecNhanh.Infrastructure.Persistence;
 namespace ViecNhanh.API.Controllers
 {
     [Authorize(Roles = "STAFF,ADMIN")]
+    [Route("[controller]")]
     public class StaffJobsController : Controller
     {
         private readonly AppDbContext _context;

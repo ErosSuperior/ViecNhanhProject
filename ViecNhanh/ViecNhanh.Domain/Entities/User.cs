@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -146,6 +146,12 @@ public partial class User
     public virtual ICollection<Review> ReviewToUsers { get; set; } = new List<Review>();
 
     [InverseProperty("User")]
+    public virtual ICollection<SavedJob> SavedJobs { get; set; } = new List<SavedJob>();
+
+    [InverseProperty("User")]
+    public virtual ICollection<SavedSearch> SavedSearches { get; set; } = new List<SavedSearch>();
+
+    [InverseProperty("User")]
     public virtual ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
 
     [InverseProperty("User")]
@@ -153,10 +159,4 @@ public partial class User
 
     [InverseProperty("User")]
     public virtual UserHandle? UserHandle { get; set; }
-
-    [InverseProperty("User")]
-    public virtual ICollection<SavedJob> SavedJobs { get; set; } = new List<SavedJob>();
-
-    [InverseProperty("User")]
-    public virtual ICollection<SavedSearch> SavedSearches { get; set; } = new List<SavedSearch>();
 }

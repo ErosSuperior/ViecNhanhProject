@@ -1,8 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
+using NetTopologySuite.Geometries;
 
 namespace ViecNhanh.Domain.Entities;
 
@@ -26,6 +27,9 @@ public partial class JobSeekerProfile
     [Required]
     [Column("is_available")]
     public bool? IsAvailable { get; set; }
+
+    [Column("base_location")]
+    public Point? BaseLocation { get; set; }
 
     [Column("created_at", TypeName = "datetime")]
     public DateTime CreatedAt { get; set; }

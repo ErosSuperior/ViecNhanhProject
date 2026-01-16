@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
@@ -6,8 +7,9 @@ using Microsoft.EntityFrameworkCore;
 namespace ViecNhanh.Domain.Entities;
 
 [Table("saved_jobs")]
-[Index("UserId", "JobId", Name = "uq_saved_jobs_user_job", IsUnique = true)]
+[Index("JobId", Name = "fk_saved_jobs_job")]
 [Index("UserId", "CreatedAt", Name = "idx_saved_jobs_user")]
+[Index("UserId", "JobId", Name = "uq_saved_jobs_user_job", IsUnique = true)]
 public partial class SavedJob
 {
     [Key]

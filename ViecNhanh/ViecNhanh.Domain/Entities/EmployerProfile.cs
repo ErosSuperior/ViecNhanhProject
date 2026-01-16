@@ -1,8 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
+using NetTopologySuite.Geometries;
 
 namespace ViecNhanh.Domain.Entities;
 
@@ -55,6 +56,9 @@ public partial class EmployerProfile
     [Column("address_text")]
     [StringLength(255)]
     public string AddressText { get; set; } = null!;
+
+    [Column("business_location")]
+    public Point BusinessLocation { get; set; } = null!;
 
     [Column("verification_status")]
     [StringLength(20)]

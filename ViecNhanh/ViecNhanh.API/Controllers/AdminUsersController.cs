@@ -7,6 +7,7 @@ using ViecNhanh.Infrastructure.Persistence;
 namespace ViecNhanh.API.Controllers
 {
     [Authorize(Roles = "ADMIN")]
+    [Route("[controller]")]
     public class AdminUsersController : Controller
     {
         private readonly AppDbContext _context;

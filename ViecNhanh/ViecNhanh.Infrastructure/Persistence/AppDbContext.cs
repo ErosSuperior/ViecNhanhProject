@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using ViecNhanh.Domain.Entities;
@@ -8,6 +8,10 @@ namespace ViecNhanh.Infrastructure.Persistence;
 
 public partial class AppDbContext : DbContext
 {
+    public AppDbContext()
+    {
+    }
+
     public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options)
     {
@@ -255,7 +259,12 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.UserId).HasName("PRIMARY");
 
+            entity.HasIndex(e => e.BusinessLocation, "spx_emp_location")
+                .HasAnnotation("MySql:IndexPrefixLength", new[] { 32 })
+                .HasAnnotation("MySql:SpatialIndex", true);
+
             entity.Property(e => e.UserId).ValueGeneratedNever();
+            entity.Property(e => e.BusinessLocation).HasAnnotation("MySql:SpatialReferenceSystemId", 4326);
             entity.Property(e => e.BusinessRegNoHash).IsFixedLength();
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.Property(e => e.TaxCodeHash).IsFixedLength();
@@ -313,7 +322,12 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("PRIMARY");
 
+            entity.HasIndex(e => e.Location, "spx_jobs_location")
+                .HasAnnotation("MySql:IndexPrefixLength", new[] { 32 })
+                .HasAnnotation("MySql:SpatialIndex", true);
+
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.Location).HasAnnotation("MySql:SpatialReferenceSystemId", 4326);
             entity.Property(e => e.ModerationStatus).HasDefaultValueSql("'NORMAL'");
             entity.Property(e => e.PositionsAvailable).HasDefaultValueSql("'1'");
             entity.Property(e => e.SalaryUnit).HasDefaultValueSql("'VND'");
@@ -381,6 +395,7 @@ public partial class AppDbContext : DbContext
             entity.HasKey(e => e.UserId).HasName("PRIMARY");
 
             entity.Property(e => e.UserId).ValueGeneratedNever();
+            entity.Property(e => e.BaseLocation).HasAnnotation("MySql:SpatialReferenceSystemId", 4326);
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.Property(e => e.IsAvailable).HasDefaultValueSql("'1'");
             entity.Property(e => e.PreferredRadiusKm).HasDefaultValueSql("'5'");
@@ -495,6 +510,27 @@ public partial class AppDbContext : DbContext
             entity.HasOne(d => d.Job).WithMany(p => p.Reviews).HasConstraintName("fk_reviews_job");
 
             entity.HasOne(d => d.ToUser).WithMany(p => p.ReviewToUsers).HasConstraintName("fk_reviews_to");
+        });
+
+        modelBuilder.Entity<SavedJob>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+            entity.HasOne(d => d.Job).WithMany(p => p.SavedJobs).HasConstraintName("fk_saved_jobs_job");
+
+            entity.HasOne(d => d.User).WithMany(p => p.SavedJobs).HasConstraintName("fk_saved_jobs_user");
+        });
+
+        modelBuilder.Entity<SavedSearch>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
+            entity.Property(e => e.UpdatedAt).ValueGeneratedOnAddOrUpdate();
+
+            entity.HasOne(d => d.User).WithMany(p => p.SavedSearches).HasConstraintName("fk_saved_searches_user_id");
         });
 
         modelBuilder.Entity<Skill>(entity =>

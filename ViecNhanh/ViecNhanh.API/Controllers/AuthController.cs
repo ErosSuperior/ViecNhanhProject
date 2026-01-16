@@ -129,7 +129,7 @@ namespace ViecNhanh.API.Controllers
                 return View(model);
             }
 
-            // Create user (this should use MediatR command, but for now direct creation)
+            // Create user
             var user = new ViecNhanh.Domain.Entities.User
             {
                 DisplayName = model.DisplayName,
@@ -142,6 +142,7 @@ namespace ViecNhanh.API.Controllers
             };
 
             await _userRepository.AddAsync(user);
+            await _context.SaveChangesAsync(); // Save to database to get the generated ID
 
             // Auto login
             var claims = new List<Claim>

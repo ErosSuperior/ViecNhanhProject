@@ -1,10 +1,14 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\",
+  "WorkspaceRootPath": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|c:\\users\\baluc\\onedrive\\desktop\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+      "AbsoluteMoniker": "D:0:0:{5F7DC8F9-F473-46BF-A439-BBEAB0A113F5}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.domain\\entities\\devicetoken.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5F7DC8F9-F473-46BF-A439-BBEAB0A113F5}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|solutionrelative:viecnhanh.domain\\entities\\devicetoken.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5F7DC8F9-F473-46BF-A439-BBEAB0A113F5}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|d:\\viecnhanh\\viecnhanhproject\\viecnhanh\\viecnhanh.domain\\entities\\employerprofile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5F7DC8F9-F473-46BF-A439-BBEAB0A113F5}|ViecNhanh.Domain\\ViecNhanh.Domain.csproj|solutionrelative:viecnhanh.domain\\entities\\employerprofile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -13,8 +17,8 @@
       "VerticalTabListWidth": 256,
       "DocumentGroups": [
         {
-          "DockedWidth": 1089,
-          "SelectedChildIndex": 207,
+          "DockedWidth": 1152,
+          "SelectedChildIndex": 206,
           "Children": [
             {
               "$type": "Bookmark",
@@ -470,10 +474,6 @@
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:23:0:{e8034f19-ab72-4f06-83fd-f6832b41aa63}"
-            },
-            {
-              "$type": "Bookmark",
               "Name": "ST:29:0:{e8034f19-ab72-4f06-83fd-f6832b41aa63}"
             },
             {
@@ -662,15 +662,7 @@
             },
             {
               "$type": "Bookmark",
-              "Name": "ST:0:0:{0174dea2-fdbe-4ef1-8f99-c0beae78880f}"
-            },
-            {
-              "$type": "Bookmark",
               "Name": "ST:131:0:{75188d03-9892-4ae2-abf1-207126247ce5}"
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
             },
             {
               "$type": "Bookmark",
@@ -778,6 +770,10 @@
             },
             {
               "$type": "Bookmark",
+              "Name": "ST:23:0:{e8034f19-ab72-4f06-83fd-f6832b41aa63}"
+            },
+            {
+              "$type": "Bookmark",
               "Name": "ST:3:0:{57d563b6-44a5-47df-85be-f4199ad6b651}"
             },
             {
@@ -842,19 +838,36 @@
             },
             {
               "$type": "Bookmark",
+              "Name": "ST:0:0:{6324226f-61b6-4f28-92ee-18d4b5fe1e48}"
+            },
+            {
+              "$type": "Bookmark",
               "Name": "ST:0:0:{d84ee353-0bef-5a41-a649-8f89aca5d84d}"
             },
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "launchSettings.json",
-              "DocumentMoniker": "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Properties\\launchSettings.json",
-              "RelativeDocumentMoniker": "ViecNhanh.API\\Properties\\launchSettings.json",
-              "ToolTip": "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Properties\\launchSettings.json",
-              "RelativeToolTip": "ViecNhanh.API\\Properties\\launchSettings.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAACIAAAAWAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-01-13T14:30:49.737Z",
+              "Title": "DeviceToken.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\Entities\\DeviceToken.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.Domain\\Entities\\DeviceToken.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\Entities\\DeviceToken.cs",
+              "RelativeToolTip": "ViecNhanh.Domain\\Entities\\DeviceToken.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAkAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-16T01:28:31.623Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "EmployerProfile.cs",
+              "DocumentMoniker": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\Entities\\EmployerProfile.cs",
+              "RelativeDocumentMoniker": "ViecNhanh.Domain\\Entities\\EmployerProfile.cs",
+              "ToolTip": "D:\\Viecnhanh\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.Domain\\Entities\\EmployerProfile.cs",
+              "RelativeToolTip": "ViecNhanh.Domain\\Entities\\EmployerProfile.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-16T01:26:46.511Z",
               "EditorCaption": ""
             }
           ]
@@ -902,7 +915,7 @@
           ]
         },
         {
-          "DockedWidth": 415,
+          "DockedWidth": 352,
           "SelectedChildIndex": -1,
           "Children": [
             {
@@ -936,10 +949,6 @@
             {
               "$type": "Bookmark",
               "Name": "ST:28:0:{e8034f19-ab72-4f06-83fd-f6832b41aa63}"
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:22:0:{e8034f19-ab72-4f06-83fd-f6832b41aa63}"
             },
             {
               "$type": "Bookmark",

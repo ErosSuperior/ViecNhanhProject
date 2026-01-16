@@ -31,7 +31,7 @@ namespace ViecNhanh.API.Controllers
             if (employerProfile == null)
             {
                 TempData["ErrorMessage"] = "Vui lòng hoàn thiện hồ sơ doanh nghiệp trước";
-                return RedirectToAction("Index", "Profile", new { area = "Employer" });
+                return RedirectToAction("Index", "EmployerProfile");
             }
 
             // Get active jobs

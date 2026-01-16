@@ -1,4 +1,5 @@
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
@@ -6,7 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace ViecNhanh.Domain.Entities;
 
 [Table("saved_searches")]
-[Index("UserId", "CreatedAt", Name = "idx_saved_searches_user")]
+[Index("CreatedAt", Name = "idx_saved_searches_created_at")]
+[Index("UserId", Name = "idx_saved_searches_user_id")]
 public partial class SavedSearch
 {
     [Key]
@@ -30,7 +32,7 @@ public partial class SavedSearch
     public DateTime CreatedAt { get; set; }
 
     [Column("updated_at", TypeName = "datetime")]
-    public DateTime UpdatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
 
     [ForeignKey("UserId")]
     [InverseProperty("SavedSearches")]

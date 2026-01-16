@@ -1,8 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
+using NetTopologySuite.Geometries;
 
 namespace ViecNhanh.Domain.Entities;
 
@@ -80,6 +81,9 @@ public partial class Job
     [Column("address_text")]
     [StringLength(255)]
     public string? AddressText { get; set; }
+
+    [Column("location")]
+    public Point Location { get; set; } = null!;
 
     [Column("employer_verified")]
     public bool EmployerVerified { get; set; }

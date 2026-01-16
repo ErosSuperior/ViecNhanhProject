@@ -34,10 +34,18 @@ namespace ViecNhanh.API.Controllers
 
             if (profile == null)
             {
-                // Create default profile
+                // Get the existing user entity to establish the relationship
+                var user = await _context.Users.FindAsync(userId);
+                if (user == null)
+                {
+                    return NotFound("User not found");
+                }
+
+                // Create default profile with the User navigation property set
                 profile = new EmployerProfile
                 {
                     UserId = userId,
+                    User = user, // Set the navigation property to establish the FK relationship
                     BusinessName = "Chưa đặt tên",
                     EmployerLegalType = "INDIVIDUAL",
                     AddressText = "",
