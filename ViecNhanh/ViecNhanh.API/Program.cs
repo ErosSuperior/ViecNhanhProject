@@ -117,7 +117,7 @@ namespace ViecNhanh.API
             });
 
             // Setup recurring jobs
-            //SetupRecurringJobs();
+            SetupRecurringJobs();
 
             app.MapControllerRoute(
                 name: "default",
@@ -127,26 +127,26 @@ namespace ViecNhanh.API
             app.Run();
         }
 
-        //private static void SetupRecurringJobs()
-        //{
-        //    // Recalculate all trust scores daily at 2 AM
-        //    RecurringJob.AddOrUpdate<ITrustScoreService>(
-        //        "recalculate-trust-scores",
-        //        service => service.RecalculateAllScoresAsync(),
-        //        Cron.Daily(2));
+        private static void SetupRecurringJobs()
+        {
+            // Recalculate all trust scores daily at 2 AM
+            RecurringJob.AddOrUpdate<ITrustScoreService>(
+                "recalculate-trust-scores",
+                service => service.RecalculateAllScoresAsync(),
+                Cron.Daily(2));
 
-        //    // Close expired jobs hourly
-        //    RecurringJob.AddOrUpdate<IJobManagementService>(
-        //        "close-expired-jobs",
-        //        service => service.CloseExpiredJobsAsync(),
-        //        Cron.Hourly);
+            // Close expired jobs hourly
+            RecurringJob.AddOrUpdate<IJobManagementService>(
+                "close-expired-jobs",
+                service => service.CloseExpiredJobsAsync(),
+                Cron.Hourly);
 
-        //    // Clean up old notifications weekly
-        //    RecurringJob.AddOrUpdate<INotificationCleanupService>(
-        //        "cleanup-old-notifications",
-        //        service => service.CleanupOldNotificationsAsync(),
-        //        Cron.Weekly);
-        //}
+            // Clean up old notifications weekly
+            RecurringJob.AddOrUpdate<INotificationCleanupService>(
+                "cleanup-old-notifications",
+                service => service.CleanupOldNotificationsAsync(),
+                Cron.Weekly);
+        }
     }
 
     // Simple authorization filter for Hangfire dashboard

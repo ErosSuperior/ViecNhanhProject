@@ -1,0 +1,81 @@
+@model ViecNhanh.API.ViewModels.Shared.JobCardViewModel
+
+<div class="flex items-start gap-4">
+    <!-- Logo/Icon -->
+    <div class="flex-shrink-0">
+        <div class="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center text-primary font-bold text-lg">
+            @Model.EmployerName.Substring(0, 1).ToUpper()
+        </div>
+    </div>
+    
+    <div class="flex-1 min-w-0">
+        <!-- Flash Job Badge -->
+        @if (Model.IsFlashJob)
+        {
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-red-50 text-red-600 rounded-lg text-xs font-semibold mb-2">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd"/>
+                </svg>
+                Việc Gấp
+            </div>
+        }
+        
+        <!-- Job Title -->
+        <h3 class="text-lg font-semibold text-text-primary mb-1 line-clamp-2 hover:text-primary transition-colors">
+            @Model.Title
+        </h3>
+        
+        <!-- Company Name -->
+        <p class="text-sm text-text-secondary mb-3">
+            <span>@Model.EmployerName</span>
+            @if (Model.EmployerVerified)
+            {
+                <svg class="w-4 h-4 text-blue-500 inline-block ml-1" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+            }
+        </p>
+        
+        <!-- Description -->
+        @if (!string.IsNullOrEmpty(Model.ShortDescription))
+        {
+            <p class="text-sm text-text-secondary mb-3 line-clamp-2">
+                @Model.ShortDescription
+            </p>
+        }
+        
+        <!-- Salary -->
+        @if (!string.IsNullOrEmpty(Model.SalaryDisplay))
+        {
+            <div class="flex items-center gap-1.5 font-semibold text-primary mb-3">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>@Model.SalaryDisplay</span>
+            </div>
+        }
+        
+        <!-- Positions -->
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-1 bg-primary/10 text-primary rounded-lg text-xs font-medium">
+                @Model.PositionsAvailable vị trí
+            </span>
+            
+            @if (Model.DistanceKm.HasValue)
+            {
+                <span class="inline-flex items-center px-2.5 py-1 bg-gray-100 text-text-secondary rounded-lg text-xs">
+                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    @Model.DistanceKm.Value.ToString("F1") km
+                </span>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Posted Time -->
+<div class="mt-4 pt-4 border-t border-border flex items-center justify-between text-xs text-text-secondary">
+    <span>@Model.TimeAgo</span>
+</div>
