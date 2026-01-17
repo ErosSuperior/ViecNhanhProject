@@ -39,7 +39,7 @@ public partial class BillingPayment
     [StringLength(20)]
     public string Status { get; set; } = null!;
 
-    [Column("raw_payload_json", TypeName = "json")]
+    [Column("raw_payload_json", TypeName = "text")]
     public string? RawPayloadJson { get; set; }
 
     [Column("paid_at", TypeName = "datetime")]

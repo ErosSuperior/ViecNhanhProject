@@ -41,7 +41,7 @@ public partial class AuditLog
     [StringLength(255)]
     public string? UserAgent { get; set; }
 
-    [Column("metadata_json", TypeName = "json")]
+    [Column("metadata_json", TypeName = "text")]
     public string? MetadataJson { get; set; }
 
     [Column("created_at", TypeName = "datetime")]

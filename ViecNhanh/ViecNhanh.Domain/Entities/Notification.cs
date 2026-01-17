@@ -34,7 +34,7 @@ public partial class Notification
     [StringLength(1000)]
     public string Body { get; set; } = null!;
 
-    [Column("payload_json", TypeName = "json")]
+    [Column("payload_json", TypeName = "text")]
     public string? PayloadJson { get; set; }
 
     [Column("is_read")]

@@ -34,31 +34,39 @@ namespace ViecNhanh.API.Controllers
                 .CountAsync(r => r.Status == "OPEN");
 
             // Get recent activity (last 10 items)
-            var recentIdentityVerifications = await _context.CitizenIdentities
+            var recentIdentityVerificationsData = await _context.CitizenIdentities
                 .Where(c => c.VerificationStatus != "PENDING" && c.VerifiedAt.HasValue)
                 .OrderByDescending(c => c.VerifiedAt)
                 .Take(5)
+                .Select(c => new { c.FullName, VerifiedAt = c.VerifiedAt!.Value })
+                .ToListAsync();
+            
+            var recentIdentityVerifications = recentIdentityVerificationsData
                 .Select(c => new ActivityItemViewModel
                 {
                     Type = "IDENTITY_VERIFICATION",
                     Description = $"Xác minh CCCD cho {c.FullName}",
-                    CreatedAt = c.VerifiedAt!.Value,
-                    TimeAgo = GetTimeAgo(c.VerifiedAt!.Value)
+                    CreatedAt = c.VerifiedAt,
+                    TimeAgo = GetTimeAgo(c.VerifiedAt)
                 })
-                .ToListAsync();
+                .ToList();
 
-            var recentBusinessVerifications = await _context.EmployerProfiles
+            var recentBusinessVerificationsData = await _context.EmployerProfiles
                 .Where(e => e.VerificationStatus != "PENDING" && e.VerifiedAt.HasValue)
                 .OrderByDescending(e => e.VerifiedAt)
                 .Take(5)
+                .Select(e => new { e.BusinessName, VerifiedAt = e.VerifiedAt!.Value })
+                .ToListAsync();
+            
+            var recentBusinessVerifications = recentBusinessVerificationsData
                 .Select(e => new ActivityItemViewModel
                 {
                     Type = "BUSINESS_VERIFICATION",
                     Description = $"Xác minh doanh nghiệp: {e.BusinessName}",
-                    CreatedAt = e.VerifiedAt!.Value,
-                    TimeAgo = GetTimeAgo(e.VerifiedAt!.Value)
+                    CreatedAt = e.VerifiedAt,
+                    TimeAgo = GetTimeAgo(e.VerifiedAt)
                 })
-                .ToListAsync();
+                .ToList();
 
             var allActivities = recentIdentityVerifications
                 .Concat(recentBusinessVerifications)

@@ -22,7 +22,7 @@ public partial class SavedSearch
     [StringLength(255)]
     public string Name { get; set; } = null!;
 
-    [Column("search_criteria_json", TypeName = "json")]
+    [Column("search_criteria_json", TypeName = "text")]
     public string SearchCriteriaJson { get; set; } = null!;
 
     [Column("notification_enabled")]

@@ -1,6 +1,7 @@
 using System.Text;
 using Hangfire;
 using Hangfire.AspNetCore;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -8,6 +9,7 @@ using ViecNhanh.Application;
 using ViecNhanh.Application.Interfaces.Services;
 using ViecNhanh.Infrastructure;
 using ViecNhanh.Infrastructure.Persistence;
+using ViecNhanh.Infrastructure.Services;
 
 namespace ViecNhanh.API
 {
@@ -38,17 +40,21 @@ namespace ViecNhanh.API
 
             builder.Services.AddAuthentication(options =>
             {
-                options.DefaultAuthenticateScheme = "Cookies";
-                options.DefaultChallengeScheme = "Cookies";
-                options.DefaultSignInScheme = "Cookies";
+                options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
             })
-            .AddCookie("Cookies", options =>
+            .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
             {
                 options.LoginPath = "/Auth/Login";
                 options.LogoutPath = "/Auth/Logout";
                 options.AccessDeniedPath = "/Auth/AccessDenied";
-                options.ExpireTimeSpan = TimeSpan.FromDays(30);
-                options.SlidingExpiration = true;
+                options.ExpireTimeSpan = TimeSpan.FromHours(8); // Session expires after 8 hours of inactivity
+                options.SlidingExpiration = true; // Reset expiration on each request
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.Cookie.IsEssential = true;
             })
             .AddJwtBearer("Bearer", options =>
             {
@@ -130,30 +136,17 @@ namespace ViecNhanh.API
         //        Cron.Daily(2));
 
         //    // Close expired jobs hourly
-        //    RecurringJob.AddOrUpdate(
+        //    RecurringJob.AddOrUpdate<IJobManagementService>(
         //        "close-expired-jobs",
-        //        () => CloseExpiredJobs(),
+        //        service => service.CloseExpiredJobsAsync(),
         //        Cron.Hourly);
 
         //    // Clean up old notifications weekly
-        //    RecurringJob.AddOrUpdate(
+        //    RecurringJob.AddOrUpdate<INotificationCleanupService>(
         //        "cleanup-old-notifications",
-        //        () => CleanupOldNotifications(),
+        //        service => service.CleanupOldNotificationsAsync(),
         //        Cron.Weekly);
         //}
-
-        private static async Task CloseExpiredJobs()
-        {
-            // This would need a service injected, simplified for demo
-            // In production, inject AppDbContext via IServiceProvider
-            System.Diagnostics.Debug.WriteLine("Closing expired jobs...");
-        }
-
-        private static async Task CleanupOldNotifications()
-        {
-            // This would need a service injected, simplified for demo
-            System.Diagnostics.Debug.WriteLine("Cleaning up old notifications...");
-        }
     }
 
     // Simple authorization filter for Hangfire dashboard

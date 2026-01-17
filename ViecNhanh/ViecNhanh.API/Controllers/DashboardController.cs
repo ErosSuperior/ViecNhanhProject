@@ -192,7 +192,7 @@ namespace ViecNhanh.API.Controllers
                 Stats = stats
             };
 
-            return View("Seeker/SeekerDashboard", viewModel);
+            return View("~/Views/Seeker/SeekerDashboard.cshtml", viewModel);
         }
 
         private int CalculateProfileCompletion(User user)

@@ -221,7 +221,7 @@ INSERT INTO notification_templates (template_key, title_template, body_template,
 
 -- BCrypt hash for "Viecnhanhdemo1" (work factor 12)
 -- Tương thích với: ViecNhanh.Infrastructure/Services/PasswordHasher.cs
-SET @password_hash = '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4.G5lOJbVyHKx4Gu';
+SET @password_hash = '$2a$12$4ZZ/X0uXggtnwCDSxGbV5eTO1L6dZUG7wAHcNq7a2RlV3rXJUcQBm';
 
 -- 1) ADMIN Account
 INSERT INTO users (email, phone, password_hash, role, status, display_name, email_verified, phone_verified, verified_badge, verified_at)
@@ -327,7 +327,7 @@ INSERT INTO employer_profiles (
     SHA2(CONCAT(@demo_business_reg, @hash_salt), 256),
     CONCAT('***', RIGHT(@demo_business_reg, 4)), -- Masked: ***-001
     '123 Nguyễn Huệ, Quận 1, TP.HCM',
-    ST_GeomFromText('POINT(106.7004 10.7769)', 4326), -- Quận 1, HCM
+    ST_GeomFromText('POINT(10.7769 106.7004)', 4326), -- Quận 1, HCM
     'APPROVED',
     1,
     NOW(),
@@ -411,7 +411,7 @@ INSERT INTO job_seeker_profiles (
     'Đại học Bách Khoa TP.HCM - Công nghệ thông tin',
     10,
     1,
-    ST_GeomFromText('POINT(106.6580 10.7727)', 4326) -- Quận 10, HCM
+    ST_GeomFromText('POINT(10.7727 106.6580)', 4326) -- Quận 10, HCM
 );
 
 -- CCCD đã xác minh cho job seeker
@@ -535,7 +535,7 @@ INSERT INTO jobs (
     'OPEN',
     'NORMAL',
     '123 Nguyễn Huệ, Quận 1, TP.HCM',
-    ST_GeomFromText('POINT(106.7004 10.7769)', 4326),
+    ST_GeomFromText('POINT(10.7769 106.7004)', 4326),
     1
 );
 

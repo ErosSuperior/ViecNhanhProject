@@ -51,6 +51,8 @@ namespace ViecNhanh.Infrastructure
             services.AddScoped<ISubscriptionLimitService, SubscriptionLimitService>();
             services.AddScoped<INotificationTemplateRenderer, NotificationTemplateRenderer>();
             services.AddScoped<FlashJobNotificationService>();
+            services.AddScoped<IJobManagementService, JobManagementService>();
+            services.AddScoped<INotificationCleanupService, NotificationCleanupService>();
             
             // External Services
             services.AddScoped<IPaymentService, PaymentService>();

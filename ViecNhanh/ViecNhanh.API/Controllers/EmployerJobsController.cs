@@ -13,7 +13,7 @@ using ViecNhanh.Infrastructure.Services;
 namespace ViecNhanh.API.Controllers
 {
     [Authorize(Roles = "EMPLOYER")]
-    [Route("[controller]")]
+    [Route("employer/jobs")]
     public class EmployerJobsController : Controller
     {
         private readonly AppDbContext _context;

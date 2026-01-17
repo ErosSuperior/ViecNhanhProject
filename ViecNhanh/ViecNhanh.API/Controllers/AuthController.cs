@@ -49,8 +49,16 @@ namespace ViecNhanh.API.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
+            Console.WriteLine($"[LOGIN] Starting login attempt for: {model.EmailOrPhone}");
+            Console.WriteLine($"[LOGIN] ModelState.IsValid: {ModelState.IsValid}");
+            
             if (!ModelState.IsValid)
             {
+                Console.WriteLine("[LOGIN] ModelState is invalid");
+                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    Console.WriteLine($"[LOGIN] Validation error: {error.ErrorMessage}");
+                }
                 return View(model);
             }
 
@@ -58,8 +66,17 @@ namespace ViecNhanh.API.Controllers
             var user = await _userRepository.GetByEmailAsync(model.EmailOrPhone) 
                 ?? await _userRepository.GetByPhoneAsync(model.EmailOrPhone);
 
+            Console.WriteLine($"[LOGIN] User found: {user != null}");
+            if (user != null)
+            {
+                Console.WriteLine($"[LOGIN] User ID: {user.Id}, Role: {user.Role}, Status: {user.Status}");
+                var passwordValid = _passwordHasher.VerifyPassword(model.Password, user.PasswordHash);
+                Console.WriteLine($"[LOGIN] Password valid: {passwordValid}");
+            }
+
             if (user == null || !_passwordHasher.VerifyPassword(model.Password, user.PasswordHash))
             {
+                Console.WriteLine("[LOGIN] Authentication failed - invalid credentials");
                 ModelState.AddModelError(string.Empty, "Email/số điện thoại hoặc mật khẩu không đúng");
                 return View(model);
             }
@@ -98,12 +115,18 @@ namespace ViecNhanh.API.Controllers
                 new Claim(ClaimTypes.Role, user.Role)
             };
 
+            Console.WriteLine($"[LOGIN] Creating claims for user {user.Id}");
+            Console.WriteLine($"[LOGIN] Claims: NameIdentifier={user.Id}, Email={user.Email}, Role={user.Role}");
+
             var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             var authProperties = new AuthenticationProperties
             {
                 IsPersistent = model.RememberMe,
                 ExpiresUtc = model.RememberMe ? DateTimeOffset.UtcNow.AddDays(30) : null
             };
+
+            Console.WriteLine($"[LOGIN] Signing in user with scheme: {CookieAuthenticationDefaults.AuthenticationScheme}");
+            Console.WriteLine($"[LOGIN] IsPersistent: {authProperties.IsPersistent}");
 
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
@@ -116,19 +139,25 @@ namespace ViecNhanh.API.Controllers
                 TempData["WarningMessage"] = "Đăng nhập từ địa chỉ IP mới được phát hiện. Nếu không phải bạn, vui lòng đổi mật khẩu ngay.";
             }
 
+            Console.WriteLine("[LOGIN] Sign in completed");
+
             if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
             {
+                Console.WriteLine($"[LOGIN] Redirecting to ReturnUrl: {model.ReturnUrl}");
                 return Redirect(model.ReturnUrl);
             }
 
             // Redirect based on role
-            return user.Role switch
+            var redirectAction = user.Role switch
             {
                 "EMPLOYER" => RedirectToAction("Dashboard", "Employer"),
                 "STAFF" => RedirectToAction("Dashboard", "Staff"),
                 "ADMIN" => RedirectToAction("Dashboard", "Admin"),
                 _ => RedirectToAction("Index", "Dashboard")
             };
+
+            Console.WriteLine($"[LOGIN] Redirecting to {redirectAction.GetType().Name} for role {user.Role}");
+            return redirectAction;
         }
 
         [HttpGet]
@@ -194,6 +223,7 @@ namespace ViecNhanh.API.Controllers
         }
 
         [HttpGet]
+        [HttpPost]
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

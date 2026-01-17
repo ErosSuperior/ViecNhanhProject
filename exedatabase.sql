@@ -576,7 +576,7 @@ CREATE TABLE notifications (
   type         VARCHAR(50) NOT NULL, -- FLASH_JOB/APPLICATION_UPDATE/SYSTEM
   title        VARCHAR(180) NOT NULL,
   body         VARCHAR(1000) NOT NULL,
-  payload_json JSON,
+  payload_json TEXT NULL,
 
   is_read      TINYINT(1) NOT NULL DEFAULT 0,
   created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -691,7 +691,7 @@ CREATE TABLE audit_logs (
   ip            VARCHAR(45) NULL,
   user_agent    VARCHAR(255) NULL,
 
-  metadata_json JSON,
+  metadata_json TEXT NULL,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   PRIMARY KEY (id),
@@ -888,7 +888,7 @@ CREATE TABLE billing_payments (
   amount_vnd         DECIMAL(12,2) NOT NULL,
   status             VARCHAR(20) NOT NULL DEFAULT 'INIT', -- INIT/SUCCEEDED/FAILED
 
-  raw_payload_json   JSON,
+  raw_payload_json   TEXT NULL,
   paid_at            DATETIME NULL,
 
   created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -992,7 +992,7 @@ CREATE TABLE saved_searches (
   id                      BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id                 BIGINT UNSIGNED NOT NULL,
   name                    VARCHAR(255) NOT NULL,
-  search_criteria_json    JSON NOT NULL,
+  search_criteria_json    TEXT NOT NULL,
   notification_enabled    TINYINT(1) NOT NULL DEFAULT 0,
   created_at              DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at              DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,

@@ -10,6 +10,7 @@ using ViecNhanh.Infrastructure.Persistence;
 
 namespace ViecNhanh.API.Controllers
 {
+    [Route("Jobs")]
     public class JobsMvcController : Controller
     {
         private readonly AppDbContext _context;
@@ -124,7 +125,7 @@ namespace ViecNhanh.API.Controllers
             model.TotalPages = (int)Math.Ceiling((double)totalCount / model.PageSize);
             model.Categories = await _context.JobCategories.OrderBy(c => c.Name).ToListAsync();
 
-            return View("Jobs/Search", model);
+            return View("~/Views/Jobs/Search.cshtml", model);
         }
 
         [HttpGet("Details/{id}")]
@@ -244,7 +245,7 @@ namespace ViecNhanh.API.Controllers
                 // viewModel.EstimatedCommute = await CalculateCommuteTime(...);
             }
 
-            return View("Jobs/Details", viewModel);
+            return View("~/Views/Jobs/Details.cshtml", viewModel);
         }
 
         [HttpGet("Details/{id}/QuickApply")]
@@ -361,7 +362,7 @@ namespace ViecNhanh.API.Controllers
                 TotalCount = savedJobs.Count
             };
 
-            return View("Jobs/Saved", viewModel);
+            return View("~/Views/Jobs/Saved.cshtml", viewModel);
         }
 
         [HttpPost("ToggleSave/{jobId}")]
@@ -501,7 +502,7 @@ namespace ViecNhanh.API.Controllers
 
             viewModel.RecentViewedJobs = MapToRecommendedJobs(recentViewedJobs, userSkills, null, null, recentTrustScores, "Đã xem gần đây");
 
-            return View("Jobs/Recommended", viewModel);
+            return View("~/Views/Jobs/Recommended.cshtml", viewModel);
         }
 
         private List<RecommendedJobModel> MapToRecommendedJobs(

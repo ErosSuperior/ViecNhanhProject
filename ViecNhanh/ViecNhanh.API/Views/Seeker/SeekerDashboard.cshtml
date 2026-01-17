@@ -16,7 +16,7 @@
             </div>
             @if (Model.UserProfile.TrustScore != null)
             {
-                @await Html.PartialAsync("_TrustScoreBadge", Model.UserProfile.TrustScore)
+                @await Html.PartialAsync("~/Views/Shared/Partials/_TrustScoreBadge.cshtml", Model.UserProfile.TrustScore)
             }
         </div>
 
@@ -99,7 +99,7 @@
                     <div class="p-6">
                         <div class="flex justify-between items-center mb-6">
                             <h5 class="text-lg font-semibold font-heading text-primary">Ứng tuyển gần đây</h5>
-                            <a asp-controller="Applications" asp-action="Index" 
+                            <a asp-controller="ApplicationsMvc" asp-action="Index" 
                                class="inline-flex items-center text-accent hover:text-accent-hover font-medium text-sm transition-colors duration-200 cursor-pointer">
                                 Xem tất cả
                                 <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -129,7 +129,7 @@
                                             <small class="text-muted text-xs">@app.TimeAgo</small>
                                         </div>
                                         <div class="ml-4">
-                                            @await Html.PartialAsync("_StatusBadge", app.Status)
+                                            @await Html.PartialAsync("~/Views/Shared/Partials/_StatusBadge.cshtml", app.Status)
                                         </div>
                                     </div>
                                 }
@@ -137,7 +137,7 @@
                         }
                         else
                         {
-                            @await Html.PartialAsync("_EmptyState", ("Chưa có ứng tuyển nào", "bi-inbox"))
+                            @await Html.PartialAsync("~/Views/Shared/Partials/_EmptyState.cshtml", ("inbox", "Chưa có ứng tuyển nào", (string?)null, (string?)null))
                         }
                     </div>
                 </div>
@@ -159,7 +159,7 @@
                         }
                         else
                         {
-                            @await Html.PartialAsync("_EmptyState", ("Chưa có việc làm đề xuất", "bi-briefcase"))
+                            @await Html.PartialAsync("~/Views/Shared/Partials/_EmptyState.cshtml", ("search", "Chưa có việc làm đề xuất", (string?)null, (string?)null))
                         }
                     </div>
                 </div>
@@ -224,7 +224,7 @@
                                 </svg>
                                 Cập nhật hồ sơ
                             </a>
-                            <a asp-controller="Applications" asp-action="Index" 
+                            <a asp-controller="ApplicationsMvc" asp-action="Index" 
                                class="flex items-center justify-center w-full px-4 py-3 bg-white text-accent border border-accent rounded-lg hover:bg-accent/5 transition-colors duration-200 font-medium cursor-pointer">
                                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>

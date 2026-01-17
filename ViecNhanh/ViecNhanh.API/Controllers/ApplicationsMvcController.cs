@@ -9,6 +9,7 @@ using ViecNhanh.Infrastructure.Persistence;
 namespace ViecNhanh.API.Controllers
 {
     [Authorize]
+    [Route("Applications")]
     public class ApplicationsMvcController : Controller
     {
         private readonly AppDbContext _context;
@@ -18,7 +19,8 @@ namespace ViecNhanh.API.Controllers
             _context = context;
         }
 
-        [HttpGet]
+        [HttpGet("")]
+        [HttpGet("Index")]
         public async Task<IActionResult> Index(string? status = null)
         {
             var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -75,7 +77,7 @@ namespace ViecNhanh.API.Controllers
                 TotalCount = applicationCards.Count
             };
 
-            return View("Seeker/MyApplications", viewModel);
+            return View("~/Views/Seeker/MyApplications.cshtml", viewModel);
         }
 
         [HttpPost]
@@ -132,7 +134,7 @@ namespace ViecNhanh.API.Controllers
             return RedirectToAction("Index", new { status = "COMPLETED" });
         }
 
-        [HttpGet]
+        [HttpGet("Details/{id}")]
         public async Task<IActionResult> Details(ulong id)
         {
             var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -259,7 +261,7 @@ namespace ViecNhanh.API.Controllers
                 HasReviewed = hasReviewed
             };
 
-            return View("Seeker/ApplicationDetails", viewModel);
+            return View("~/Views/Seeker/ApplicationDetails.cshtml", viewModel);
         }
 
         private string FormatSalary(decimal? min, decimal? max)
