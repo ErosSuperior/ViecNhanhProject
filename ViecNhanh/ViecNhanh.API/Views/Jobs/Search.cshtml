@@ -4,6 +4,43 @@
     Layout = "_Layout";
 }
 
+@section Styles {
+    <!-- noUiSlider CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.css">
+    <style>
+        /* Custom noUiSlider styling */
+        .noUi-target {
+            background: #E2E8F0;
+            border: none;
+            box-shadow: none;
+            height: 8px;
+            border-radius: 4px;
+        }
+        .noUi-connect {
+            background: #0369A1;
+            border-radius: 4px;
+        }
+        .noUi-handle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #0369A1;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            top: -6px;
+        }
+        .noUi-handle:before,
+        .noUi-handle:after {
+            display: none;
+        }
+        .noUi-handle:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.3);
+        }
+    </style>
+}
+
 <div class="min-h-screen bg-background">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -84,13 +121,23 @@
                         <!-- Salary Range -->
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-3">Mức lương (VND)</label>
+                            <!-- Salary Slider -->
+                            <div id="salarySlider" class="mb-4"></div>
                             <div class="grid grid-cols-2 gap-3">
-                                <input type="number" name="minSalary" value="@Model.MinSalary" 
-                                       class="px-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200" 
-                                       placeholder="Từ" />
-                                <input type="number" name="maxSalary" value="@Model.MaxSalary" 
-                                       class="px-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200" 
-                                       placeholder="Đến" />
+                                <div>
+                                    <input type="number" name="minSalary" id="minSalary" value="@Model.MinSalary" 
+                                           class="w-full px-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200 text-sm" 
+                                           placeholder="Từ" min="0" step="10000" />
+                                </div>
+                                <div>
+                                    <input type="number" name="maxSalary" id="maxSalary" value="@Model.MaxSalary" 
+                                           class="w-full px-3 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200 text-sm" 
+                                           placeholder="Đến" min="0" step="10000" />
+                                </div>
+                            </div>
+                            <div class="flex justify-between text-xs text-gray-500 mt-2">
+                                <span>0đ</span>
+                                <span>500K+</span>
                             </div>
                         </div>
                         
@@ -284,7 +331,62 @@
 </div>
 
 @section Scripts {
+    <!-- noUiSlider JS -->
+    <script src="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.js"></script>
     <script>
+        // Initialize Salary Slider
+        (function() {
+            const salarySlider = document.getElementById('salarySlider');
+            const minSalaryInput = document.getElementById('minSalary');
+            const maxSalaryInput = document.getElementById('maxSalary');
+            
+            if (salarySlider && minSalaryInput && maxSalaryInput) {
+                // Get initial values from inputs or use defaults
+                const initialMin = parseFloat(minSalaryInput.value) || 0;
+                const initialMax = parseFloat(maxSalaryInput.value) || 500000;
+                
+                // Create slider
+                noUiSlider.create(salarySlider, {
+                    start: [initialMin, initialMax],
+                    connect: true,
+                    step: 10000,
+                    range: {
+                        'min': 0,
+                        'max': 500000
+                    },
+                    format: {
+                        to: function(value) {
+                            return Math.round(value);
+                        },
+                        from: function(value) {
+                            return Number(value);
+                        }
+                    }
+                });
+                
+                // Update inputs when slider changes
+                salarySlider.noUiSlider.on('update', function(values, handle) {
+                    if (handle === 0) {
+                        minSalaryInput.value = values[0] > 0 ? values[0] : '';
+                    } else {
+                        maxSalaryInput.value = values[1] < 500000 ? values[1] : '';
+                    }
+                });
+                
+                // Update slider when min input changes
+                minSalaryInput.addEventListener('change', function() {
+                    const value = this.value ? parseFloat(this.value) : 0;
+                    salarySlider.noUiSlider.set([value, null]);
+                });
+                
+                // Update slider when max input changes
+                maxSalaryInput.addEventListener('change', function() {
+                    const value = this.value ? parseFloat(this.value) : 500000;
+                    salarySlider.noUiSlider.set([null, value]);
+                });
+            }
+        })();
+        
         // View mode toggle
         document.querySelectorAll('.view-mode-btn').forEach(btn => {
             btn.addEventListener('click', function() {
@@ -315,23 +417,6 @@
             url.searchParams.set('sortBy', this.value);
             window.location.href = url.toString();
         });
-    </script>
-}
-                if (handle === 0) {
-                    document.getElementById('minSalary').value = value;
-                } else {
-                    document.getElementById('maxSalary').value = value;
-                }
-            });
-            
-            document.getElementById('minSalary').addEventListener('change', function() {
-                salarySlider.noUiSlider.set([this.value, null]);
-            });
-            
-            document.getElementById('maxSalary').addEventListener('change', function() {
-                salarySlider.noUiSlider.set([null, this.value]);
-            });
-        }
         
         // Initialize map if map view is active
         @if (Model.ViewMode == "map")

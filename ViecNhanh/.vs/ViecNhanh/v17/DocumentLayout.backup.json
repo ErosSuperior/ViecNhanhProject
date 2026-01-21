@@ -1,12 +1,7 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\",
-  "Documents": [
-    {
-      "AbsoluteMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|c:\\users\\baluc\\onedrive\\desktop\\viecnhanhproject\\viecnhanh\\viecnhanh.api\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{E606E2C9-5D7B-40DE-B389-CA176E2D797F}|ViecNhanh.API\\ViecNhanh.API.csproj|solutionrelative:viecnhanh.api\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
-    }
-  ],
+  "Documents": [],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -14,7 +9,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 1089,
-          "SelectedChildIndex": 207,
+          "SelectedChildIndex": -1,
           "Children": [
             {
               "$type": "Bookmark",
@@ -845,17 +840,8 @@
               "Name": "ST:0:0:{d84ee353-0bef-5a41-a649-8f89aca5d84d}"
             },
             {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "launchSettings.json",
-              "DocumentMoniker": "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Properties\\launchSettings.json",
-              "RelativeDocumentMoniker": "ViecNhanh.API\\Properties\\launchSettings.json",
-              "ToolTip": "C:\\Users\\baluc\\OneDrive\\Desktop\\ViecNhanhProject\\ViecNhanh\\ViecNhanh.API\\Properties\\launchSettings.json",
-              "RelativeToolTip": "ViecNhanh.API\\Properties\\launchSettings.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAANAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-01-13T14:30:49.737Z",
-              "EditorCaption": ""
+              "$type": "Bookmark",
+              "Name": "ST:1:0:{e8034f19-ab72-4f06-83fd-f6832b41aa63}"
             }
           ]
         },

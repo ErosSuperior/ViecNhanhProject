@@ -1,0 +1,143 @@
+Screen	Feature	Sub Feature	Level*	Role	Description	Planned	In Charge	Done	Status	Notes	RDS	Updated	Update Details
+=== PUBLIC SCREENS (Guest) ===													
+Home Page	Landing Page	Hero Section + Search	P1	Guest	Trang chủ với search bar, features, jobs			Yes	Done				
+Home Page	Landing Page	Statistics section	P1	Guest	Hiển thị số liệu thống kê			Yes	Done				
+Job Search	Search Jobs	Keyword search	P1	Guest	Tìm kiếm theo từ khóa			Yes	Done				
+Job Search	Search Jobs	Filter by Category	P1	Guest	Lọc theo danh mục			Yes	Done				
+Job Search	Search Jobs	Filter by Location	P1	Guest	Lọc theo địa điểm			Yes	Done				
+Job Search	Search Jobs	Salary Range Slider	P2	Guest	Lọc theo mức lương			Yes	Done				
+Job Search	Search Jobs	Filter Flash Jobs	P2	Guest	Lọc việc gấp			Yes	Done				
+Job Search	Search Jobs	Filter Verified Employers	P2	Guest	Lọc NTD đã xác minh			Yes	Done				
+Job Search	Search Jobs	Grid/List View Toggle	P2	Guest	Chuyển đổi giao diện hiển thị			Yes	Done				
+Job Search	Search Jobs	Map View	P3	Guest	Xem việc trên bản đồ			No	Not Yet				
+Job Details	View Job	Job Information	P1	Guest	Xem chi tiết công việc			Yes	Done				
+Job Details	View Job	Employer Info Card	P1	Guest	Thông tin nhà tuyển dụng			Yes	Done				
+Job Details	View Job	Similar Jobs	P3	Guest	Việc làm tương tự			No	Not Yet				
+Login	Authentication	Login Form	P1	Guest	Đăng nhập email/phone			Yes	Done				
+Login	Authentication	Remember Me	P2	Guest	Ghi nhớ đăng nhập			Yes	Done				
+Register	Authentication	Register Form	P1	Guest	Đăng ký tài khoản			Yes	Done				
+Register	Authentication	Role Selection	P1	Guest	Chọn Job Seeker/Employer			Yes	Done				
+Register	Authentication	Email Verification	P1	Guest	Xác thực email OTP			Yes	Done				
+Forgot Password	Authentication	Reset Password Flow	P2	Guest	Quên mật khẩu + OTP			Yes	Done				
+=== JOB SEEKER SCREENS ===													
+Dashboard	Job Seeker Dashboard	Profile Completion	P1	Job Seeker	Tiến độ hoàn thiện hồ sơ			No	Not Yet				
+Dashboard	Job Seeker Dashboard	Recent Applications	P1	Job Seeker	Đơn ứng tuyển gần đây			No	Not Yet				
+Dashboard	Job Seeker Dashboard	Recommended Jobs	P2	Job Seeker	Việc gợi ý			No	Not Yet				
+Dashboard	Job Seeker Dashboard	Flash Jobs Nearby	P2	Job Seeker	Việc gấp gần đây			No	Not Yet				
+Job Search	Authenticated Search	Saved Searches	P2	Job Seeker	Lưu tìm kiếm			No	Not Yet				
+Job Search	Authenticated Search	Map View	P3	Job Seeker	Xem bản đồ việc làm			No	Not Yet				
+Job Search	Authenticated Search	One-click Apply	P1	Job Seeker	Ứng tuyển 1 click			Yes	Done				
+Quick Apply	Application	Quick Apply Modal	P1	Job Seeker	Modal ứng tuyển nhanh			Yes	Done				
+Quick Apply	Application	Profile Preview	P2	Job Seeker	Xem trước hồ sơ khi apply			Yes	Done				
+My Applications	Application Mgmt	View All Applications	P1	Job Seeker	Xem tất cả đơn ứng tuyển			Yes	Done				
+My Applications	Application Mgmt	Filter by Status	P2	Job Seeker	Lọc theo trạng thái			Yes	Done				
+My Applications	Application Mgmt	Cancel Application	P2	Job Seeker	Hủy đơn ứng tuyển			Yes	Done				
+Application Details	Application Mgmt	Status Timeline	P2	Job Seeker	Timeline trạng thái			No	Not Yet				
+Application Details	Application Mgmt	Employer Response	P2	Job Seeker	Phản hồi NTD			No	Not Yet				
+My Profile	Profile Mgmt	Basic Info Tab	P1	Job Seeker	Thông tin cơ bản			Yes	Done				
+My Profile	Profile Mgmt	Avatar Upload	P1	Job Seeker	Upload ảnh đại diện			Yes	Done				
+My Profile	Profile Mgmt	Skills Tab	P1	Job Seeker	Quản lý kỹ năng			No	Not Yet				
+My Profile	Profile Mgmt	Availability Tab	P2	Job Seeker	Lịch làm việc			No	Not Yet				
+My Profile	Profile Mgmt	Location Tab	P2	Job Seeker	Vị trí ưu tiên			No	Not Yet				
+My Profile	Profile Mgmt	Work History	P3	Job Seeker	Lịch sử công việc			No	Not Yet				
+Verify Identity	CCCD Verification	Upload Documents	P1	Job Seeker	Upload CCCD/Selfie			Yes	Done				
+Verify Identity	CCCD Verification	Preview Extracted Info	P2	Job Seeker	Xem thông tin trích xuất			Yes	Done				
+Verify Identity	CCCD Verification	Status Tracking	P2	Job Seeker	Theo dõi trạng thái			Yes	Done				
+Notifications	Notification Center	View Notifications	P1	Job Seeker	Xem thông báo			Yes	Done				
+Notifications	Notification Center	Mark as Read	P2	Job Seeker	Đánh dấu đã đọc			Yes	Done				
+My Reviews	Reviews	View Reviews Received	P3	Job Seeker	Xem đánh giá nhận được			No	Not Yet				
+Saved Jobs	Job Management	Save Jobs	P2	Job Seeker	Lưu việc làm			No	Not Yet				
+Recommended	Job Management	Personalized Recommendations	P3	Job Seeker	Gợi ý cá nhân hóa			No	Not Yet				
+=== EMPLOYER SCREENS ===													
+Dashboard	Employer Dashboard	Active Jobs Count	P1	Employer	Số việc đang hoạt động			Yes	Done				
+Dashboard	Employer Dashboard	Applications Stats	P1	Employer	Thống kê ứng viên			Yes	Done				
+Dashboard	Employer Dashboard	Subscription Status	P2	Employer	Trạng thái gói dịch vụ			Yes	Done				
+Dashboard	Employer Dashboard	Applications Chart	P3	Employer	Biểu đồ ứng viên			No	Not Yet				
+Post Job	Job Posting	Basic Info Step	P1	Employer	Bước thông tin cơ bản			Yes	Done				
+Post Job	Job Posting	Compensation Step	P1	Employer	Bước lương thưởng			Yes	Done				
+Post Job	Job Posting	Schedule Step	P1	Employer	Bước lịch làm việc			Yes	Done				
+Post Job	Job Posting	Requirements Step	P1	Employer	Bước yêu cầu			Yes	Done				
+Post Job	Job Posting	Location Step	P1	Employer	Bước địa điểm			Yes	Done				
+Post Job	Job Posting	Media Upload	P2	Employer	Upload ảnh/video			Yes	Done				
+Post Job	Job Posting	Flash Job Options	P2	Employer	Tùy chọn việc gấp			Yes	Done				
+Post Job	Job Posting	Preview & Publish	P1	Employer	Xem trước & đăng			Yes	Done				
+My Jobs	Job Management	View All Jobs	P1	Employer	Xem tất cả việc			Yes	Done				
+My Jobs	Job Management	Filter by Status	P1	Employer	Lọc theo trạng thái			Yes	Done				
+My Jobs	Job Management	Edit Job	P1	Employer	Chỉnh sửa việc			Yes	Done				
+My Jobs	Job Management	Close/Repost Job	P2	Employer	Đóng/đăng lại			Yes	Done				
+Applications	Applicant Mgmt	View Applicants List	P1	Employer	Xem DS ứng viên			Yes	Done				
+Applications	Applicant Mgmt	Accept Applicant	P1	Employer	Chấp nhận UV			Yes	Done				
+Applications	Applicant Mgmt	Reject Applicant	P1	Employer	Từ chối UV			Yes	Done				
+Applications	Applicant Mgmt	Skill Match %	P2	Employer	% kỹ năng phù hợp			No	Not Yet				
+Applications	Applicant Mgmt	Filter/Sort	P2	Employer	Lọc & sắp xếp			Yes	Done				
+Applicant Profile	Applicant Mgmt	View Full Profile	P1	Employer	Xem hồ sơ UV			Yes	Done				
+Applicant Profile	Applicant Mgmt	Trust Score View	P2	Employer	Xem Trust Score			No	Not Yet				
+Business Profile	Profile Mgmt	Basic Business Info	P1	Employer	Thông tin doanh nghiệp			Yes	Done				
+Business Profile	Profile Mgmt	Legal Info	P2	Employer	Thông tin pháp lý			Yes	Done				
+Business Profile	Profile Mgmt	Location & Hours	P2	Employer	Địa điểm & giờ làm			Yes	Done				
+Business Profile	Profile Mgmt	Verification Status	P1	Employer	Trạng thái xác minh			Yes	Done				
+Business Verify	Verification	Upload Documents	P1	Employer	Upload giấy tờ			Yes	Done				
+Business Verify	Verification	Representative Info	P1	Employer	Thông tin người đại diện			Yes	Done				
+Business Verify	Verification	Status Tracking	P2	Employer	Theo dõi trạng thái			Yes	Done				
+Subscription	Subscription	View Plans	P1	Employer	Xem các gói			Yes	Done				
+Subscription	Subscription	Subscribe/Upgrade	P1	Employer	Đăng ký/nâng cấp			Yes	Done				
+Subscription	Subscription	Payment Checkout	P1	Employer	Thanh toán			Yes	Done				
+Subscription	Subscription	Usage Dashboard	P2	Employer	Theo dõi usage			No	Not Yet				
+Analytics	Analytics	Job Performance	P3	Employer	Thống kê việc làm			No	Not Yet				
+Analytics	Analytics	Application Metrics	P3	Employer	Thống kê ứng viên			No	Not Yet				
+Reviews	Reviews	View Received Reviews	P3	Employer	Xem đánh giá nhận			No	Not Yet				
+Reviews	Reviews	Give Review	P2	Employer	Đánh giá Job Seeker			No	Not Yet				
+=== STAFF SCREENS ===													
+Dashboard	Staff Dashboard	Verification Queues	P1	Staff	Queue xác minh			Yes	Done				
+Dashboard	Staff Dashboard	Reports Queue	P1	Staff	Queue báo cáo			Yes	Done				
+Dashboard	Staff Dashboard	Statistics	P2	Staff	Thống kê xử lý			No	Not Yet				
+Identity Verify	CCCD Verification	Verification Queue	P1	Staff	DS chờ xác minh CCCD			Yes	Done				
+Identity Verify	CCCD Verification	Image Viewer	P1	Staff	Xem ảnh CCCD			Yes	Done				
+Identity Verify	CCCD Verification	Approve/Reject	P1	Staff	Duyệt/từ chối			Yes	Done				
+Identity Verify	CCCD Verification	Checklist	P2	Staff	Checklist kiểm tra			No	Not Yet				
+Business Verify	Business Verification	Verification Queue	P1	Staff	DS chờ xác minh DN			Yes	Done				
+Business Verify	Business Verification	Document Viewer	P1	Staff	Xem giấy tờ			Yes	Done				
+Business Verify	Business Verification	Approve/Reject	P1	Staff	Duyệt/từ chối			Yes	Done				
+Reports	Reports Mgmt	Reports Queue	P1	Staff	DS báo cáo			Yes	Done				
+Reports	Reports Mgmt	View Report Detail	P1	Staff	Chi tiết báo cáo			Yes	Done				
+Reports	Reports Mgmt	Resolve Report	P1	Staff	Xử lý báo cáo			Yes	Done				
+Reports	Reports Mgmt	Escalate to Admin	P2	Staff	Chuyển lên Admin			No	Not Yet				
+Flagged Content	Content Moderation	Review Flagged	P2	Staff	Duyệt ND bị flag			No	Not Yet				
+=== ADMIN SCREENS ===													
+Dashboard	Admin Dashboard	System Metrics	P1	Admin	Thống kê hệ thống			Yes	Done				
+Dashboard	Admin Dashboard	User Stats	P1	Admin	Thống kê người dùng			Yes	Done				
+Dashboard	Admin Dashboard	Revenue Stats	P2	Admin	Thống kê doanh thu			No	Not Yet				
+Dashboard	Admin Dashboard	System Health	P2	Admin	Trạng thái hệ thống			No	Not Yet				
+Users	User Mgmt	List All Users	P1	Admin	DS tất cả users			Yes	Done				
+Users	User Mgmt	Search/Filter	P1	Admin	Tìm kiếm/lọc			Yes	Done				
+Users	User Mgmt	View User Detail	P1	Admin	Chi tiết user			Yes	Done				
+Users	User Mgmt	Suspend/Reactivate	P1	Admin	Khóa/mở khóa			Yes	Done				
+Users	User Mgmt	Activity Log	P2	Admin	Log hoạt động			No	Not Yet				
+Jobs	Job Mgmt	List All Jobs	P1	Admin	DS tất cả jobs			Yes	Done				
+Jobs	Job Mgmt	Moderate Jobs	P1	Admin	Kiểm duyệt jobs			Yes	Done				
+Jobs	Job Mgmt	Block/Unblock	P1	Admin	Chặn/bỏ chặn			Yes	Done				
+Plans	Plan Mgmt	List Plans	P1	Admin	DS các gói			Yes	Done				
+Plans	Plan Mgmt	Create/Edit Plan	P1	Admin	Tạo/sửa gói			Yes	Done				
+Plans	Plan Mgmt	Manage Features	P1	Admin	Quản lý features			Yes	Done				
+Coupons	Coupon Mgmt	List Coupons	P2	Admin	DS mã giảm giá			Yes	Done				
+Coupons	Coupon Mgmt	Create/Edit Coupon	P2	Admin	Tạo/sửa coupon			Yes	Done				
+Templates	Notification Templates	List Templates	P2	Admin	DS templates			Yes	Done				
+Templates	Notification Templates	Edit Templates	P2	Admin	Sửa templates			Yes	Done				
+Templates	Notification Templates	Test Template	P3	Admin	Test gửi			No	Not Yet				
+Audit Logs	Audit Mgmt	View Audit Logs	P1	Admin	Xem audit logs			Yes	Done				
+Audit Logs	Audit Mgmt	Filter/Search	P2	Admin	Lọc/tìm kiếm			Yes	Done				
+Audit Logs	Audit Mgmt	Export Logs	P3	Admin	Xuất logs			No	Not Yet				
+Settings	System Settings	General Settings	P2	Admin	Cài đặt chung			Yes	Done				
+Settings	System Settings	Email/SMS Config	P2	Admin	Cấu hình email/SMS			No	Not Yet				
+Settings	System Settings	Payment Config	P2	Admin	Cấu hình thanh toán			No	Not Yet				
+Analytics	System Analytics	User Analytics	P3	Admin	Phân tích users			Yes	Done				
+Analytics	System Analytics	Revenue Analytics	P3	Admin	Phân tích doanh thu			No	Not Yet				
+Analytics	System Analytics	Performance Metrics	P3	Admin	Hiệu suất hệ thống			No	Not Yet				
+=== SUMMARY ===													
+Category	Total	Done	Not Yet											
+Public	19	17	2											
+Job Seeker	28	14	14											
+Employer	36	25	11											
+Staff	15	10	5											
+Admin	27	18	9											
+TOTAL	125	84	41											
