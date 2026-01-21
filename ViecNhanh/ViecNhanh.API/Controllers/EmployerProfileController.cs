@@ -15,13 +15,16 @@ namespace ViecNhanh.API.Controllers
     {
         private readonly AppDbContext _context;
         private readonly ISensitiveDataHasher _sensitiveDataHasher;
+        private readonly ILogger<EmployerProfileController> _logger;
 
         public EmployerProfileController(
             AppDbContext context,
-            ISensitiveDataHasher sensitiveDataHasher)
+            ISensitiveDataHasher sensitiveDataHasher,
+            ILogger<EmployerProfileController> logger)
         {
             _context = context;
             _sensitiveDataHasher = sensitiveDataHasher;
+            _logger = logger;
         }
 
         [HttpGet]
@@ -68,6 +71,21 @@ namespace ViecNhanh.API.Controllers
                 .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync();
 
+            // Get verification documents
+            var verificationDocuments = await _context.EmployerVerificationDocuments
+                .Where(d => d.EmployerUserId == userId)
+                .OrderByDescending(d => d.CreatedAt)
+                .ToListAsync();
+
+            // Extract coordinates from Point (X = Longitude, Y = Latitude in WGS84)
+            double? latitude = null;
+            double? longitude = null;
+            if (profile.BusinessLocation != null && !profile.BusinessLocation.IsEmpty)
+            {
+                latitude = profile.BusinessLocation.Y;  // Latitude is Y coordinate
+                longitude = profile.BusinessLocation.X; // Longitude is X coordinate
+            }
+
             var viewModel = new EmployerProfileViewModel
             {
                 ActiveTab = tab ?? "basic",
@@ -76,8 +94,7 @@ namespace ViecNhanh.API.Controllers
                     BusinessName = profile.BusinessName,
                     BusinessType = profile.BusinessType,
                     BusinessPhone = profile.BusinessPhone,
-                    BusinessEmail = profile.BusinessEmail,
-                    Description = null // TODO: Add Description field to EmployerProfile if needed
+                    BusinessEmail = profile.BusinessEmail
                 },
                 LegalInfo = new LegalInfoViewModel
                 {
@@ -89,13 +106,21 @@ namespace ViecNhanh.API.Controllers
                 Location = new LocationViewModel
                 {
                     AddressText = profile.AddressText,
-                    // TODO: Get latitude/longitude from business_location POINT
+                    Latitude = latitude,
+                    Longitude = longitude
                 },
                 Verification = new VerificationViewModel
                 {
                     VerificationStatus = profile.VerificationStatus,
                     VerifiedAt = profile.VerifiedAt,
-                    VerifiedByName = profile.VerifiedByNavigation?.DisplayName
+                    VerifiedByName = profile.VerifiedByNavigation?.DisplayName,
+                    Documents = verificationDocuments.Select(d => new VerificationDocumentViewModel
+                    {
+                        Id = d.Id,
+                        DocumentType = d.DocumentType,
+                        FileUrl = d.FileUrl,
+                        CreatedAt = d.CreatedAt
+                    }).ToList()
                 },
                 Reviews = new ReviewsViewModel
                 {
@@ -118,10 +143,11 @@ namespace ViecNhanh.API.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateBasicInfo(BasicInfoViewModel model)
+        public async Task<IActionResult> UpdateBasicInfo([Bind(Prefix = "BasicInfo")] BasicInfoViewModel model)
         {
             if (!ModelState.IsValid)
             {
+                LogAndSetValidationErrors("UpdateBasicInfo");
                 return RedirectToAction("Index", new { tab = "basic" });
             }
 
@@ -137,6 +163,7 @@ namespace ViecNhanh.API.Controllers
             profile.BusinessType = model.BusinessType;
             profile.BusinessPhone = model.BusinessPhone;
             profile.BusinessEmail = model.BusinessEmail;
+            
             profile.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
@@ -147,10 +174,11 @@ namespace ViecNhanh.API.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateLocation(LocationViewModel model)
+        public async Task<IActionResult> UpdateLocation([Bind(Prefix = "Location")] LocationViewModel model)
         {
             if (!ModelState.IsValid)
             {
+                LogAndSetValidationErrors("UpdateLocation");
                 return RedirectToAction("Index", new { tab = "location" });
             }
 
@@ -162,13 +190,20 @@ namespace ViecNhanh.API.Controllers
             if (profile == null)
                 return NotFound();
 
+            // Update address text
             profile.AddressText = model.AddressText;
             
-            // TODO: Update business_location POINT if Latitude and Longitude are provided
-            // if (model.Latitude.HasValue && model.Longitude.HasValue)
-            // {
-            //     profile.BusinessLocation = new Point(model.Longitude.Value, model.Latitude.Value) { SRID = 4326 };
-            // }
+            // Update business_location POINT if Latitude and Longitude are provided
+            if (model.Latitude.HasValue && model.Longitude.HasValue)
+            {
+                // Create Point with SRID 4326 (WGS84 - standard GPS coordinate system)
+                // Point constructor: (X = Longitude, Y = Latitude)
+                profile.BusinessLocation = new Point(model.Longitude.Value, model.Latitude.Value) { SRID = 4326 };
+                
+                _logger.LogInformation(
+                    "Updated business location for user {UserId}: Lat={Latitude}, Lng={Longitude}", 
+                    userId, model.Latitude.Value, model.Longitude.Value);
+            }
             
             profile.UpdatedAt = DateTime.UtcNow;
 
@@ -188,6 +223,7 @@ namespace ViecNhanh.API.Controllers
         {
             if (!ModelState.IsValid)
             {
+                LogAndSetValidationErrors("UpdateLegalInfo");
                 return RedirectToAction("Index", new { tab = "legal" });
             }
 
@@ -239,6 +275,7 @@ namespace ViecNhanh.API.Controllers
         {
             if (!ModelState.IsValid)
             {
+                LogAndSetValidationErrors("AddRepresentative");
                 return RedirectToAction("Index", new { tab = "legal" });
             }
 
@@ -274,6 +311,38 @@ namespace ViecNhanh.API.Controllers
 
             TempData["SuccessMessage"] = "Đã thêm người đại diện. Vui lòng chờ xác minh.";
             return RedirectToAction("Index", new { tab = "legal" });
+        }
+
+        /// <summary>
+        /// Helper method to log validation errors and set TempData for frontend notification
+        /// </summary>
+        private void LogAndSetValidationErrors(string actionName)
+        {
+            var errors = ModelState
+                .Where(x => x.Value?.Errors.Count > 0)
+                .Select(x => new
+                {
+                    Field = x.Key,
+                    Errors = x.Value!.Errors.Select(e => e.ErrorMessage).ToList()
+                })
+                .ToList();
+
+            // Log to console/output
+            _logger.LogWarning("[{ActionName}] ModelState validation failed. Invalid fields:", actionName);
+            foreach (var error in errors)
+            {
+                _logger.LogWarning("  - Field '{Field}': {Errors}", error.Field, string.Join("; ", error.Errors));
+            }
+
+            // Set TempData for frontend notification
+            var errorMessages = errors
+                .SelectMany(e => e.Errors.Select(msg => string.IsNullOrEmpty(msg) 
+                    ? $"Trường '{e.Field}' không hợp lệ" 
+                    : msg))
+                .ToList();
+
+            TempData["ErrorMessage"] = string.Join("<br/>", errorMessages);
+            TempData["ValidationErrors"] = System.Text.Json.JsonSerializer.Serialize(errors);
         }
     }
 }

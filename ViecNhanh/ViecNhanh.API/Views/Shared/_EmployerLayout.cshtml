@@ -4,6 +4,10 @@
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 }
 
+@section Styles {
+    @await RenderSectionAsync("Styles", required: false)
+}
+
 <div class="flex min-h-[calc(100vh-64px)]">
     <!-- Sidebar -->
     <aside class="w-64 bg-white border-r border-slate-200 hidden lg:block flex-shrink-0">

@@ -356,7 +356,7 @@ CREATE TABLE jobs (
   CONSTRAINT fk_jobs_employer FOREIGN KEY (employer_id) REFERENCES users(id) ON DELETE RESTRICT,
   CONSTRAINT fk_jobs_category FOREIGN KEY (category_id) REFERENCES job_categories(id) ON DELETE SET NULL,
 
-  CONSTRAINT ck_jobs_job_type CHECK (job_type IN ('HOURLY','SHIFT')),
+  CONSTRAINT ck_jobs_job_type CHECK (job_type IN ('FULL_TIME', 'CONTRACT', 'FREELANCE', 'TEMPORARY', 'INTERN', 'SHIFT', 'HOURLY')),
   CONSTRAINT ck_jobs_status CHECK (status IN ('OPEN','CLOSED','EXPIRED','BLOCKED')),
   CONSTRAINT ck_jobs_moderation CHECK (moderation_status IN ('NORMAL','UNDER_REVIEW','REMOVED')),
   CONSTRAINT ck_jobs_positions CHECK (positions_filled <= positions_available)

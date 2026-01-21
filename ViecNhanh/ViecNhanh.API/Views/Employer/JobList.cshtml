@@ -122,7 +122,7 @@
                             
                             <!-- Badges -->
                             <div class="flex flex-wrap gap-2 mb-4">
-                                @await Html.PartialAsync("_StatusBadge", job.Status)
+                                @await Html.PartialAsync("Partials/_StatusBadge", job.Status)
                                 @if (job.IsFlashJob)
                                 {
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">

@@ -41,10 +41,6 @@ namespace ViecNhanh.API.ViewModels.Employer
         [StringLength(255, ErrorMessage = "Email không được vượt quá 255 ký tự")]
         [Display(Name = "Email doanh nghiệp")]
         public string? BusinessEmail { get; set; }
-
-        [StringLength(1000, ErrorMessage = "Mô tả không được vượt quá 1000 ký tự")]
-        [Display(Name = "Mô tả")]
-        public string? Description { get; set; }
     }
 
     public class LegalInfoViewModel
@@ -65,10 +61,19 @@ namespace ViecNhanh.API.ViewModels.Employer
         public string AddressText { get; set; } = string.Empty;
 
         [Display(Name = "Vĩ độ")]
+        [Range(-90, 90, ErrorMessage = "Vĩ độ phải nằm trong khoảng -90 đến 90")]
         public double? Latitude { get; set; }
 
         [Display(Name = "Kinh độ")]
+        [Range(-180, 180, ErrorMessage = "Kinh độ phải nằm trong khoảng -180 đến 180")]
         public double? Longitude { get; set; }
+
+        /// <summary>
+        /// Kiểm tra xem có tọa độ hợp lệ hay không
+        /// </summary>
+        public bool HasValidCoordinates => Latitude.HasValue && Longitude.HasValue 
+            && Latitude.Value >= -90 && Latitude.Value <= 90 
+            && Longitude.Value >= -180 && Longitude.Value <= 180;
     }
 
     public class VerificationViewModel

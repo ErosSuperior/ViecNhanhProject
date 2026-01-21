@@ -137,7 +137,7 @@ public class SubscriptionLimitService : ISubscriptionLimitService
 
     public async Task<ActiveSubscriptionInfo?> GetActiveSubscriptionAsync(ulong userId)
     {
-        var now = DateTime.UtcNow;
+        var now = DateTime.Now;
         
         var subscription = await _context.Subscriptions
             .Include(s => s.Plan)

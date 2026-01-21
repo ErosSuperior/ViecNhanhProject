@@ -2,6 +2,7 @@ using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using NetTopologySuite.Geometries;
 using System.Security.Claims;
 using ViecNhanh.API.ViewModels.Employer;
 using ViecNhanh.Application.Interfaces;
@@ -21,22 +22,26 @@ namespace ViecNhanh.API.Controllers
         private readonly ISubscriptionLimitService _subscriptionLimitService;
         private readonly FlashJobNotificationService _flashJobService;
         private readonly ITrustScoreService _trustScoreService;
+        private readonly ILogger<EmployerJobsController> _logger;
 
         public EmployerJobsController(
             AppDbContext context, 
             IWebHostEnvironment environment,
             ISubscriptionLimitService subscriptionLimitService,
             FlashJobNotificationService flashJobService,
-            ITrustScoreService trustScoreService)
+            ITrustScoreService trustScoreService,
+            ILogger<EmployerJobsController> logger)
         {
             _context = context;
             _environment = environment;
             _subscriptionLimitService = subscriptionLimitService;
             _flashJobService = flashJobService;
             _trustScoreService = trustScoreService;
+            _logger = logger;
         }
 
         [HttpGet]
+        [Route("")]  // Matches: /employer/jobs
         public async Task<IActionResult> Index(string? status = null)
         {
             var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -78,10 +83,11 @@ namespace ViecNhanh.API.Controllers
                     .ToDictionaryAsync(x => x.Status, x => x.Count)
             };
 
-            return View("Employer/JobList", viewModel);
+            return View("~/Views/Employer/JobList.cshtml", viewModel);
         }
 
         [HttpGet]
+        [Route("create")]  // Matches: /employer/jobs/create
         public async Task<IActionResult> Create()
         {
             var categories = await _context.JobCategories
@@ -106,16 +112,17 @@ namespace ViecNhanh.API.Controllers
                 }).ToList()
             };
 
-            return View("Employer/JobCreate", viewModel);
+            return View("~/Views/Employer/JobCreate.cshtml", viewModel);
         }
 
         [HttpPost]
+        [Route("create")]  // Matches: POST /employer/jobs/create
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CreateJobViewModel model)
         {
-            if (!ModelState.IsValid)
+            // Helper method to reload dropdown data
+            async Task ReloadFormDataAsync()
             {
-                // Reload categories and skills
                 model.Categories = await _context.JobCategories
                     .OrderBy(c => c.Name)
                     .Select(c => new JobCategoryViewModel { Id = c.Id, Name = c.Name })
@@ -124,134 +131,252 @@ namespace ViecNhanh.API.Controllers
                     .OrderBy(s => s.Name)
                     .Select(s => new SkillViewModel { Id = s.Id, Name = s.Name })
                     .ToListAsync();
-                return View("Employer/JobCreate", model);
             }
 
-            var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-            // Check subscription limits for posting jobs
-            var featureKey = model.IsFlashJob ? "FLASH_JOBS_PER_MONTH" : "POST_JOBS_PER_MONTH";
-            var usageInfo = await _subscriptionLimitService.GetFeatureUsageAsync(userId, featureKey);
-            
-            if (!usageInfo.CanUse)
+            try
             {
-                TempData["ErrorMessage"] = $"Bạn đã đạt giới hạn {usageInfo.Limit} tin/tháng. Vui lòng nâng cấp gói để đăng thêm.";
-                // Reload categories and skills
-                model.Categories = await _context.JobCategories
-                    .OrderBy(c => c.Name)
-                    .Select(c => new JobCategoryViewModel { Id = c.Id, Name = c.Name })
-                    .ToListAsync();
-                model.AvailableSkills = await _context.Skills
-                    .OrderBy(s => s.Name)
-                    .Select(s => new SkillViewModel { Id = s.Id, Name = s.Name })
-                    .ToListAsync();
-                return View("Employer/JobCreate", model);
-            }
-
-            // Get employer location if UseBusinessLocation
-            double? latitude = model.Latitude;
-            double? longitude = model.Longitude;
-            
-            if (model.UseBusinessLocation)
-            {
-                var employerProfile = await _context.EmployerProfiles
-                    .FirstOrDefaultAsync(ep => ep.UserId == userId);
-                // TODO: Get location from employer profile spatial data
-            }
-
-            // Create job
-            var job = new Job
-            {
-                EmployerId = userId,
-                CategoryId = model.CategoryId,
-                Title = model.Title,
-                Description = model.Description,
-                JobType = model.JobType,
-                SalaryMin = model.SalaryMin,
-                SalaryMax = model.SalaryMax,
-                ShiftStart = model.ShiftStart,
-                ShiftEnd = model.ShiftEnd,
-                PositionsAvailable = model.PositionsAvailable,
-                PositionsFilled = 0,
-                IsFlashJob = model.IsFlashJob,
-                FlashDeadlineAt = model.FlashDeadlineAt,
-                Status = "OPEN",
-                ModerationStatus = "PENDING",
-                IsScamSuspected = false,
-                CreatedAt = DateTime.UtcNow,
-                UpdatedAt = DateTime.UtcNow,
-                ExpiresAt = DateTime.UtcNow.AddDays(model.ExpiryDays),
-                AddressText = model.CustomAddress
-            };
-
-            _context.Jobs.Add(job);
-            await _context.SaveChangesAsync();
-
-            // Handle file uploads
-            if (model.Photos != null && model.Photos.Any())
-            {
-                var uploadsPath = Path.Combine(_environment.WebRootPath, "uploads", "jobs", job.Id.ToString());
-                Directory.CreateDirectory(uploadsPath);
-
-                foreach (var photo in model.Photos)
+                // Validate ModelState
+                if (!ModelState.IsValid)
                 {
-                    if (photo.Length > 0)
+                    var validationErrors = ModelState
+                        .Where(x => x.Value?.Errors.Count > 0)
+                        .Select(x => new { Field = x.Key, Errors = x.Value!.Errors.Select(e => e.ErrorMessage).ToList() })
+                        .ToList();
+
+                    var errorMessages = string.Join("; ", validationErrors.SelectMany(v => v.Errors));
+                    
+                    _logger.LogWarning("Job creation failed - Validation errors: {Errors}", errorMessages);
+                    
+                    TempData["ErrorMessage"] = "Dữ liệu không hợp lệ. Vui lòng kiểm tra lại các trường bắt buộc.";
+                    TempData["ValidationErrors"] = System.Text.Json.JsonSerializer.Serialize(validationErrors);
+                    
+                    await ReloadFormDataAsync();
+                    return View("~/Views/Employer/JobCreate.cshtml", model);
+                }
+
+                var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                _logger.LogInformation("User {UserId} attempting to create a new job: {JobTitle}", userId, model.Title);
+
+                // Check subscription limits for posting jobs
+                var featureKey = model.IsFlashJob ? "FLASH_JOBS_PER_MONTH" : "POST_JOBS_PER_MONTH";
+                var usageInfo = await _subscriptionLimitService.GetFeatureUsageAsync(userId, featureKey);
+                
+                if (!usageInfo.CanUse)
+                {
+                    var limitError = $"Bạn đã đạt giới hạn {usageInfo.Limit} tin/tháng. Vui lòng nâng cấp gói để đăng thêm.";
+                    _logger.LogWarning("Job creation failed - Subscription limit reached for user {UserId}. Limit: {Limit}, CurrentUsage: {CurrentUsage}", 
+                        userId, usageInfo.Limit, usageInfo.CurrentUsage);
+                    
+                    TempData["ErrorMessage"] = limitError;
+                    await ReloadFormDataAsync();
+                    return View("~/Views/Employer/JobCreate.cshtml", model);
+                }
+
+                // Validate business logic
+                if (model.SalaryMin.HasValue && model.SalaryMax.HasValue && model.SalaryMin > model.SalaryMax)
+                {
+                    var salaryError = "Lương tối thiểu không được lớn hơn lương tối đa.";
+                    _logger.LogWarning("Job creation failed - Invalid salary range: Min={SalaryMin}, Max={SalaryMax}", 
+                        model.SalaryMin, model.SalaryMax);
+                    
+                    ModelState.AddModelError("SalaryMin", salaryError);
+                    TempData["ErrorMessage"] = salaryError;
+                    await ReloadFormDataAsync();
+                    return View("~/Views/Employer/JobCreate.cshtml", model);
+                }
+
+                if (model.IsFlashJob && model.FlashDeadlineAt.HasValue && model.FlashDeadlineAt <= DateTime.Now)
+                {
+                    var deadlineError = "Hạn chót Flash Job phải là thời gian trong tương lai.";
+                    _logger.LogWarning("Job creation failed - Invalid flash deadline: {FlashDeadline}", model.FlashDeadlineAt);
+                    
+                    ModelState.AddModelError("FlashDeadlineAt", deadlineError);
+                    TempData["ErrorMessage"] = deadlineError;
+                    await ReloadFormDataAsync();
+                    return View("~/Views/Employer/JobCreate.cshtml", model);
+                }
+
+                // Validate JobType is one of the allowed values
+                var allowedJobTypes = new[] { "FULL_TIME", "CONTRACT", "FREELANCE", "TEMPORARY", "INTERN", "SHIFT", "HOURLY" };
+                if (!allowedJobTypes.Contains(model.JobType))
+                {
+                    var jobTypeError = $"Loại công việc '{model.JobType}' không hợp lệ.";
+                    _logger.LogWarning("Job creation failed - Invalid JobType '{JobType}' for user {UserId}", model.JobType, userId);
+                    
+                    ModelState.AddModelError("JobType", jobTypeError);
+                    TempData["ErrorMessage"] = jobTypeError;
+                    await ReloadFormDataAsync();
+                    return View("~/Views/Employer/JobCreate.cshtml", model);
+                }
+
+                // Create job
+                var job = new Job
+                {
+                    EmployerId = userId,
+                    CategoryId = model.CategoryId,
+                    Title = model.Title,
+                    Description = model.Description,
+                    JobType = model.JobType,
+                    SalaryMin = model.SalaryMin,
+                    SalaryMax = model.SalaryMax,
+                    SalaryUnit = "VND",
+                    ShiftStart = model.ShiftStart,
+                    ShiftEnd = model.ShiftEnd,
+                    PositionsAvailable = model.PositionsAvailable,
+                    PositionsFilled = 0,
+                    IsFlashJob = model.IsFlashJob,
+                    FlashDeadlineAt = model.FlashDeadlineAt,
+                    Status = "OPEN",
+                    ModerationStatus = "NORMAL",
+                    IsScamSuspected = false,
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow,
+                    ExpiresAt = DateTime.UtcNow.AddDays(model.ExpiryDays),
+                    AddressText = model.CustomAddress
+                };
+
+                // Set location from coordinates or employer business location
+                if (model.UseBusinessLocation)
+                {
+                    var employerProfile = await _context.EmployerProfiles
+                        .FirstOrDefaultAsync(ep => ep.UserId == userId);
+                    if (employerProfile?.BusinessLocation != null)
                     {
-                        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
-                        var extension = Path.GetExtension(photo.FileName).ToLowerInvariant();
-                        
-                        if (allowedExtensions.Contains(extension) && photo.Length <= 5 * 1024 * 1024)
-                        {
-                            var fileName = $"{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid()}{extension}";
-                            var filePath = Path.Combine(uploadsPath, fileName);
-
-                            using (var stream = new FileStream(filePath, FileMode.Create))
-                            {
-                                await photo.CopyToAsync(stream);
-                            }
-
-                            _context.JobMedia.Add(new JobMedium
-                            {
-                                JobId = job.Id,
-                                MediaType = "IMAGE",
-                                Url = $"/uploads/jobs/{job.Id}/{fileName}",
-                                CreatedAt = DateTime.UtcNow
-                            });
-                        }
+                        job.Location = employerProfile.BusinessLocation;
+                        job.AddressText ??= employerProfile.AddressText;
+                    }
+                    else
+                    {
+                        _logger.LogInformation("User {UserId} has no business location set, using default HCM location", userId);
+                        job.Location = new Point(106.660172, 10.762622) { SRID = 4326 };
                     }
                 }
-            }
-
-            // Add required skills
-            if (model.RequiredSkillIds != null && model.RequiredSkillIds.Any())
-            {
-                foreach (var skillId in model.RequiredSkillIds)
+                else if (model.Latitude.HasValue && model.Longitude.HasValue)
                 {
-                    _context.JobRequiredSkills.Add(new JobRequiredSkill
-                    {
-                        JobId = job.Id,
-                        SkillId = skillId
-                    });
+                    job.Location = new Point(model.Longitude.Value, model.Latitude.Value) { SRID = 4326 };
                 }
+                else
+                {
+                    job.Location = new Point(106.660172, 10.762622) { SRID = 4326 };
+                }
+
+                _context.Jobs.Add(job);
+                await _context.SaveChangesAsync();
+                
+                _logger.LogInformation("Job {JobId} created successfully by user {UserId}", job.Id, userId);
+
+                // Handle file uploads
+                if (model.Photos != null && model.Photos.Any())
+                {
+                    try
+                    {
+                        var uploadsPath = Path.Combine(_environment.WebRootPath, "uploads", "jobs", job.Id.ToString());
+                        Directory.CreateDirectory(uploadsPath);
+
+                        var uploadedCount = 0;
+                        foreach (var photo in model.Photos)
+                        {
+                            if (photo.Length > 0)
+                            {
+                                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+                                var extension = Path.GetExtension(photo.FileName).ToLowerInvariant();
+                                
+                                if (!allowedExtensions.Contains(extension))
+                                {
+                                    _logger.LogWarning("Invalid file extension {Extension} for job {JobId}", extension, job.Id);
+                                    continue;
+                                }
+                                
+                                if (photo.Length > 5 * 1024 * 1024)
+                                {
+                                    _logger.LogWarning("File size {Size} exceeds limit for job {JobId}", photo.Length, job.Id);
+                                    continue;
+                                }
+
+                                var fileName = $"{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid()}{extension}";
+                                var filePath = Path.Combine(uploadsPath, fileName);
+
+                                using (var stream = new FileStream(filePath, FileMode.Create))
+                                {
+                                    await photo.CopyToAsync(stream);
+                                }
+
+                                _context.JobMedia.Add(new JobMedium
+                                {
+                                    JobId = job.Id,
+                                    MediaType = "IMAGE",
+                                    Url = $"/uploads/jobs/{job.Id}/{fileName}",
+                                    CreatedAt = DateTime.UtcNow
+                                });
+                                uploadedCount++;
+                            }
+                        }
+                        _logger.LogInformation("Uploaded {Count} photos for job {JobId}", uploadedCount, job.Id);
+                    }
+                    catch (Exception photoEx)
+                    {
+                        _logger.LogError(photoEx, "Error uploading photos for job {JobId}", job.Id);
+                        // Continue without failing the job creation
+                    }
+                }
+
+                // Add required skills
+                if (model.RequiredSkillIds != null && model.RequiredSkillIds.Any())
+                {
+                    foreach (var skillId in model.RequiredSkillIds)
+                    {
+                        _context.JobRequiredSkills.Add(new JobRequiredSkill
+                        {
+                            JobId = job.Id,
+                            SkillId = skillId
+                        });
+                    }
+                    _logger.LogInformation("Added {Count} required skills for job {JobId}", model.RequiredSkillIds.Count, job.Id);
+                }
+
+                await _context.SaveChangesAsync();
+                
+                // Increment subscription usage after successful job creation
+                var featureKeyForIncrement = model.IsFlashJob ? "FLASH_JOBS_PER_MONTH" : "POST_JOBS_PER_MONTH";
+                await _subscriptionLimitService.IncrementUsageAsync(userId, featureKeyForIncrement);
+
+                // Schedule flash job notifications if this is a flash job
+                if (model.IsFlashJob)
+                {
+                    _logger.LogInformation("Scheduling flash job notifications for job {JobId}", job.Id);
+                    BackgroundJob.Enqueue(() => _flashJobService.SendFlashJobNotificationsAsync(job.Id, 5.0));
+                }
+
+                _logger.LogInformation("Job creation completed successfully. JobId: {JobId}, Title: {Title}, IsFlash: {IsFlash}", 
+                    job.Id, job.Title, model.IsFlashJob);
+
+                TempData["SuccessMessage"] = "Đã đăng việc làm thành công!";
+                return RedirectToAction("Details", new { id = job.Id });
             }
-
-            await _context.SaveChangesAsync();
-            
-            // Increment subscription usage after successful job creation
-            var featureKeyForIncrement = model.IsFlashJob ? "FLASH_JOBS_PER_MONTH" : "POST_JOBS_PER_MONTH";
-            await _subscriptionLimitService.IncrementUsageAsync(userId, featureKeyForIncrement);
-
-            // Schedule flash job notifications if this is a flash job
-            if (model.IsFlashJob)
+            catch (DbUpdateException dbEx)
             {
-                BackgroundJob.Enqueue(() => _flashJobService.SendFlashJobNotificationsAsync(job.Id, 5.0));
+                _logger.LogError(dbEx, "Database error while creating job for user. Inner: {InnerMessage}", 
+                    dbEx.InnerException?.Message);
+                
+                TempData["ErrorMessage"] = "Lỗi cơ sở dữ liệu khi tạo việc làm. Vui lòng thử lại sau.";
+                TempData["ErrorDetails"] = dbEx.InnerException?.Message ?? dbEx.Message;
+                
+                await ReloadFormDataAsync();
+                return View("~/Views/Employer/JobCreate.cshtml", model);
             }
-
-            TempData["SuccessMessage"] = "Đã đăng việc làm thành công!";
-            return RedirectToAction("Details", new { id = job.Id });
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error while creating job. Message: {Message}", ex.Message);
+                
+                TempData["ErrorMessage"] = "Đã xảy ra lỗi không mong muốn khi tạo việc làm. Vui lòng thử lại sau.";
+                TempData["ErrorDetails"] = ex.Message;
+                
+                await ReloadFormDataAsync();
+                return View("~/Views/Employer/JobCreate.cshtml", model);
+            }
         }
 
-        [HttpGet("{id}")]
+        [HttpGet("{id}")]  // Already correct: /employer/jobs/{id}
         public async Task<IActionResult> Details(ulong id)
         {
             var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -262,26 +387,64 @@ namespace ViecNhanh.API.Controllers
                 .ThenInclude(jrs => jrs.Skill)
                 .Include(j => j.JobMedia)
                 .Include(j => j.Applications)
+                .ThenInclude(a => a.Seeker)
+                .ThenInclude(s => s.JobSeekerProfile)
                 .FirstOrDefaultAsync(j => j.Id == id && j.EmployerId == userId);
 
             if (job == null)
                 return NotFound();
 
-            var viewModel = new EmployerJobDetailsViewModel
+            // Get job required skills
+            var jobRequiredSkills = job.JobRequiredSkills.Select(jrs => jrs.SkillId).ToList();
+
+            var applicants = job.Applications.Select(a =>
             {
-                Id = job.Id,
-                Title = job.Title,
-                Description = job.Description,
-                Status = job.Status,
-                PositionsAvailable = job.PositionsAvailable,
-                PositionsFilled = job.PositionsFilled,
-                ApplicationsCount = job.Applications.Count,
-                PendingApplicationsCount = job.Applications.Count(a => a.Status == "PENDING"),
-                CreatedAt = job.CreatedAt,
-                ExpiresAt = job.ExpiresAt
+                var matchingSkills = a.Seeker.JobSeekerSkills?
+                    .Where(js => jobRequiredSkills.Contains(js.SkillId))
+                    .Select(js => new SkillViewModel { Id = js.SkillId, Name = js.Skill?.Name ?? "" })
+                    .ToList() ?? new List<SkillViewModel>();
+                
+                var skillMatchPercentage = jobRequiredSkills.Any() 
+                    ? (int)((double)matchingSkills.Count / jobRequiredSkills.Count * 100)
+                    : 0;
+
+                return new ApplicantViewModel
+                {
+                    ApplicationId = a.Id,
+                    SeekerId = a.SeekerId,
+                    SeekerName = a.Seeker.DisplayName ?? a.Seeker.Email,
+                    SeekerAvatar = a.Seeker.AvatarUrl,
+                    IsVerified = a.Seeker.VerifiedBadge,
+                    TrustScore = a.Seeker.TrustScoreCache?.TrustScore,
+                    Rating = null,
+                    SkillMatchPercentage = skillMatchPercentage,
+                    Skills = a.Seeker.JobSeekerSkills?.Take(5).Select(js => new SkillViewModel
+                    {
+                        Id = js.SkillId,
+                        Name = js.Skill?.Name ?? ""
+                    }).ToList() ?? new List<SkillViewModel>(),
+                    MatchingSkills = matchingSkills,
+                    ApplicationStatus = a.Status,
+                    AppliedAt = a.AppliedAt,
+                    SeekerNote = a.SeekerNote,
+                    EmployerNote = a.EmployerNote
+                };
+            }).ToList();
+
+            var statusCounts = job.Applications
+                .GroupBy(a => a.Status)
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            var viewModel = new JobApplicationsViewModel
+            {
+                JobId = id,
+                JobTitle = job.Title,
+                CurrentStatus = null,
+                Applicants = applicants,
+                StatusCounts = statusCounts
             };
 
-            return View("Employer/JobApplications", viewModel);
+            return View("~/Views/Employer/JobApplications.cshtml", viewModel);
         }
 
         [HttpGet("{jobId}/Applications")]
@@ -371,7 +534,7 @@ namespace ViecNhanh.API.Controllers
                 StatusCounts = statusCounts
             };
 
-            return View("Employer/JobApplications", viewModel);
+            return View("~/Views/Employer/JobApplications.cshtml", viewModel);
         }
 
         [HttpPost]
