@@ -23,6 +23,7 @@ namespace ViecNhanh.API.Controllers
         private readonly FlashJobNotificationService _flashJobService;
         private readonly ITrustScoreService _trustScoreService;
         private readonly ILogger<EmployerJobsController> _logger;
+        private readonly IFileStorageService _fileStorage;
 
         public EmployerJobsController(
             AppDbContext context, 
@@ -30,7 +31,8 @@ namespace ViecNhanh.API.Controllers
             ISubscriptionLimitService subscriptionLimitService,
             FlashJobNotificationService flashJobService,
             ITrustScoreService trustScoreService,
-            ILogger<EmployerJobsController> logger)
+            ILogger<EmployerJobsController> logger,
+            IFileStorageService fileStorage)
         {
             _context = context;
             _environment = environment;
@@ -38,6 +40,7 @@ namespace ViecNhanh.API.Controllers
             _flashJobService = flashJobService;
             _trustScoreService = trustScoreService;
             _logger = logger;
+            _fileStorage = fileStorage;
         }
 
         [HttpGet]
@@ -270,9 +273,6 @@ namespace ViecNhanh.API.Controllers
                 {
                     try
                     {
-                        var uploadsPath = Path.Combine(_environment.WebRootPath, "uploads", "jobs", job.Id.ToString());
-                        Directory.CreateDirectory(uploadsPath);
-
                         var uploadedCount = 0;
                         foreach (var photo in model.Photos)
                         {
@@ -294,23 +294,29 @@ namespace ViecNhanh.API.Controllers
                                 }
 
                                 var fileName = $"{DateTime.UtcNow:yyyyMMddHHmmss}_{Guid.NewGuid()}{extension}";
-                                var filePath = Path.Combine(uploadsPath, fileName);
 
-                                using (var stream = new FileStream(filePath, FileMode.Create))
+                                using (var ms = new MemoryStream())
                                 {
-                                    await photo.CopyToAsync(stream);
+                                    await photo.CopyToAsync(ms);
+                                    ms.Position = 0;
+
+                                    // Upload via IFileStorageService (will try cloudinary accounts then fallback to local)
+                                    var folder = $"jobs/{job.Id}";
+                                    var url = await _fileStorage.UploadImageAsync(ms, fileName, folder);
+
+                                    _context.JobMedia.Add(new JobMedium
+                                    {
+                                        JobId = job.Id,
+                                        MediaType = "IMAGE",
+                                        Url = url,
+                                        CreatedAt = DateTime.UtcNow
+                                    });
+
+                                    uploadedCount++;
                                 }
-
-                                _context.JobMedia.Add(new JobMedium
-                                {
-                                    JobId = job.Id,
-                                    MediaType = "IMAGE",
-                                    Url = $"/uploads/jobs/{job.Id}/{fileName}",
-                                    CreatedAt = DateTime.UtcNow
-                                });
-                                uploadedCount++;
                             }
                         }
+
                         _logger.LogInformation("Uploaded {Count} photos for job {JobId}", uploadedCount, job.Id);
                     }
                     catch (Exception photoEx)

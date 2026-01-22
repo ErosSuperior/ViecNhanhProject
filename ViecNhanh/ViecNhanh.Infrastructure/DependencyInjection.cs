@@ -45,6 +45,7 @@ namespace ViecNhanh.Infrastructure
             services.AddScoped<IPasswordHasher, PasswordHasher>();
             services.AddScoped<IEmailService, EmailService>();
             services.AddScoped<ISmsService, SmsService>();
+            // Register FileStorageService (supports cloudinary configured in constructor)
             services.AddScoped<IFileStorageService, FileStorageService>();
             services.AddScoped<ITrustScoreService, TrustScoreService>();
             services.AddSingleton<ISensitiveDataHasher, SensitiveDataHasher>();
