@@ -243,45 +243,43 @@
                     <div class="space-y-3">
                         @foreach (var activity in Model.RecentActivities)
                         {
-                            @{
+                            // ĐÃ SỬA: Bỏ dấu @ trước dấu { ở đây
+                            {
                                 var actionType = activity.Action?.ToUpper() ?? "";
                                 var borderColor = actionType.Contains("REGISTERED") || actionType.Contains("APPROVED") ? "border-emerald-500" :
-                                                  actionType.Contains("SUSPENDED") || actionType.Contains("REJECTED") || actionType.Contains("REPORT") ? "border-red-500" :
-                                                  actionType.Contains("LOGIN") ? "border-blue-500" :
-                                                  actionType.Contains("JOB") || actionType.Contains("APPLICATION") ? "border-amber-500" :
-                                                  "border-sky-500";
-                                
-                                var iconPath = actionType.Contains("REGISTERED") ? 
-                                    "M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" :
-                                    actionType.Contains("LOGIN") ? 
-                                    "M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" :
-                                    actionType.Contains("JOB") ? 
-                                    "M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" :
-                                    actionType.Contains("APPLICATION") ? 
-                                    "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" :
-                                    actionType.Contains("REPORT") ? 
-                                    "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" :
-                                    "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z";
-                            }
-                            <div class="border-l-4 @borderColor bg-slate-50 rounded-r-lg p-4 hover:bg-slate-100 transition-colors">
-                                <div class="flex items-start gap-3">
-                                    <div class="flex-shrink-0 mt-0.5">
-                                        <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="@iconPath"></path>
-                                        </svg>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <div class="flex items-center justify-between mb-1">
-                                            <p class="font-semibold text-slate-900 text-sm">@activity.Action</p>
-                                            <p class="text-xs text-slate-500 whitespace-nowrap ml-2">@activity.Timestamp.ToString("dd/MM/yyyy HH:mm")</p>
+                                actionType.Contains("SUSPENDED") || actionType.Contains("REJECTED") || actionType.Contains("REPORT") ? "border-red-500" :
+                                actionType.Contains("LOGIN") ? "border-blue-500" :
+                                actionType.Contains("JOB") || actionType.Contains("APPLICATION") ? "border-amber-500" :
+                                "border-sky-500";
+
+                                var iconPath = actionType.Contains("REGISTERED") ?
+                                "M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" :
+                                actionType.Contains("LOGIN") ?
+                                "M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" :
+                                actionType.Contains("REPORT") ?
+                                "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" :
+                                "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z";
+
+                                <div class="border-l-4 @borderColor bg-slate-50 rounded-r-lg p-4 hover:bg-slate-100 transition-colors">
+                                    <div class="flex items-start gap-3">
+                                        <div class="flex-shrink-0 mt-0.5">
+                                            <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="@iconPath"></path>
+                                            </svg>
                                         </div>
-                                        @if (!string.IsNullOrEmpty(activity.Description))
-                                        {
-                                            <p class="text-sm text-slate-600 mt-1">@activity.Description</p>
-                                        }
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between mb-1">
+                                                <p class="font-semibold text-slate-900 text-sm">@activity.Action</p>
+                                                <p class="text-xs text-slate-500 whitespace-nowrap ml-2">@activity.Timestamp.ToString("dd/MM/yyyy HH:mm")</p>
+                                            </div>
+                                            @if (!string.IsNullOrEmpty(activity.Description))
+                                            {
+                                                <p class="text-sm text-slate-600 mt-1">@activity.Description</p>
+                                            }
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            } // Đóng khối code
                         }
                     </div>
                 }

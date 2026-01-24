@@ -182,7 +182,7 @@ namespace ViecNhanh.API.Controllers
                 {
                     Timestamp = r.CreatedAt,
                     Action = "REPORT_FILED",
-                    Description = $"Báo cáo: {r.TargetType} #{r.TargetId} - {r.Reason}"
+                    Description = $"Báo cáo: {r.TargetType} #{r.TargetId} - {r.Description}"
                 })
                 .ToListAsync();
             recentActivities.AddRange(reportsFiled);
@@ -196,7 +196,7 @@ namespace ViecNhanh.API.Controllers
                 {
                     Timestamp = r.CreatedAt,
                     Action = "REPORT_RECEIVED",
-                    Description = $"Nhận báo cáo: {r.Reason} - Trạng thái: {r.Status}"
+                    Description = $"Nhận báo cáo: {r.Description} - Trạng thái: {r.Status}"
                 })
                 .ToListAsync();
             recentActivities.AddRange(reportsAgainst);
