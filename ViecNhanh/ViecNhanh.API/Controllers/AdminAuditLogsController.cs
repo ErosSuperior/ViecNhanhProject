@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using ViecNhanh.Infrastructure.Persistence;
+using System.Text.Json;
 
 namespace ViecNhanh.API.Controllers;
 
@@ -7,23 +10,145 @@ namespace ViecNhanh.API.Controllers;
 [Route("admin/audit-logs")]
 public class AdminAuditLogsController : Controller
 {
-    [HttpGet]
-    public IActionResult Index(string? action, string? user, DateTime? from, DateTime? to)
+    private readonly AppDbContext _context;
+
+    public AdminAuditLogsController(AppDbContext context)
     {
-        // Demo audit logs - in production this would query a real audit log table
-        var logs = new List<dynamic>
+        _context = context;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Index(string? action, string? user, string? entityType, DateTime? from, DateTime? to, int page = 1, int pageSize = 50)
+    {
+        var query = _context.AuditLogs
+            .Include(a => a.ActorUser)
+            .AsQueryable();
+
+        // Apply filters
+        if (!string.IsNullOrEmpty(action))
         {
-            new { Id = 1, Timestamp = DateTime.UtcNow.AddHours(-2), User = "admin@viecnhanh.vn", Action = "USER_SUSPENDED", Entity = "User", EntityId = "12345", Details = "Suspended user for policy violation", IpAddress = "192.168.1.1" },
-            new { Id = 2, Timestamp = DateTime.UtcNow.AddHours(-5), User = "admin@viecnhanh.vn", Action = "JOB_BLOCKED", Entity = "Job", EntityId = "67890", Details = "Blocked job for inappropriate content", IpAddress = "192.168.1.1" },
-            new { Id = 3, Timestamp = DateTime.UtcNow.AddDays(-1), User = "admin@viecnhanh.vn", Action = "COUPON_CREATED", Entity = "Coupon", EntityId = "SUMMER2024", Details = "Created 20% discount coupon", IpAddress = "192.168.1.2" },
-            new { Id = 4, Timestamp = DateTime.UtcNow.AddDays(-2), User = "staff@viecnhanh.vn", Action = "VERIFICATION_APPROVED", Entity = "IdentityVerification", EntityId = "44556", Details = "Approved identity verification", IpAddress = "10.0.0.5" },
-            new { Id = 5, Timestamp = DateTime.UtcNow.AddDays(-3), User = "admin@viecnhanh.vn", Action = "PLAN_UPDATED", Entity = "Plan", EntityId = "PRO", Details = "Updated PRO plan pricing", IpAddress = "192.168.1.1" },
-        };
+            query = query.Where(a => a.Action.Contains(action));
+        }
+
+        if (!string.IsNullOrEmpty(user))
+        {
+            query = query.Where(a => 
+                (a.ActorUser != null && (a.ActorUser.Email.Contains(user) || a.ActorUser.Id.ToString().Contains(user))) ||
+                a.ActorUserId.ToString().Contains(user));
+        }
+
+        if (!string.IsNullOrEmpty(entityType))
+        {
+            query = query.Where(a => a.EntityType == entityType);
+        }
+
+        if (from.HasValue)
+        {
+            query = query.Where(a => a.CreatedAt >= from.Value);
+        }
+
+        if (to.HasValue)
+        {
+            query = query.Where(a => a.CreatedAt <= to.Value.AddDays(1));
+        }
+
+        var totalRecords = await query.CountAsync();
+
+        var logs = await query
+            .OrderByDescending(a => a.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(a => new
+            {
+                Id = a.Id,
+                Timestamp = a.CreatedAt,
+                User = a.ActorUser != null ? a.ActorUser.Email : "System",
+                UserId = a.ActorUserId,
+                Action = a.Action,
+                Entity = a.EntityType,
+                EntityId = a.EntityId,
+                Details = a.MetadataJson ?? "",
+                IpAddress = a.Ip ?? "N/A",
+                UserAgent = a.UserAgent
+            })
+            .ToListAsync();
 
         ViewBag.Logs = logs;
         ViewBag.ActionFilter = action;
         ViewBag.UserFilter = user;
+        ViewBag.EntityTypeFilter = entityType;
+        ViewBag.FromFilter = from;
+        ViewBag.ToFilter = to;
+        ViewBag.CurrentPage = page;
+        ViewBag.PageSize = pageSize;
+        ViewBag.TotalRecords = totalRecords;
+        ViewBag.TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize);
         
         return View("Admin/AuditLogs");
+    }
+
+    [HttpGet("export")]
+    public async Task<IActionResult> Export(string? action, string? user, string? entityType, DateTime? from, DateTime? to)
+    {
+        var query = _context.AuditLogs
+            .Include(a => a.ActorUser)
+            .AsQueryable();
+
+        // Apply same filters as Index
+        if (!string.IsNullOrEmpty(action))
+        {
+            query = query.Where(a => a.Action.Contains(action));
+        }
+
+        if (!string.IsNullOrEmpty(user))
+        {
+            query = query.Where(a => 
+                (a.ActorUser != null && (a.ActorUser.Email.Contains(user) || a.ActorUser.Id.ToString().Contains(user))) ||
+                a.ActorUserId.ToString().Contains(user));
+        }
+
+        if (!string.IsNullOrEmpty(entityType))
+        {
+            query = query.Where(a => a.EntityType == entityType);
+        }
+
+        if (from.HasValue)
+        {
+            query = query.Where(a => a.CreatedAt >= from.Value);
+        }
+
+        if (to.HasValue)
+        {
+            query = query.Where(a => a.CreatedAt <= to.Value.AddDays(1));
+        }
+
+        var logs = await query
+            .OrderByDescending(a => a.CreatedAt)
+            .Take(10000) // Limit export to 10k records
+            .Select(a => new
+            {
+                Timestamp = a.CreatedAt,
+                User = a.ActorUser != null ? a.ActorUser.Email : "System",
+                Action = a.Action,
+                Entity = a.EntityType,
+                EntityId = a.EntityId,
+                Details = a.MetadataJson ?? "",
+                IpAddress = a.Ip ?? "N/A"
+            })
+            .ToListAsync();
+
+        // Generate CSV
+        var csv = new System.Text.StringBuilder();
+        csv.AppendLine("Timestamp,User,Action,Entity,EntityId,Details,IpAddress");
+        
+        foreach (var log in logs)
+        {
+            csv.AppendLine($"{log.Timestamp:yyyy-MM-dd HH:mm:ss},\"{log.User}\",\"{log.Action}\",\"{log.Entity}\",{log.EntityId},\"{log.Details.Replace("\"", "\"\"")}\",\"{log.IpAddress}\"");
+        }
+
+        var bytes = System.Text.Encoding.UTF8.GetBytes(csv.ToString());
+        var fileName = $"audit_logs_{DateTime.UtcNow:yyyyMMdd_HHmmss}.csv";
+        
+        return File(bytes, "text/csv", fileName);
     }
 }

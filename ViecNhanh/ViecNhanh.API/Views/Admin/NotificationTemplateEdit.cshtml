@@ -118,12 +118,77 @@
                     </svg>
                     Lưu mẫu
                 </button>
+                <button type="button" 
+                        onclick="openTestModal()"
+                        class="bg-emerald-600 text-white font-semibold py-3 px-8 rounded-xl hover:bg-emerald-700 hover:shadow-lg transition-all duration-200 flex items-center cursor-pointer">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Test mẫu
+                </button>
                 <a href="@Url.Action("Index")" 
                    class="bg-white border border-slate-300 text-slate-700 font-semibold py-3 px-8 rounded-xl hover:bg-slate-50 transition-all duration-200 cursor-pointer">
                     Hủy
                 </a>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- Test Modal -->
+<div id="testModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="sticky top-0 bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white p-6 rounded-t-xl flex items-center justify-between">
+            <h3 class="text-xl font-bold">Test Template</h3>
+            <button onclick="closeTestModal()" class="text-white hover:text-slate-200 cursor-pointer">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="p-6">
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-slate-700 mb-2">Test User Name</label>
+                <input type="text" id="testUserName" value="Nguyễn Văn A" class="w-full px-4 py-2 border border-slate-300 rounded-lg">
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-slate-700 mb-2">Test Email</label>
+                <input type="email" id="testEmail" value="test@example.com" class="w-full px-4 py-2 border border-slate-300 rounded-lg">
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-slate-700 mb-2">Test Link</label>
+                <input type="text" id="testLink" value="https://viecnhanh.vn/example" class="w-full px-4 py-2 border border-slate-300 rounded-lg">
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-slate-700 mb-2">Test Company Name</label>
+                <input type="text" id="testCompanyName" value="Công ty ABC" class="w-full px-4 py-2 border border-slate-300 rounded-lg">
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-slate-700 mb-2">Test Job Title</label>
+                <input type="text" id="testJobTitle" value="Nhân viên Part-time" class="w-full px-4 py-2 border border-slate-300 rounded-lg">
+            </div>
+            
+            <button onclick="testTemplate()" class="w-full bg-gradient-to-r from-accent to-sky-600 text-white font-semibold py-3 px-8 rounded-xl hover:from-sky-700 hover:to-accent transition-all duration-200 cursor-pointer">
+                Test Template
+            </button>
+            
+            <div id="testResult" class="mt-6 hidden">
+                <h4 class="text-lg font-semibold text-slate-900 mb-4">Kết quả:</h4>
+                @if (Model.Channel == "EMAIL")
+                {
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Subject:</label>
+                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 font-mono text-sm" id="renderedSubject"></div>
+                    </div>
+                }
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Body:</label>
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap" id="renderedBody"></div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -141,5 +206,66 @@ function copyToClipboard(text) {
         }, 1500);
     });
 }
+
+function openTestModal() {
+    document.getElementById('testModal').classList.remove('hidden');
+}
+
+function closeTestModal() {
+    document.getElementById('testModal').classList.add('hidden');
+    document.getElementById('testResult').classList.add('hidden');
+}
+
+async function testTemplate() {
+    const subject = document.getElementById('Subject')?.value || '';
+    const body = document.getElementById('Body')?.value || '';
+    const testUserName = document.getElementById('testUserName').value;
+    const testEmail = document.getElementById('testEmail').value;
+    const testLink = document.getElementById('testLink').value;
+    const testCompanyName = document.getElementById('testCompanyName').value;
+    const testJobTitle = document.getElementById('testJobTitle').value;
+    
+    const requestData = {
+        Subject: subject,
+        Body: body,
+        TestUserName: testUserName,
+        TestEmail: testEmail,
+        TestLink: testLink,
+        TestCompanyName: testCompanyName,
+        TestJobTitle: testJobTitle
+    };
+    
+    try {
+        const response = await fetch('@Url.Action("TestTemplate", new { key = Model.TemplateKey })', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+            },
+            body: JSON.stringify(requestData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            if (result.renderedSubject) {
+                document.getElementById('renderedSubject').textContent = result.renderedSubject;
+            }
+            document.getElementById('renderedBody').textContent = result.renderedBody;
+            document.getElementById('testResult').classList.remove('hidden');
+        } else {
+            alert('Lỗi: ' + result.message);
+        }
+    } catch (error) {
+        alert('Lỗi khi test template: ' + error.message);
+    }
+}
+
+// Close modal on outside click
+document.getElementById('testModal')?.addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeTestModal();
+    }
+});
 </script>
 

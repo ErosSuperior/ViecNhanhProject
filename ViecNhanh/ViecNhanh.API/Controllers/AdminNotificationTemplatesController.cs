@@ -60,4 +60,59 @@ public class AdminNotificationTemplatesController : Controller
         TempData["SuccessMessage"] = "Template updated successfully (demo mode - changes not persisted)";
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpPost("{key}/test")]
+    [ValidateAntiForgeryToken]
+    public IActionResult TestTemplate(string key, [FromBody] TestTemplateRequest request)
+    {
+        var template = _templates.FirstOrDefault(t => t.TemplateKey == key);
+        if (template == null)
+        {
+            return Json(new { success = false, message = "Template not found" });
+        }
+
+        // Render template with test variables
+        var renderedSubject = request.Subject ?? "";
+        var renderedBody = request.Body ?? "";
+
+        // Replace variables with test data
+        var testVariables = new Dictionary<string, string>
+        {
+            { "{{user_name}}", request.TestUserName ?? "Nguyễn Văn A" },
+            { "{{email}}", request.TestEmail ?? "test@example.com" },
+            { "{{link}}", request.TestLink ?? "https://viecnhanh.vn/example" },
+            { "{{date}}", DateTime.Now.ToString("dd/MM/yyyy") },
+            { "{{company_name}}", request.TestCompanyName ?? "Công ty ABC" },
+            { "{{job_title}}", request.TestJobTitle ?? "Nhân viên Part-time" },
+            { "{{location}}", request.TestLocation ?? "Hồ Chí Minh" },
+            { "{{salary}}", request.TestSalary ?? "15,000,000 VND" }
+        };
+
+        foreach (var variable in testVariables)
+        {
+            renderedSubject = renderedSubject.Replace(variable.Key, variable.Value);
+            renderedBody = renderedBody.Replace(variable.Key, variable.Value);
+        }
+
+        return Json(new
+        {
+            success = true,
+            renderedSubject = renderedSubject,
+            renderedBody = renderedBody,
+            channel = template.Channel
+        });
+    }
+}
+
+public class TestTemplateRequest
+{
+    public string? Subject { get; set; }
+    public string? Body { get; set; }
+    public string? TestUserName { get; set; }
+    public string? TestEmail { get; set; }
+    public string? TestLink { get; set; }
+    public string? TestCompanyName { get; set; }
+    public string? TestJobTitle { get; set; }
+    public string? TestLocation { get; set; }
+    public string? TestSalary { get; set; }
 }

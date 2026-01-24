@@ -30,43 +30,62 @@
     <form method="get" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
         <div class="lg:col-span-1">
             <label class="block text-sm font-medium text-slate-700 mb-2">Action Type</label>
-            <select class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors cursor-pointer text-slate-900" name="action">
+            <select class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors cursor-pointer text-slate-900" name="action" value="@ViewBag.ActionFilter">
                 <option value="">All Actions</option>
-                <option>USER_SUSPENDED</option>
-                <option>USER_REACTIVATED</option>
-                <option>JOB_BLOCKED</option>
-                <option>JOB_APPROVED</option>
-                <option>COUPON_CREATED</option>
-                <option>COUPON_DELETED</option>
-                <option>VERIFICATION_APPROVED</option>
-                <option>VERIFICATION_REJECTED</option>
-                <option>PLAN_UPDATED</option>
-                <option>PLAN_CREATED</option>
+                <option value="USER_SUSPENDED" selected="@(ViewBag.ActionFilter == "USER_SUSPENDED")">USER_SUSPENDED</option>
+                <option value="USER_REACTIVATED" selected="@(ViewBag.ActionFilter == "USER_REACTIVATED")">USER_REACTIVATED</option>
+                <option value="JOB_BLOCKED" selected="@(ViewBag.ActionFilter == "JOB_BLOCKED")">JOB_BLOCKED</option>
+                <option value="JOB_APPROVED" selected="@(ViewBag.ActionFilter == "JOB_APPROVED")">JOB_APPROVED</option>
+                <option value="COUPON_CREATED" selected="@(ViewBag.ActionFilter == "COUPON_CREATED")">COUPON_CREATED</option>
+                <option value="COUPON_DELETED" selected="@(ViewBag.ActionFilter == "COUPON_DELETED")">COUPON_DELETED</option>
+                <option value="VERIFICATION_APPROVED" selected="@(ViewBag.ActionFilter == "VERIFICATION_APPROVED")">VERIFICATION_APPROVED</option>
+                <option value="VERIFICATION_REJECTED" selected="@(ViewBag.ActionFilter == "VERIFICATION_REJECTED")">VERIFICATION_REJECTED</option>
+                <option value="PLAN_UPDATED" selected="@(ViewBag.ActionFilter == "PLAN_UPDATED")">PLAN_UPDATED</option>
+                <option value="PLAN_CREATED" selected="@(ViewBag.ActionFilter == "PLAN_CREATED")">PLAN_CREATED</option>
             </select>
         </div>
 
         <div class="lg:col-span-1">
             <label class="block text-sm font-medium text-slate-700 mb-2">User</label>
-            <input type="text" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors text-slate-900" name="user" placeholder="Email or ID">
+            <input type="text" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors text-slate-900" name="user" placeholder="Email or ID" value="@ViewBag.UserFilter">
+        </div>
+
+        <div class="lg:col-span-1">
+            <label class="block text-sm font-medium text-slate-700 mb-2">Entity Type</label>
+            <select class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors cursor-pointer text-slate-900" name="entityType" value="@ViewBag.EntityTypeFilter">
+                <option value="">All Entities</option>
+                <option value="USER" selected="@(ViewBag.EntityTypeFilter == "USER")">USER</option>
+                <option value="JOB" selected="@(ViewBag.EntityTypeFilter == "JOB")">JOB</option>
+                <option value="COUPON" selected="@(ViewBag.EntityTypeFilter == "COUPON")">COUPON</option>
+                <option value="PLAN" selected="@(ViewBag.EntityTypeFilter == "PLAN")">PLAN</option>
+                <option value="REPORT" selected="@(ViewBag.EntityTypeFilter == "REPORT")">REPORT</option>
+                <option value="IDENTITY" selected="@(ViewBag.EntityTypeFilter == "IDENTITY")">IDENTITY</option>
+                <option value="EMPLOYER" selected="@(ViewBag.EntityTypeFilter == "EMPLOYER")">EMPLOYER</option>
+            </select>
         </div>
 
         <div class="lg:col-span-1">
             <label class="block text-sm font-medium text-slate-700 mb-2">From Date</label>
-            <input type="date" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors text-slate-900" name="from">
+            <input type="date" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors text-slate-900" name="from" value="@(ViewBag.FromFilter?.ToString("yyyy-MM-dd"))">
         </div>
 
         <div class="lg:col-span-1">
             <label class="block text-sm font-medium text-slate-700 mb-2">To Date</label>
-            <input type="date" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors text-slate-900" name="to">
+            <input type="date" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors text-slate-900" name="to" value="@(ViewBag.ToFilter?.ToString("yyyy-MM-dd"))">
         </div>
 
-        <div class="lg:col-span-2 flex items-end">
-            <button type="submit" class="w-full bg-gradient-to-r from-accent to-sky-600 text-white px-6 py-2.5 rounded-lg font-medium hover:from-sky-700 hover:to-accent transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+        <div class="lg:col-span-1 flex items-end gap-2">
+            <button type="submit" class="flex-1 bg-gradient-to-r from-accent to-sky-600 text-white px-6 py-2.5 rounded-lg font-medium hover:from-sky-700 hover:to-accent transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
                 </svg>
-                Apply Filters
+                Filter
             </button>
+            <a href="@Url.Action("Export", new { action = ViewBag.ActionFilter, user = ViewBag.UserFilter, entityType = ViewBag.EntityTypeFilter, from = ViewBag.FromFilter, to = ViewBag.ToFilter })" class="bg-emerald-600 text-white px-4 py-2.5 rounded-lg font-medium hover:bg-emerald-700 transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer" title="Export to CSV">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+            </a>
         </div>
     </form>
 </div>
@@ -153,29 +172,63 @@
     }
 </div>
 
-<!-- Pagination (if needed) -->
-@if (logs != null && logs.Any())
+<!-- Pagination -->
+@if (logs != null && logs.Any() && ViewBag.TotalPages > 1)
 {
     <div class="mt-8 flex items-center justify-between">
         <div class="text-sm text-slate-600">
-            Showing <span class="font-semibold text-slate-900">@logs.Count</span> logs
+            Showing <span class="font-semibold text-slate-900">@((ViewBag.CurrentPage - 1) * ViewBag.PageSize + 1)</span> - 
+            <span class="font-semibold text-slate-900">@Math.Min(ViewBag.CurrentPage * ViewBag.PageSize, ViewBag.TotalRecords)</span> 
+            of <span class="font-semibold text-slate-900">@ViewBag.TotalRecords</span> logs
         </div>
         <div class="flex items-center gap-2">
-            <button class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled>
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-                </svg>
-            </button>
+            @if (ViewBag.CurrentPage > 1)
+            {
+                <a href="@Url.Action("Index", new { page = ViewBag.CurrentPage - 1, action = ViewBag.ActionFilter, user = ViewBag.UserFilter, entityType = ViewBag.EntityTypeFilter, from = ViewBag.FromFilter, to = ViewBag.ToFilter })" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </a>
+            }
+            else
+            {
+                <button class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg opacity-50 cursor-not-allowed" disabled>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+            }
+            
             <div class="flex items-center gap-1">
-                <button class="px-4 py-2 bg-accent text-white rounded-lg font-medium cursor-pointer">1</button>
-                <button class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">2</button>
-                <button class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">3</button>
+                @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
+                {
+                    if (i == ViewBag.CurrentPage)
+                    {
+                        <span class="px-4 py-2 bg-accent text-white rounded-lg font-medium cursor-pointer">@i</span>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Index", new { page = i, action = ViewBag.ActionFilter, user = ViewBag.UserFilter, entityType = ViewBag.EntityTypeFilter, from = ViewBag.FromFilter, to = ViewBag.ToFilter })" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">@i</a>
+                    }
+                }
             </div>
-            <button class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                </svg>
-            </button>
+            
+            @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+            {
+                <a href="@Url.Action("Index", new { page = ViewBag.CurrentPage + 1, action = ViewBag.ActionFilter, user = ViewBag.UserFilter, entityType = ViewBag.EntityTypeFilter, from = ViewBag.FromFilter, to = ViewBag.ToFilter })" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            }
+            else
+            {
+                <button class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg opacity-50 cursor-not-allowed" disabled>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            }
         </div>
     </div>
 }

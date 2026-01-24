@@ -102,8 +102,22 @@ namespace ViecNhanh.API.Controllers
                     .AverageAsync(r => (decimal)r.Rating)
                 : 0;
             
-            // Get recent activities (placeholder - would need activity tracking table)
+            // Get recent activities from AuditLogs and other sources
             var recentActivities = new List<UserActivity>();
+            
+            // Get audit logs related to this user
+            var auditLogs = await _context.AuditLogs
+                .Where(a => a.EntityType == "USER" && a.EntityId == id)
+                .OrderByDescending(a => a.CreatedAt)
+                .Take(10)
+                .Select(a => new UserActivity
+                {
+                    Timestamp = a.CreatedAt,
+                    Action = a.Action,
+                    Description = $"Hành động: {a.Action}" + (!string.IsNullOrEmpty(a.MetadataJson) ? $" - {a.MetadataJson}" : "")
+                })
+                .ToListAsync();
+            recentActivities.AddRange(auditLogs);
             
             // Add user creation as first activity
             recentActivities.Add(new UserActivity
@@ -112,6 +126,17 @@ namespace ViecNhanh.API.Controllers
                 Action = "USER_REGISTERED",
                 Description = "Đăng ký tài khoản"
             });
+            
+            // Add last login
+            if (user.LastLoginAt.HasValue)
+            {
+                recentActivities.Add(new UserActivity
+                {
+                    Timestamp = user.LastLoginAt.Value,
+                    Action = "USER_LOGIN",
+                    Description = $"Đăng nhập từ IP: {user.LastLoginIp ?? "N/A"}"
+                });
+            }
             
             // Add recent jobs if employer
             if (user.Role == "EMPLOYER")
@@ -148,9 +173,37 @@ namespace ViecNhanh.API.Controllers
                 recentActivities.AddRange(recentApplications);
             }
             
+            // Add reports filed by this user
+            var reportsFiled = await _context.Reports
+                .Where(r => r.ReporterId == id)
+                .OrderByDescending(r => r.CreatedAt)
+                .Take(5)
+                .Select(r => new UserActivity
+                {
+                    Timestamp = r.CreatedAt,
+                    Action = "REPORT_FILED",
+                    Description = $"Báo cáo: {r.TargetType} #{r.TargetId} - {r.Reason}"
+                })
+                .ToListAsync();
+            recentActivities.AddRange(reportsFiled);
+            
+            // Add reports against this user
+            var reportsAgainst = await _context.Reports
+                .Where(r => r.TargetType == "USER" && r.TargetId == id)
+                .OrderByDescending(r => r.CreatedAt)
+                .Take(5)
+                .Select(r => new UserActivity
+                {
+                    Timestamp = r.CreatedAt,
+                    Action = "REPORT_RECEIVED",
+                    Description = $"Nhận báo cáo: {r.Reason} - Trạng thái: {r.Status}"
+                })
+                .ToListAsync();
+            recentActivities.AddRange(reportsAgainst);
+            
             recentActivities = recentActivities
                 .OrderByDescending(a => a.Timestamp)
-                .Take(10)
+                .Take(20)
                 .ToList();
 
             var viewModel = new UserDetailViewModel
@@ -171,8 +224,8 @@ namespace ViecNhanh.API.Controllers
                 ReviewsReceived = reviewsReceived,
                 AverageRating = averageRating,
                 RecentActivities = recentActivities,
-                ReportsFiledByUser = 0, // TODO: Count from Reports table
-                ReportsAgainstUser = 0  // TODO: Count from Reports table
+                ReportsFiledByUser = await _context.Reports.CountAsync(r => r.ReporterId == id),
+                ReportsAgainstUser = await _context.Reports.CountAsync(r => r.TargetType == "USER" && r.TargetId == id)
             };
 
             return View("Admin/UserDetail", viewModel);

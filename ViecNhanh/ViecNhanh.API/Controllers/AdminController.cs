@@ -96,10 +96,71 @@ namespace ViecNhanh.API.Controllers
                 ApplicationFunnel = applicationFunnel
             };
 
+            // System Health
+            var systemHealth = new SystemHealthViewModel
+            {
+                DatabaseStatus = "ONLINE",
+                LastHealthCheck = DateTime.UtcNow,
+                UptimePercent = 99, // Placeholder - would calculate from actual uptime
+                AverageResponseTimeMs = 45.2, // Placeholder
+                ErrorRatePercent = 0, // Placeholder
+                Metrics = new List<SystemMetric>
+                {
+                    new SystemMetric
+                    {
+                        Name = "Database Connection",
+                        Value = "Active",
+                        Status = "OK",
+                        Icon = "database"
+                    },
+                    new SystemMetric
+                    {
+                        Name = "API Response Time",
+                        Value = "45ms",
+                        Status = "OK",
+                        Icon = "clock"
+                    },
+                    new SystemMetric
+                    {
+                        Name = "Error Rate",
+                        Value = "0%",
+                        Status = "OK",
+                        Icon = "alert-circle"
+                    },
+                    new SystemMetric
+                    {
+                        Name = "Active Users",
+                        Value = stats.TotalUsers.ToString("N0"),
+                        Status = "OK",
+                        Icon = "users"
+                    }
+                }
+            };
+
+            // Try to get database size (MySQL specific)
+            try
+            {
+                var connection = _context.Database.GetDbConnection();
+                await connection.OpenAsync();
+                using var command = connection.CreateCommand();
+                command.CommandText = "SELECT ROUND(SUM(data_length + index_length) / 1024 / 1024, 2) AS size FROM information_schema.tables WHERE table_schema = DATABASE()";
+                var result = await command.ExecuteScalarAsync();
+                if (result != null && decimal.TryParse(result.ToString(), out var dbSizeMb))
+                {
+                    systemHealth.DatabaseSizeBytes = (long)(dbSizeMb * 1024 * 1024);
+                }
+                await connection.CloseAsync();
+            }
+            catch
+            {
+                systemHealth.DatabaseSizeBytes = 0;
+            }
+
             var viewModel = new AdminDashboardViewModel
             {
                 Stats = stats,
-                ChartData = chartData
+                ChartData = chartData,
+                SystemHealth = systemHealth
             };
 
             return View(viewModel);
