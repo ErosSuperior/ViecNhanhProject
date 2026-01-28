@@ -13,12 +13,11 @@ namespace ViecNhanh.API.Controllers
     public class SubscriptionController : Controller
     {
         private readonly AppDbContext _context;
-        private readonly PaymentService _paymentService;
+        //private readonly PaymentService _paymentService;
 
-        public SubscriptionController(AppDbContext context, PaymentService paymentService)
+        public SubscriptionController(AppDbContext context)
         {
             _context = context;
-            _paymentService = paymentService;
         }
 
         [HttpGet]
