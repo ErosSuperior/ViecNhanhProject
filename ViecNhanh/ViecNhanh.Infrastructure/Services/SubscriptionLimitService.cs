@@ -113,6 +113,37 @@ public class SubscriptionLimitService : ISubscriptionLimitService
         await _context.SaveChangesAsync();
     }
 
+    public async Task DecrementUsageAsync(ulong userId, string featureKey)
+    {
+        var subscription = await GetActiveSubscriptionAsync(userId);
+        if (subscription == null)
+            return;
+
+        var now = DateTime.UtcNow;
+        var periodStart = DateOnly.FromDateTime(new DateTime(now.Year, now.Month, 1));
+
+        var existingUsage = await _context.SubscriptionUsages
+            .FirstOrDefaultAsync(su => su.SubscriptionId == subscription.SubscriptionId
+                                    && su.UsageKey == featureKey
+                                    && su.PeriodStart == periodStart);
+
+        if (existingUsage != null)
+        {
+            if (existingUsage.UsedCount > 1)
+            {
+                existingUsage.UsedCount--;
+                existingUsage.UpdatedAt = now;
+            }
+            else
+            {
+                // If count would reach zero, remove the record to keep table clean
+                _context.SubscriptionUsages.Remove(existingUsage);
+            }
+
+            await _context.SaveChangesAsync();
+        }
+    }
+
     public async Task<bool> HasFeatureAsync(ulong userId, string featureKey)
     {
         var subscription = await GetActiveSubscriptionAsync(userId);

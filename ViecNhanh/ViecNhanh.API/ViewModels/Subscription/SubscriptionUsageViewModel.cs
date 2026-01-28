@@ -42,19 +42,7 @@ public class SubscriptionUsageViewModel
         ? (int)((double)ApplicationsReceived / ApplicationsLimit.Value * 100) 
         : 0;
     
-    // Features
-    public bool HasSearchFilter { get; set; }
-    public bool HasAnalytics { get; set; }
-    public bool HasPrioritySupport { get; set; }
-    public bool HasVerifiedBadge { get; set; }
-    
-    // Upgrade options
-    public bool CanUpgrade { get; set; }
-    public string? NextPlanName { get; set; }
-    public decimal? NextPlanPrice { get; set; }
     
     // Stats
     public int ActiveJobs { get; set; }
-    public int TotalApplications { get; set; }
-    public decimal TotalSpent { get; set; }
 }

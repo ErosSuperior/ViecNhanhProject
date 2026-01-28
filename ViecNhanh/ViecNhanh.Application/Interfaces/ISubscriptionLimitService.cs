@@ -24,6 +24,11 @@ public interface ISubscriptionLimitService
     Task IncrementUsageAsync(ulong userId, string featureKey);
 
     /// <summary>
+    /// Decrements the usage counter for a feature
+    /// </summary>
+    Task DecrementUsageAsync(ulong userId, string featureKey);
+
+    /// <summary>
     /// Checks if user has a specific feature in their plan
     /// </summary>
     Task<bool> HasFeatureAsync(ulong userId, string featureKey);

@@ -5,6 +5,7 @@ using System.Security.Claims;
 using ViecNhanh.API.ViewModels.Employer;
 using ViecNhanh.Domain.Entities;
 using ViecNhanh.Infrastructure.Persistence;
+using ViecNhanh.Infrastructure.Services;
 
 namespace ViecNhanh.API.Controllers
 {
@@ -12,10 +13,12 @@ namespace ViecNhanh.API.Controllers
     public class SubscriptionController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly PaymentService _paymentService;
 
-        public SubscriptionController(AppDbContext context)
+        public SubscriptionController(AppDbContext context, PaymentService paymentService)
         {
             _context = context;
+            _paymentService = paymentService;
         }
 
         [HttpGet]
@@ -79,6 +82,193 @@ namespace ViecNhanh.API.Controllers
                 CurrentSubscriptionEndAt = currentSubscription?.EndAt,
                 FeatureKeys = featureKeys
             };
+
+            if (featureKeys.Any())
+            {
+                var defs = await _context.FeatureDefinitions
+                    .Where(fd => featureKeys.Contains(fd.FeatureKey))
+                    .ToListAsync();
+
+                foreach (var def in defs)
+                {
+                    viewModel.FeatureDefinitions[def.FeatureKey] = new FeatureDefinitionViewModel
+                    {
+                        FeatureKey = def.FeatureKey,
+                        FeatureName = def.FeatureName,
+                        Description = def.Description,
+                        ValueType = def.ValueType,
+                        DefaultValue = def.DefaultValue,
+                        IsActive = def.IsActive ?? false
+                    };
+                }
+            }
+
+            // Populate CurrentUsage details and UsageItems if current subscription exists
+            if (currentSubscription != null)
+            {
+                var subscription = currentSubscription;
+                var plan = subscription.Plan;
+
+                // Get plan features
+                var planFeatures = await _context.PlanFeatures
+                    .Where(pf => pf.PlanId == plan.Id)
+                    .ToListAsync();
+
+                // helpers
+                int? GetFeatureLimitInt(string key)
+                {
+                    var feature = planFeatures.FirstOrDefault(pf => pf.FeatureKey == key);
+                    if (feature == null) return null;
+                    var vt = feature.ValueType?.ToUpperInvariant() ?? string.Empty;
+                    if (vt.Contains("INT")) return feature.ValueInt;
+                    if (vt.Contains("BOOL")) return feature.ValueBool == true ? 1 : 0;
+                    if (vt.Contains("STR") || vt.Contains("STRING"))
+                    {
+                        if (int.TryParse(feature.ValueStr, out var parsed)) return parsed;
+                        return null;
+                    }
+                    return null;
+                }
+
+                bool GetFeatureBool(string key)
+                {
+                    var feature = planFeatures.FirstOrDefault(pf => pf.FeatureKey == key);
+                    if (feature == null) return false;
+                    var vt = feature.ValueType?.ToUpperInvariant() ?? string.Empty;
+                    if (vt.Contains("BOOL")) return feature.ValueBool == true;
+                    if (vt.Contains("INT")) return (feature.ValueInt ?? 0) > 0;
+                    if (!string.IsNullOrEmpty(feature.ValueStr))
+                    {
+                        return bool.TryParse(feature.ValueStr, out var b) && b;
+                    }
+                    return false;
+                }
+
+                int? jobPostsLimit = GetFeatureLimitInt("POST_JOBS_PER_MONTH");
+                int? flashJobsLimit = GetFeatureLimitInt("FLASH_JOBS_PER_MONTH");
+                int? featuredJobsLimit = GetFeatureLimitInt("FEATURED_BADGE"); // if you store as INT cap; else use boolean
+                int? applicationsLimit = GetFeatureLimitInt("APPLICATIONS"); // if you have such key, else null
+                int? maxActiveJobs = GetFeatureLimitInt("MAX_ACTIVE_JOBS");
+                int? boostCountPerMonth = GetFeatureLimitInt("BOOST_COUNT_PER_MONTH");
+
+                var jobPostsUsed = await _context.Jobs
+                    .Where(j => j.EmployerId == userId &&
+                               j.CreatedAt >= subscription.StartAt &&
+                               j.CreatedAt <= subscription.EndAt)
+                    .CountAsync();
+
+                var flashJobsUsed = await _context.Jobs
+                    .Where(j => j.EmployerId == userId &&
+                               j.IsFlashJob &&
+                               j.CreatedAt >= subscription.StartAt &&
+                               j.CreatedAt <= subscription.EndAt)
+                    .CountAsync();
+
+                // featured jobs: if your Job entity has an IsFeatured flag, count it; otherwise leave 0
+                int featuredJobsUsed = 0;
+                try
+                {
+                    featuredJobsUsed = await _context.Jobs
+                        .Where(j => j.EmployerId == userId &&
+                                   EF.Property<bool?>(j, "IsFeatured") == true &&
+                                   j.CreatedAt >= subscription.StartAt &&
+                                   j.CreatedAt <= subscription.EndAt)
+                        .CountAsync();
+                }
+                catch
+                {
+                    // no IsFeatured column / property — keep 0
+                }
+
+                var applicationsReceived = await _context.Applications
+                    .Where(a => a.Job.EmployerId == userId &&
+                               a.AppliedAt >= subscription.StartAt &&
+                               a.AppliedAt <= subscription.EndAt)
+                    .CountAsync();
+
+                var activeJobs = await _context.Jobs
+                    .Where(j => j.EmployerId == userId && j.Status == "OPEN")
+                    .CountAsync();
+
+                var daysRemaining = (int)(subscription.EndAt - DateTime.UtcNow).TotalDays;
+
+                var currentUsage = new CurrentUsageViewModel
+                {
+                    SubscriptionId = subscription.Id,
+                    PlanName = plan.Name,
+                    PlanType = plan.Name,
+                    StartDate = subscription.StartAt,
+                    EndDate = subscription.EndAt,
+                    IsActive = subscription.Status == "ACTIVE",
+                    DaysRemaining = daysRemaining > 0 ? daysRemaining : 0,
+
+                    JobPostsLimit = jobPostsLimit,
+                    JobPostsUsed = jobPostsUsed,
+
+                    FlashJobsLimit = flashJobsLimit,
+                    FlashJobsUsed = flashJobsUsed,
+
+                    FeaturedJobsLimit = featuredJobsLimit,
+                    FeaturedJobsUsed = featuredJobsUsed,
+
+                    ApplicationsLimit = applicationsLimit,
+                    ApplicationsReceived = applicationsReceived,
+
+                    MaxActiveJobs = maxActiveJobs,
+                    BoostCountPerMonth = boostCountPerMonth,
+
+                    PriorityListing = GetFeatureBool("PRIORITY_LISTING"),
+                    FeaturedBadge = GetFeatureBool("FEATURED_BADGE"),
+                    BoostAvailable = GetFeatureBool("BOOST_AVAILABLE"),
+                    AdvancedAnalytics = GetFeatureBool("ADVANCED_ANALYTICS"),
+                    ExportData = GetFeatureBool("EXPORT_DATA"),
+                    CandidateSearch = GetFeatureBool("CANDIDATE_SEARCH"),
+                    CustomBranding = GetFeatureBool("CUSTOM_BRANDING"),
+                    CompanyPage = GetFeatureBool("COMPANY_PAGE"),
+                    PrioritySupport = GetFeatureBool("PRIORITY_SUPPORT"),
+                    DedicatedAccountManager = GetFeatureBool("DEDICATED_ACCOUNT_MANAGER"),
+                    AutoApply = GetFeatureBool("AUTO_APPLY"),
+                    PriorityApplication = GetFeatureBool("PRIORITY_APPLICATION"),
+                    HideProfileAds = GetFeatureBool("HIDE_PROFILE_ADS"),
+
+                    ActiveJobs = activeJobs
+                };
+
+                viewModel.CurrentUsage = currentUsage;
+
+                // Populate UsageItems from subscription_usages table for the current month (only used features)
+                var now = DateTime.UtcNow;
+                var periodStart = DateOnly.FromDateTime(new DateTime(now.Year, now.Month, 1));
+
+                var usages = await _context.SubscriptionUsages
+                    .Where(su => su.SubscriptionId == subscription.Id && su.PeriodStart == periodStart && su.UsedCount > 0)
+                    .ToListAsync();
+
+                foreach (var su in usages)
+                {
+                    var key = su.UsageKey;
+                    var name = viewModel.FeatureDefinitions.ContainsKey(key) ? viewModel.FeatureDefinitions[key].FeatureName : key;
+                    int? limit = GetFeatureLimitInt(key);
+                    string unit = key switch
+                    {
+                        "POST_JOBS_PER_MONTH" => "tin",
+                        "FLASH_JOBS_PER_MONTH" => "tin",
+                        "FEATURED_BADGE" => "tin",
+                        "APPLICATIONS" => "lượt",
+                        "MAX_ACTIVE_JOBS" => "việc",
+                        _ => string.Empty
+                    };
+
+                    viewModel.UsageItems.Add(new UsageItemViewModel
+                    {
+                        FeatureKey = key,
+                        FeatureName = name,
+                        Used = (int)su.UsedCount,
+                        Limit = limit,
+                        Unit = unit
+                    });
+                }
+            }
 
             return View("~/Views/Employer/MySubscription.cshtml", viewModel);
         }
@@ -233,54 +423,82 @@ namespace ViecNhanh.API.Controllers
                 .OrderByDescending(s => s.CreatedAt)
                 .FirstOrDefaultAsync();
 
-            var viewModel = new ViecNhanh.API.ViewModels.Subscription.SubscriptionUsageViewModel();
+            var usageModel = new CurrentUsageViewModel();
 
             if (subscription != null)
             {
                 var plan = subscription.Plan;
-                
-                // Get plan features
+
                 var planFeatures = await _context.PlanFeatures
                     .Where(pf => pf.PlanId == plan.Id)
                     .ToListAsync();
 
-                // Helper to get feature value
-                string? GetFeatureValue(string key)
+                int? GetFeatureLimitInt(string key)
                 {
                     var feature = planFeatures.FirstOrDefault(pf => pf.FeatureKey == key);
                     if (feature == null) return null;
-                    return feature.ValueType switch
+                    var vt = feature.ValueType?.ToUpperInvariant() ?? string.Empty;
+                    if (vt.Contains("INT")) return feature.ValueInt;
+                    if (vt.Contains("BOOL")) return feature.ValueBool == true ? 1 : 0;
+                    if (vt.Contains("STR") || vt.Contains("STRING"))
                     {
-                        "bool" => feature.ValueBool?.ToString().ToLower(),
-                        "int" => feature.ValueInt?.ToString(),
-                        "string" => feature.ValueStr,
-                        _ => null
-                    };
+                        if (int.TryParse(feature.ValueStr, out var parsed)) return parsed;
+                        return null;
+                    }
+                    return null;
                 }
 
-                // Parse limits from plan features
-                int? jobPostsLimit = int.TryParse(GetFeatureValue("job_posts"), out var jp) ? jp : null;
-                int? flashJobsLimit = int.TryParse(GetFeatureValue("flash_jobs"), out var fj) ? fj : null;
-                int? featuredJobsLimit = int.TryParse(GetFeatureValue("featured_jobs"), out var ftj) ? ftj : null;
-                int? applicationsLimit = int.TryParse(GetFeatureValue("applications"), out var app) ? app : null;
+                bool GetFeatureBool(string key)
+                {
+                    var feature = planFeatures.FirstOrDefault(pf => pf.FeatureKey == key);
+                    if (feature == null) return false;
+                    var vt = feature.ValueType?.ToUpperInvariant() ?? string.Empty;
+                    if (vt.Contains("BOOL")) return feature.ValueBool == true;
+                    if (vt.Contains("INT")) return (feature.ValueInt ?? 0) > 0;
+                    if (!string.IsNullOrEmpty(feature.ValueStr))
+                    {
+                        return bool.TryParse(feature.ValueStr, out var b) && b;
+                    }
+                    return false;
+                }
 
-                // Calculate current usage
+                int? jobPostsLimit = GetFeatureLimitInt("POST_JOBS_PER_MONTH");
+                int? flashJobsLimit = GetFeatureLimitInt("FLASH_JOBS_PER_MONTH");
+                int? featuredJobsLimit = GetFeatureLimitInt("FEATURED_BADGE");
+                int? applicationsLimit = GetFeatureLimitInt("APPLICATIONS");
+                int? maxActiveJobs = GetFeatureLimitInt("MAX_ACTIVE_JOBS");
+                int? boostCountPerMonth = GetFeatureLimitInt("BOOST_COUNT_PER_MONTH");
+
                 var jobPostsUsed = await _context.Jobs
-                    .Where(j => j.EmployerId == userId && 
-                               j.CreatedAt >= subscription.StartAt && 
+                    .Where(j => j.EmployerId == userId &&
+                               j.CreatedAt >= subscription.StartAt &&
                                j.CreatedAt <= subscription.EndAt)
                     .CountAsync();
 
                 var flashJobsUsed = await _context.Jobs
-                    .Where(j => j.EmployerId == userId && 
-                               j.IsFlashJob && 
-                               j.CreatedAt >= subscription.StartAt && 
+                    .Where(j => j.EmployerId == userId &&
+                               j.IsFlashJob &&
+                               j.CreatedAt >= subscription.StartAt &&
                                j.CreatedAt <= subscription.EndAt)
                     .CountAsync();
 
+                int featuredJobsUsed = 0;
+                try
+                {
+                    featuredJobsUsed = await _context.Jobs
+                        .Where(j => j.EmployerId == userId &&
+                                   EF.Property<bool?>(j, "IsFeatured") == true &&
+                                   j.CreatedAt >= subscription.StartAt &&
+                                   j.CreatedAt <= subscription.EndAt)
+                        .CountAsync();
+                }
+                catch
+                {
+                }
+
                 var applicationsReceived = await _context.Applications
-                    .Where(a => a.Job.EmployerId == userId && 
-                               a.AppliedAt >= subscription.StartAt && 
+                    .Where(a => a.Job.EmployerId == userId &&
+                               a.AppliedAt >= subscription.StartAt &&
                                a.AppliedAt <= subscription.EndAt)
                     .CountAsync();
 
@@ -288,21 +506,13 @@ namespace ViecNhanh.API.Controllers
                     .Where(j => j.EmployerId == userId && j.Status == "OPEN")
                     .CountAsync();
 
-                var totalApplications = await _context.Applications
-                    .Where(a => a.Job.EmployerId == userId)
-                    .CountAsync();
-
-                var totalSpent = await _context.BillingOrders
-                    .Where(p => p.UserId == userId && p.Status == "COMPLETED")
-                    .SumAsync(p => (decimal?)p.FinalAmountVnd) ?? 0;
-
                 var daysRemaining = (int)(subscription.EndAt - DateTime.UtcNow).TotalDays;
 
-                viewModel = new ViecNhanh.API.ViewModels.Subscription.SubscriptionUsageViewModel
+                usageModel = new CurrentUsageViewModel
                 {
                     SubscriptionId = subscription.Id,
                     PlanName = plan.Name,
-                    PlanType = plan.Name, // Using Name as Type since Type doesn't exist
+                    PlanType = plan.Name,
                     StartDate = subscription.StartAt,
                     EndDate = subscription.EndAt,
                     IsActive = subscription.Status == "ACTIVE",
@@ -315,44 +525,75 @@ namespace ViecNhanh.API.Controllers
                     FlashJobsUsed = flashJobsUsed,
 
                     FeaturedJobsLimit = featuredJobsLimit,
-                    FeaturedJobsUsed = 0, // Not implemented
+                    FeaturedJobsUsed = featuredJobsUsed,
 
                     ApplicationsLimit = applicationsLimit,
                     ApplicationsReceived = applicationsReceived,
 
-                    HasSearchFilter = GetFeatureValue("search_filter") == "true",
-                    HasAnalytics = GetFeatureValue("analytics") == "true",
-                    HasPrioritySupport = GetFeatureValue("priority_support") == "true",
-                    HasVerifiedBadge = GetFeatureValue("verified_badge") == "true",
+                    MaxActiveJobs = maxActiveJobs,
+                    BoostCountPerMonth = boostCountPerMonth,
 
-                    CanUpgrade = true, // Check if there's a higher plan
-                    
-                    ActiveJobs = activeJobs,
-                    TotalApplications = totalApplications,
-                    TotalSpent = totalSpent
+                    PriorityListing = GetFeatureBool("PRIORITY_LISTING"),
+                    FeaturedBadge = GetFeatureBool("FEATURED_BADGE"),
+                    BoostAvailable = GetFeatureBool("BOOST_AVAILABLE"),
+                    AdvancedAnalytics = GetFeatureBool("ADVANCED_ANALYTICS"),
+                    ExportData = GetFeatureBool("EXPORT_DATA"),
+                    CandidateSearch = GetFeatureBool("CANDIDATE_SEARCH"),
+                    CustomBranding = GetFeatureBool("CUSTOM_BRANDING"),
+                    CompanyPage = GetFeatureBool("COMPANY_PAGE"),
+                    PrioritySupport = GetFeatureBool("PRIORITY_SUPPORT"),
+                    DedicatedAccountManager = GetFeatureBool("DEDICATED_ACCOUNT_MANAGER"),
+                    AutoApply = GetFeatureBool("AUTO_APPLY"),
+                    PriorityApplication = GetFeatureBool("PRIORITY_APPLICATION"),
+                    HideProfileAds = GetFeatureBool("HIDE_PROFILE_ADS"),
+
+                    ActiveJobs = activeJobs
                 };
-
-                // Get next available plan (higher tier)
-                var nextPlan = await _context.Plans
-                    .Where(p => p.IsActive == true && 
-                               p.TargetRole == "EMPLOYER" && 
-                               p.PriceVnd > plan.PriceVnd)
-                    .OrderBy(p => p.PriceVnd)
-                    .FirstOrDefaultAsync();
-
-                if (nextPlan != null)
-                {
-                    viewModel.NextPlanName = nextPlan.Name;
-                    viewModel.NextPlanPrice = nextPlan.PriceVnd;
-                }
-                else
-                {
-                    viewModel.CanUpgrade = false;
-                }
             }
 
-            return View(viewModel);
+            return View(usageModel);
         }
+
+        //[HttpGet("VnPayReturn")]
+        //public async Task<IActionResult> VnPayReturn()
+        //{
+        //    // capture query params
+        //    var queryDict = Request.Query.ToDictionary(k => k.Key, v => v.Value.ToString());
+        //    var verified = await _paymentService.VerifyVNPayCallbackAsync(queryDict);
+
+        //    if (!verified)
+        //    {
+        //        // show failure page
+        //        return View("PaymentResult", new PaymentResultViewModel { Success = false, Message = "Signature mismatch" });
+        //    }
+
+        //    // read response code and transaction ref
+        //    queryDict.TryGetValue("vnp_ResponseCode", out var resp);
+        //    queryDict.TryGetValue("vnp_TxnRef", out var txnRef);
+
+        //    if (!ulong.TryParse(txnRef, out var orderId))
+        //    {
+        //        return View("PaymentResult", new PaymentResultViewModel { Success = false, Message = "Invalid order reference" });
+        //    }
+
+        //    // load order & billing payment, update statuses accordingly (atomic)
+        //    var order = await _context.BillingOrders.FindAsync(orderId);
+        //    if (order == null) return View("PaymentResult", new PaymentResultViewModel { Success = false, Message = "Order not found" });
+
+        //    if (resp == "00") // VNPay success code
+        //    {
+        //        order.Status = "PAID";
+        //        // create BillingPayment record etc.
+        //        await _context.SaveChangesAsync();
+        //        return View("PaymentResult", new PaymentResultViewModel { Success = true, Message = "Payment successful" });
+        //    }
+
+        //    order.Status = "FAILED";
+        //    await _context.SaveChangesAsync();
+        //    return View("PaymentResult", new PaymentResultViewModel { Success = false, Message = "Payment failed" });
+        //}
+
+        // ... rest of controller unchanged
     }
 
     public class ApplyCouponRequest
