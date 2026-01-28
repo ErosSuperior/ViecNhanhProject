@@ -1,0 +1,205 @@
+@{
+    ViewData["Title"] = "Kiểm duyệt tin tuyển dụng";
+    Layout = "_AdminLayout";
+    var job = ViewBag.Job as ViecNhanh.Domain.Entities.Job;
+    var reports = ViewBag.Reports as List<dynamic> ?? new List<dynamic>();
+    var moderationStatuses = ViewBag.ModerationStatuses as string[] ?? new[] { "NORMAL", "FLAGGED", "REVIEWED", "APPROVED", "REJECTED" };
+}
+
+<div class="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50 to-slate-100 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Back Link -->
+        <a href="@Url.Action("Index", "AdminJobs")" class="inline-flex items-center text-sky-700 hover:text-sky-800 font-medium mb-6 cursor-pointer">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+            </svg>
+            Quay lại danh sách
+        </a>
+
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 rounded-2xl shadow-lg p-8 text-white mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">Kiểm duyệt tin tuyển dụng</h1>
+                    <p class="text-sky-100">Xem xét và phê duyệt tin tuyển dụng #@job.Id</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm px-6 py-3 rounded-xl">
+                    <div class="text-sm text-sky-100 mb-1">Trạng thái kiểm duyệt</div>
+                    <div class="text-2xl font-bold">@job.ModerationStatus</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Main Content -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Job Details -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h2 class="text-xl font-semibold text-slate-900 mb-4">Chi tiết tin tuyển dụng</h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Tiêu đề</label>
+                            <div class="text-lg font-semibold text-slate-900">@job.Title</div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Mô tả</label>
+                            <div class="text-slate-600 whitespace-pre-wrap">@job.Description</div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Loại công việc</label>
+                                <div class="text-slate-900">@job.JobType</div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Địa điểm</label>
+                                <div class="text-slate-900">@job.AddressText</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Mức lương</label>
+                                <div class="text-slate-900">
+                                    @if (job.SalaryMin.HasValue && job.SalaryMax.HasValue)
+                                    {
+                                        <text>@job.SalaryMin.Value.ToString("N0") - @job.SalaryMax.Value.ToString("N0") @job.SalaryUnit</text>
+                                    }
+                                    else if (job.SalaryMin.HasValue)
+                                    {
+                                        <text>Từ @job.SalaryMin.Value.ToString("N0") @job.SalaryUnit</text>
+                                    }
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Số lượng cần tuyển</label>
+                                <div class="text-slate-900">@job.PositionsAvailable người (Đã tuyển: @job.PositionsFilled)</div>
+                            </div>
+                        </div>
+
+                        @if (job.JobRequiredSkills != null && job.JobRequiredSkills.Any())
+                        {
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Kỹ năng yêu cầu</label>
+                                <div class="flex flex-wrap gap-2">
+                                    @foreach (var skill in job.JobRequiredSkills)
+                                    {
+                                        <span class="px-3 py-1 bg-sky-100 text-sky-700 rounded-lg text-sm">@skill.Skill?.Name</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Employer Info -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h2 class="text-xl font-semibold text-slate-900 mb-4">Thông tin nhà tuyển dụng</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Tên</label>
+                            <div class="text-slate-900">@job.Employer?.DisplayName</div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                            <div class="text-slate-900">@job.Employer?.Email</div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Đã xác minh</label>
+                            <div>
+                                @if (job.Employer?.VerifiedBadge == true)
+                                {
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-emerald-100 text-emerald-700">
+                                        <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        Đã xác minh
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-amber-100 text-amber-700">Chưa xác minh</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports -->
+                @if (reports.Any())
+                {
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                        <h2 class="text-xl font-semibold text-slate-900 mb-4">Báo cáo về tin này</h2>
+                        <div class="space-y-4">
+                            @foreach (var report in reports)
+                            {
+                                <div class="border border-slate-200 rounded-lg p-4">
+                                    <div class="flex items-start justify-between mb-2">
+                                        <div>
+                                            <div class="font-semibold text-slate-900">@report.Reporter?.DisplayName</div>
+                                            <div class="text-sm text-slate-500">@report.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                                        </div>
+                                        <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-semibold">@report.Reason</span>
+                                    </div>
+                                    <div class="text-slate-600">@report.Description</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Sidebar - Moderation Actions -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 sticky top-24">
+                    <h2 class="text-xl font-semibold text-slate-900 mb-4">Hành động kiểm duyệt</h2>
+                    
+                    <form method="post" action="@Url.Action("ModerateJob", new { id = job.Id })">
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Trạng thái kiểm duyệt</label>
+                            <select name="moderationStatus" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all cursor-pointer">
+                                @foreach (var status in moderationStatuses)
+                                {
+                                    <option value="@status" selected="@(job.ModerationStatus == status)">@status</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-slate-700 mb-2">Ghi chú (tùy chọn)</label>
+                            <textarea name="moderationNote" rows="4" class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all" placeholder="Nhập ghi chú về quyết định kiểm duyệt..."></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-slate-900 via-sky-700 to-sky-600 text-white font-semibold py-3 px-6 rounded-lg hover:shadow-lg transition-all duration-200 cursor-pointer">
+                            Cập nhật trạng thái
+                        </button>
+                    </form>
+
+                    <div class="mt-6 pt-6 border-t border-slate-200">
+                        <h3 class="text-sm font-semibold text-slate-900 mb-3">Hành động nhanh</h3>
+                        <div class="space-y-2">
+                            <form method="post" action="@Url.Action("BlockJob", new { id = job.Id })" class="inline-block w-full">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="reason" value="Vi phạm chính sách">
+                                <button type="submit" class="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors cursor-pointer text-sm font-medium">
+                                    Chặn tin
+                                </button>
+                            </form>
+                            <form method="post" action="@Url.Action("UnblockJob", new { id = job.Id })" class="inline-block w-full">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="w-full px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors cursor-pointer text-sm font-medium">
+                                    Mở khóa
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

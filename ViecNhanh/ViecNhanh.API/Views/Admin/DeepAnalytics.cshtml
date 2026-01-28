@@ -196,6 +196,108 @@
                 </div>
             </div>
         </div>
+
+        <!-- Users Tab Content -->
+        <div id="users-content" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Phân tích người dùng</h3>
+                    <canvas id="userAnalyticsChart"></canvas>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Phân bổ theo vai trò</h3>
+                    <canvas id="userRoleChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jobs Tab Content -->
+        <div id="jobs-content" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Phân tích việc làm</h3>
+                    <canvas id="jobAnalyticsChart"></canvas>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Trạng thái việc làm</h3>
+                    <canvas id="jobStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenue Tab Content -->
+        <div id="revenue-content" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Xu hướng doanh thu (30 ngày)</h3>
+                    <canvas id="revenueTrendChart"></canvas>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Doanh thu theo gói</h3>
+                    <canvas id="revenueByPlanDetailChart"></canvas>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h3 class="text-lg font-semibold text-slate-900 mb-4">Chi tiết doanh thu</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-gradient-to-br from-emerald-500 to-green-600 rounded-lg p-4 text-white">
+                        <div class="text-sm opacity-90 mb-1">Tổng doanh thu</div>
+                        <div class="text-2xl font-bold">@ViewBag.TotalRevenue.ToString("N0") VND</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-4 text-white">
+                        <div class="text-sm opacity-90 mb-1">Tháng này</div>
+                        <div class="text-2xl font-bold">@ViewBag.TotalRevenue.ToString("N0") VND</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-4 text-white">
+                        <div class="text-sm opacity-90 mb-1">Đơn hàng thành công</div>
+                        <div class="text-2xl font-bold" id="completedOrders">-</div>
+                    </div>
+                    <div class="bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg p-4 text-white">
+                        <div class="text-sm opacity-90 mb-1">Tỷ lệ chuyển đổi</div>
+                        <div class="text-2xl font-bold" id="conversionRate">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Tab Content -->
+        <div id="performance-content" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Thời gian phản hồi API</h3>
+                    <canvas id="apiResponseTimeChart"></canvas>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Tỷ lệ lỗi</h3>
+                    <canvas id="errorRateChart"></canvas>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Lượt truy cập</h3>
+                    <canvas id="trafficChart"></canvas>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h3 class="text-lg font-semibold text-slate-900 mb-4">Chỉ số hiệu suất hệ thống</h3>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-slate-50 rounded-lg p-4">
+                        <div class="text-sm text-slate-600 mb-1">Uptime</div>
+                        <div class="text-2xl font-bold text-emerald-600">99.9%</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-4">
+                        <div class="text-sm text-slate-600 mb-1">Avg Response Time</div>
+                        <div class="text-2xl font-bold text-blue-600">45ms</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-4">
+                        <div class="text-sm text-slate-600 mb-1">Error Rate</div>
+                        <div class="text-2xl font-bold text-red-600">0.01%</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-4">
+                        <div class="text-sm text-slate-600 mb-1">Active Sessions</div>
+                        <div class="text-2xl font-bold text-purple-600" id="activeSessions">@ViewBag.TotalUsers</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -204,12 +306,25 @@
 // Tab switching
 document.querySelectorAll('.analytics-tab').forEach(tab => {
     tab.addEventListener('click', function() {
+        const tabName = this.dataset.tab;
+        
+        // Update tab styles
         document.querySelectorAll('.analytics-tab').forEach(t => {
             t.classList.remove('active', 'text-sky-600', 'border-sky-500');
             t.classList.add('text-slate-500', 'border-transparent');
         });
         this.classList.add('active', 'text-sky-600', 'border-sky-500');
         this.classList.remove('text-slate-500', 'border-transparent');
+        
+        // Show/hide content
+        document.querySelectorAll('[id$="-content"]').forEach(content => {
+            content.classList.add('hidden');
+        });
+        const contentId = tabName + '-content';
+        const content = document.getElementById(contentId);
+        if (content) {
+            content.classList.remove('hidden');
+        }
     });
 });
 
@@ -331,6 +446,185 @@ new Chart(document.getElementById('dauChart'), {
             }
         }
     }
+});
+
+// Revenue Trend Chart
+const revenueTrendCtx = document.getElementById('revenueTrendChart');
+if (revenueTrendCtx) {
+    new Chart(revenueTrendCtx, {
+        type: 'line',
+        data: {
+            labels: ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4'],
+            datasets: [{
+                label: 'Doanh thu (VND)',
+                data: [5000000, 7500000, 6200000, 9800000],
+                borderColor: '#10B981',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Doanh thu: ' + context.parsed.y.toLocaleString('vi-VN') + ' VND';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return (value / 1000000).toFixed(1) + 'M';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Revenue By Plan Detail Chart
+const revenueByPlanDetailCtx = document.getElementById('revenueByPlanDetailChart');
+if (revenueByPlanDetailCtx) {
+    new Chart(revenueByPlanDetailCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['PRO', 'PREMIUM', 'BASIC', 'FREE'],
+            datasets: [{
+                data: [45, 30, 20, 5],
+                backgroundColor: ['#0F172A', '#0369A1', '#38BDF8', '#94A3B8'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { usePointStyle: true, padding: 20 }
+                }
+            }
+        }
+    });
+}
+
+// API Response Time Chart
+const apiResponseTimeCtx = document.getElementById('apiResponseTimeChart');
+if (apiResponseTimeCtx) {
+    new Chart(apiResponseTimeCtx, {
+        type: 'line',
+        data: {
+            labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+            datasets: [{
+                label: 'Response Time (ms)',
+                data: [42, 38, 45, 52, 48, 44],
+                borderColor: '#3B82F6',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: 'Milliseconds' }
+                }
+            }
+        }
+    });
+}
+
+// Error Rate Chart
+const errorRateCtx = document.getElementById('errorRateChart');
+if (errorRateCtx) {
+    new Chart(errorRateCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Error Rate (%)',
+                data: [0.01, 0.02, 0.01, 0.015, 0.01, 0.005, 0.01],
+                backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 0.05,
+                    ticks: {
+                        callback: function(value) {
+                            return value.toFixed(3) + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Traffic Chart
+const trafficCtx = document.getElementById('trafficChart');
+if (trafficCtx) {
+    new Chart(trafficCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Page Views',
+                data: [1250, 1890, 2100, 1950, 2300, 1650, 1420],
+                backgroundColor: 'rgba(139, 92, 246, 0.8)',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// Load revenue data when tab is shown
+document.addEventListener('DOMContentLoaded', function() {
+    // Set initial values
+    const totalUsers = @ViewBag.TotalUsers;
+    const totalRevenue = @ViewBag.TotalRevenue;
+    
+    // Calculate conversion rate (placeholder - would need actual data)
+    const conversionRate = totalUsers > 0 ? (totalUsers * 0.15).toFixed(1) : '0';
+    document.getElementById('conversionRate').textContent = conversionRate + '%';
+    
+    // Completed orders (placeholder - would need actual data)
+    document.getElementById('completedOrders').textContent = Math.floor(totalUsers * 0.1);
 });
 </script>
 

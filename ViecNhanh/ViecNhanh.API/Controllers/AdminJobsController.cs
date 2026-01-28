@@ -143,6 +143,72 @@ public class AdminJobsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpGet("{id}/moderate")]
+    public async Task<IActionResult> Moderate(ulong id)
+    {
+        var job = await _context.Jobs
+            .Include(j => j.Employer)
+            .Include(j => j.Category)
+            .Include(j => j.JobRequiredSkills)
+            .ThenInclude(rs => rs.Skill)
+            .Include(j => j.JobMedia)
+            .FirstOrDefaultAsync(j => j.Id == id);
+
+        if (job == null)
+            return NotFound();
+
+        // Get reports for this job
+        var reports = await _context.Reports
+            .Include(r => r.Reporter)
+            .Where(r => r.TargetType == "JOB" && r.TargetId == id)
+            .OrderByDescending(r => r.CreatedAt)
+            .ToListAsync();
+
+        ViewBag.Job = job;
+        ViewBag.Reports = reports;
+        ViewBag.ModerationStatuses = new[] { "NORMAL", "FLAGGED", "REVIEWED", "APPROVED", "REJECTED" };
+
+        return View("Admin/JobModeration");
+    }
+
+    [HttpPost("{id}/moderate")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ModerateJob(ulong id, [FromForm] string moderationStatus, [FromForm] string? moderationNote)
+    {
+        var job = await _context.Jobs.FindAsync(id);
+        if (job == null)
+            return NotFound();
+
+        job.ModerationStatus = moderationStatus;
+        job.UpdatedAt = DateTime.UtcNow;
+
+        // If approved and was flagged, change status to OPEN
+        if (moderationStatus == "APPROVED" && job.Status != "OPEN")
+        {
+            job.Status = "OPEN";
+        }
+
+        // Create audit log
+        var currentUserId = ulong.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
+        var auditLog = new ViecNhanh.Domain.Entities.AuditLog
+        {
+            ActorUserId = currentUserId,
+            ActorRole = "ADMIN",
+            Action = $"JOB_MODERATED_{moderationStatus}",
+            EntityType = "JOB",
+            EntityId = id,
+            Ip = HttpContext.Connection.RemoteIpAddress?.ToString(),
+            MetadataJson = System.Text.Json.JsonSerializer.Serialize(new { Note = moderationNote }),
+            CreatedAt = DateTime.UtcNow
+        };
+        _context.AuditLogs.Add(auditLog);
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = $"Đã cập nhật trạng thái kiểm duyệt: {moderationStatus}";
+        return RedirectToAction(nameof(Moderate), new { id });
+    }
+
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteJob(ulong id)
     {
