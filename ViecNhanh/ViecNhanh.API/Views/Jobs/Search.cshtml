@@ -3,6 +3,7 @@
     ViewData["Title"] = "Tìm kiếm việc làm - ViecNhanh";
     Layout = "_Layout";
 }
+@using System.Text.Json
 
 @section Styles {
     <!-- noUiSlider CSS -->
@@ -210,6 +211,13 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                                     </svg>
                                 </button>
+                                <button type="button" data-view="map"
+                                        class="view-mode-btn px-3 py-2 rounded-lg cursor-pointer transition-all duration-200 @(Model.ViewMode == "map" ? "bg-accent text-white" : "text-gray-600 hover:bg-gray-100")"
+                                        title="Bản đồ">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A2 2 0 013 15.382V6.618a2 2 0 011.553-1.894L9 2m0 18l6-3m-6 3V2m6 15l5.447 2.724A2 2 0 0021 17.382V8.618a2 2 0 00-1.553-1.894L15 4m0 13V4m0 0L9 2"/>
+                                    </svg>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -223,7 +231,7 @@
                             @foreach (var job in Model.Jobs)
                             {
                                 <div>
-                                    @await Html.PartialAsync("_JobCard", job)
+                                    @await Html.PartialAsync("~/Views/Shared/Partials/_JobCard.cshtml", job)
                                 </div>
                             }
                         </div>
@@ -274,6 +282,65 @@
                                     </div>
                                 </a>
                             }
+                        </div>
+                    </div>
+
+                    <!-- Map View -->
+                    <div id="mapView" class="@(Model.ViewMode != "map" ? "hidden" : "")">
+                        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8">
+                            <div class="lg:col-span-3">
+                                <div class="bg-white rounded-2xl shadow-lg p-4 border border-border">
+                                    <div class="flex items-center justify-between gap-3 mb-3">
+                                        <div>
+                                            <h2 class="font-heading text-lg font-bold text-primary">Bản đồ việc làm</h2>
+                                            <p class="text-xs text-gray-500">Click marker để xem nhanh, click “Xem chi tiết” để vào trang job.</p>
+                                        </div>
+                                        <button type="button"
+                                                onclick="useMyLocationForMap()"
+                                                class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors duration-200 text-sm font-semibold">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 110-18 9 9 0 010 18zm0 0v-3m0-12V3m9 9h-3M6 12H3"/>
+                                            </svg>
+                                            Dùng vị trí của tôi
+                                        </button>
+                                    </div>
+                                    <div id="jobMap" class="h-[520px] rounded-xl border border-gray-200 overflow-hidden"></div>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-2">
+                                <div class="bg-white rounded-2xl shadow-lg p-4 border border-border h-full">
+                                    <h3 class="font-heading text-base font-bold text-primary mb-3">Danh sách trong khu vực</h3>
+                                    <div class="space-y-3 max-h-[520px] overflow-auto pr-1">
+                                        @foreach (var job in Model.Jobs)
+                                        {
+                                            <a href="/Jobs/Details/@job.Id"
+                                               class="block rounded-xl border border-gray-200 p-3 hover:bg-gray-50 transition-colors duration-200">
+                                                <div class="flex items-start justify-between gap-3">
+                                                    <div class="min-w-0">
+                                                        <p class="font-semibold text-gray-900 line-clamp-2">@job.Title</p>
+                                                        <p class="text-xs text-gray-600 mt-1 truncate">@job.EmployerName</p>
+                                                        @if (!string.IsNullOrEmpty(job.SalaryDisplay))
+                                                        {
+                                                            <p class="text-xs font-semibold text-success mt-1">@job.SalaryDisplay</p>
+                                                        }
+                                                    </div>
+                                                    <div class="flex-shrink-0 text-right">
+                                                        <p class="text-xs text-gray-500">@job.TimeAgo</p>
+                                                        @if (job.Latitude.HasValue && job.Longitude.HasValue)
+                                                        {
+                                                            <span class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium">Có tọa độ</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-medium">Chưa có tọa độ</span>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     
@@ -403,11 +470,16 @@
                 // Toggle views
                 document.getElementById('gridView').classList.toggle('hidden', mode !== 'grid');
                 document.getElementById('listView').classList.toggle('hidden', mode !== 'list');
+                document.getElementById('mapView')?.classList.toggle('hidden', mode !== 'map');
                 
                 // Update URL
                 const url = new URL(window.location);
                 url.searchParams.set('viewMode', mode);
                 window.history.pushState({}, '', url);
+
+                if (mode === 'map') {
+                    setTimeout(() => initMapView(), 0);
+                }
             });
         });
         
@@ -418,21 +490,105 @@
             window.location.href = url.toString();
         });
         
-        // Initialize map if map view is active
+        // Map View (Leaflet)
+        const jobsData = @Html.Raw(JsonSerializer.Serialize(
+            Model.Jobs.Select(j => new {
+                id = j.Id,
+                title = j.Title,
+                employerName = j.EmployerName,
+                salaryDisplay = j.SalaryDisplay,
+                latitude = j.Latitude,
+                longitude = j.Longitude
+            })
+        ));
+
+        let jobMapInstance = null;
+        let jobMapMarkers = [];
+
+        function initMapView() {
+            const el = document.getElementById('jobMap');
+            if (!el) return;
+            if (typeof L === 'undefined') return;
+
+            if (jobMapInstance) {
+                jobMapInstance.invalidateSize();
+                return;
+            }
+
+            // Determine center
+            const firstWithCoords = jobsData.find(j => j.latitude && j.longitude);
+            const defaultCenter = firstWithCoords
+                ? [firstWithCoords.latitude, firstWithCoords.longitude]
+                : [10.762622, 106.660172]; // HCMC default
+
+            jobMapInstance = L.map('jobMap').setView(defaultCenter, firstWithCoords ? 13 : 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(jobMapInstance);
+
+            renderJobMarkers();
+        }
+
+        function renderJobMarkers() {
+            if (!jobMapInstance) return;
+
+            jobMapMarkers.forEach(m => m.remove());
+            jobMapMarkers = [];
+
+            const points = [];
+
+            jobsData.forEach(job => {
+                if (!job.latitude || !job.longitude) return;
+                points.push([job.latitude, job.longitude]);
+
+                const marker = L.marker([job.latitude, job.longitude]).addTo(jobMapInstance);
+                marker.bindPopup(`
+                    <div style="min-width: 220px">
+                        <div style="font-weight: 700; margin-bottom: 4px">${escapeHtml(job.title)}</div>
+                        <div style="font-size: 12px; color: #475569; margin-bottom: 6px">${escapeHtml(job.employerName || '')}</div>
+                        ${job.salaryDisplay ? `<div style="font-size: 12px; font-weight: 600; color: #059669; margin-bottom: 8px">${escapeHtml(job.salaryDisplay)}</div>` : ``}
+                        <a href="/Jobs/Details/${job.id}" style="display:inline-block; padding: 8px 10px; border-radius: 10px; background:#0369a1; color:#fff; text-decoration:none; font-weight:700; font-size:12px;">Xem chi tiết</a>
+                    </div>
+                `);
+                jobMapMarkers.push(marker);
+            });
+
+            if (points.length > 0) {
+                const bounds = L.latLngBounds(points);
+                jobMapInstance.fitBounds(bounds.pad(0.12));
+            }
+        }
+
+        function useMyLocationForMap() {
+            if (!navigator.geolocation) {
+                alert('Trình duyệt không hỗ trợ định vị.');
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(pos => {
+                const url = new URL(window.location);
+                url.searchParams.set('viewMode', 'map');
+                url.searchParams.set('Latitude', pos.coords.latitude.toString());
+                url.searchParams.set('Longitude', pos.coords.longitude.toString());
+                window.location.href = url.toString();
+            }, () => {
+                alert('Không thể lấy vị trí. Vui lòng cấp quyền định vị.');
+            }, { enableHighAccuracy: true, timeout: 8000 });
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
         @if (Model.ViewMode == "map")
         {
             <text>
-            function initMap() {
-                const map = L.map('jobMap').setView([10.762622, 106.660172], 12); // Ho Chi Minh City
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '© OpenStreetMap contributors'
-                }).addTo(map);
-                
-                // Add markers for jobs (if jobs have location data)
-                // Note: JobCardViewModel doesn't have Latitude/Longitude, need to fetch from Job entity
-                // For now, map view will show but without markers
-            }
-            initMap();
+            setTimeout(() => initMapView(), 0);
             </text>
         }
         
@@ -443,4 +599,8 @@
             window.location.href = createUrl;
         }
     </script>
+
+    @* Leaflet only needed for map view *@
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 }

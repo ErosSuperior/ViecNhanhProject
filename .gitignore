@@ -18,6 +18,7 @@
 # Build output
 [Bb]in/
 [Oo]bj/
+docs/
 **/bin/
 **/obj/
 [Dd]ebug/

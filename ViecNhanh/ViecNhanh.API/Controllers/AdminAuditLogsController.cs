@@ -18,16 +18,16 @@ public class AdminAuditLogsController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index(string? action, string? user, string? entityType, DateTime? from, DateTime? to, int page = 1, int pageSize = 50)
+    public async Task<IActionResult> Index(string? actionType, string? user, string? entityType, DateTime? from, DateTime? to, int page = 1, int pageSize = 50)
     {
         var query = _context.AuditLogs
             .Include(a => a.ActorUser)
             .AsQueryable();
 
         // Apply filters
-        if (!string.IsNullOrEmpty(action))
+        if (!string.IsNullOrEmpty(actionType))
         {
-            query = query.Where(a => a.Action.Contains(action));
+            query = query.Where(a => a.Action.Contains(actionType));
         }
 
         if (!string.IsNullOrEmpty(user))
@@ -74,7 +74,7 @@ public class AdminAuditLogsController : Controller
             .ToListAsync();
 
         ViewBag.Logs = logs;
-        ViewBag.ActionFilter = action;
+        ViewBag.ActionFilter = actionType;
         ViewBag.UserFilter = user;
         ViewBag.EntityTypeFilter = entityType;
         ViewBag.FromFilter = from;
@@ -83,21 +83,22 @@ public class AdminAuditLogsController : Controller
         ViewBag.PageSize = pageSize;
         ViewBag.TotalRecords = totalRecords;
         ViewBag.TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize);
-        
-        return View("Admin/AuditLogs");
+
+        return View("~/Views/Admin/AuditLogs.cshtml");
+
     }
 
     [HttpGet("export")]
-    public async Task<IActionResult> Export(string? action, string? user, string? entityType, DateTime? from, DateTime? to)
+    public async Task<IActionResult> Export(string? actionType, string? user, string? entityType, DateTime? from, DateTime? to)
     {
         var query = _context.AuditLogs
             .Include(a => a.ActorUser)
             .AsQueryable();
 
         // Apply same filters as Index
-        if (!string.IsNullOrEmpty(action))
+        if (!string.IsNullOrEmpty(actionType))
         {
-            query = query.Where(a => a.Action.Contains(action));
+            query = query.Where(a => a.Action.Contains(actionType));
         }
 
         if (!string.IsNullOrEmpty(user))

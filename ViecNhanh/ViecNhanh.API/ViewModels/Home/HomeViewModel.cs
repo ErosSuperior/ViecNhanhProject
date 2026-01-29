@@ -8,6 +8,7 @@ namespace ViecNhanh.API.ViewModels.Home
         public List<JobCardViewModel> LatestJobs { get; set; } = new();
         public List<JobCategory> Categories { get; set; } = new();
         public HomeStatsViewModel Stats { get; set; } = new();
+        public List<Slidebar> Slidebars { get; set; } = new();
     }
 
     public class HomeStatsViewModel

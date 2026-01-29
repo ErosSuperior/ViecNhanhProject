@@ -27,7 +27,9 @@ namespace ViecNhanh.API.Controllers
             // Redirect based on role
             if (userRole == "EMPLOYER")
                 return RedirectToAction("Dashboard", "Employer");
-            if (userRole == "STAFF" || userRole == "ADMIN")
+            if (userRole == "ADMIN")
+                return RedirectToAction("Dashboard", "Admin");
+            if (userRole == "STAFF")
                 return RedirectToAction("Dashboard", "Staff");
 
             // Job Seeker Dashboard

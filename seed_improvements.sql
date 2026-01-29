@@ -6,6 +6,12 @@
 USE viecnhanh;
 
 -- ============================================================
+-- Slidebar/Banner seed data
+-- ============================================================
+INSERT INTO slidebars (title, image_url, link_url, display_order, is_active, start_time, end_time, created_at, updated_at) VALUES
+('Banner Tuyển Dụng 1', 'https://picsum.photos/1200/400?random=1', 'https://viecnhanh.vn', 1, 1, NULL, NULL, NOW(), NOW()),
+('Poster Sự Kiện Đặc Biệt', 'https://picsum.photos/1200/400?random=2', 'https://viecnhanh.vn/special', 2, 1, NULL, NULL, NOW(), NOW());
+-- ============================================================
 -- 1) Feature Definitions & Plans (Foundation for Billing)
 -- ============================================================
 
@@ -47,8 +53,11 @@ VALUES
 ON DUPLICATE KEY UPDATE price_vnd = VALUES(price_vnd), is_active = 1;
 
 -- 1.3 Plan Features (Linking Plans to Definitions)
--- Clean up old features to avoid duplicates before inserting
+
+-- Safe update off for DELETE
+SET SQL_SAFE_UPDATES = 0;
 DELETE FROM plan_features WHERE plan_id IN (SELECT id FROM plans WHERE code IN ('EMPLOYER_FREE', 'EMPLOYER_PRO', 'EMPLOYER_PREMIUM'));
+SET SQL_SAFE_UPDATES = 1;
 
 -- A) Configure EMPLOYER_FREE
 INSERT INTO plan_features (plan_id, feature_key, value_type, value_int, value_bool, value_str)

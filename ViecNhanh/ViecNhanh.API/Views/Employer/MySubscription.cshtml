@@ -1,3 +1,4 @@
+@using System
 @model ViecNhanh.API.ViewModels.Employer.SubscriptionViewModel
 @{
     ViewData["Title"] = "Gói đăng ký";
@@ -6,30 +7,29 @@
 
 @functions {
     string GetCheckIcon() => @"<svg class=""w-6 h-6 text-emerald-500 mx-auto"" fill=""currentColor"" viewBox=""0 0 20 20""><path fill-rule=""evenodd"" d=""M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"" clip-rule=""evenodd""/></svg>";
-    
+
+    // Fixed: The original code had the Checkmark path here. Updated to an X path.
     string GetXIcon() => @"<svg class=""w-6 h-6 text-slate-300 mx-auto"" fill=""currentColor"" viewBox=""0 0 20 20""><path fill-rule=""evenodd"" d=""M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"" clip-rule=""evenodd""/></svg>";
 }
 
 <div class="min-h-screen bg-background py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Header -->
         <div class="bg-gradient-to-br from-primary via-accent to-sky-600 text-white rounded-xl p-8 mb-8 shadow-lg">
             <h1 class="text-3xl font-bold mb-2 flex items-center gap-3">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                 </svg>
                 Gói đăng ký
             </h1>
-            <p class="text-sky-100">Nâng cấp để đăng nhiều việc làm hơn và tiếp cận nhiều ứng viên hơn</p>
+            <p class="text-sky-100">Nâng cấp để đăng được nhiều việc làm hơn nữa và tiếp cận được nhiều ứng viên hơn.</p>
         </div>
 
-        <!-- Current Subscription Status -->
         @if (Model.CurrentPlanId.HasValue)
         {
             <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-4 mb-8 flex items-start gap-3">
                 <div class="flex items-center justify-center w-10 h-10 bg-emerald-100 rounded-full shrink-0">
                     <svg class="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                     </svg>
                 </div>
                 <div>
@@ -42,33 +42,113 @@
                     }
                 </div>
             </div>
+
+            <div id="usage-section" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+                        </svg>
+                        Dung lượng sử dụng
+                    </h3>
+                    <span class="text-sm text-slate-500">Gói: <strong>@Model.Plans?.FirstOrDefault(p => p.IsCurrentPlan)?.Name</strong></span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    @if (Model.UsageItems != null && Model.UsageItems.Any())
+                    {
+                        foreach (var item in Model.UsageItems)
+                        {
+                            var used = item.Used;
+                            var limit = item.Limit ?? 0;
+
+                            // Logic fix: If limit is 0 (Unlimited), percent is technically 0 for calculation purposes to avoid "Danger" color.
+                            // We handle the visual "Full Bar" for unlimited separately or make it 100% green.
+                            var isUnlimited = limit == 0;
+                            var percent = isUnlimited ? 100 : ((used / (double)limit) * 100);
+                            var percentVal = Math.Clamp((int)Math.Round(percent), 0, 100);
+
+                            // Fix: Unlimited or low usage = Green. High usage (>90%) and LIMITED = Red.
+                            var barColor = (!isUnlimited && percentVal > 90) ? "bg-red-500" : "bg-emerald-500";
+
+                            var limitDisplay = isUnlimited ? "Không giới hạn" : limit.ToString();
+                            var unitSuffix = string.IsNullOrWhiteSpace(item.Unit) ? "" : $" {item.Unit}";
+
+                            <div>
+                                <div class="flex justify-between text-sm font-medium mb-2">
+                                    <span class="text-slate-700">@item.FeatureName</span>
+                                    <span class="text-slate-500">@used @((!isUnlimited) ? ("/ " + limitDisplay) : "")@unitSuffix</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2.5">
+                                    <div class="@barColor h-2.5 rounded-full transition-all duration-500" style="width:@percentVal%;"></div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        // Fallback Section
+                        {
+                            var postsUsed = Model.Usage?.JobPostsUsed ?? 0;
+                            var postsTotal = Model.Usage?.JobPostsLimit ?? 0;
+                            var isPostsUnlimited = postsTotal == 0;
+                            var postsPercent = isPostsUnlimited ? 100 : (postsUsed / (double)postsTotal) * 100;
+                            var postsColor = (!isPostsUnlimited && postsPercent > 90) ? "bg-red-500" : "bg-emerald-500";
+
+                            <div>
+                                <div class="flex justify-between text-sm font-medium mb-2">
+                                    <span class="text-slate-700">Tin đăng tuyển dụng</span>
+                                    <span class="text-slate-500">@postsUsed / @(isPostsUnlimited ? "Không giới hạn" : postsTotal.ToString()) tin</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2.5">
+                                    <div class="@postsColor h-2.5 rounded-full transition-all duration-500" style="width:@((int)Math.Round(postsPercent))%"></div>
+                                </div>
+                            </div>
+                        }
+
+                        {
+                            var cvUsed = Model.Usage?.ApplicationsReceived ?? 0;
+                            var cvTotal = Model.Usage?.ApplicationsLimit ?? 0;
+                            var isCvUnlimited = cvTotal == 0;
+                            var cvPercent = isCvUnlimited ? 100 : (cvUsed / (double)cvTotal) * 100;
+                            // Fix: Applied color logic here too
+                            var cvColor = (!isCvUnlimited && cvPercent > 90) ? "bg-red-500" : "bg-emerald-500";
+
+                            <div>
+                                <div class="flex justify-between text-sm font-medium mb-2">
+                                    <span class="text-slate-700">Lượt xem hồ sơ</span>
+                                    <span class="text-slate-500">@cvUsed / @(isCvUnlimited ? "Không giới hạn" : cvTotal.ToString()) lượt</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2.5">
+                                    <div class="@cvColor h-2.5 rounded-full transition-all duration-500" style="width:@((int)Math.Round(cvPercent))%"></div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
         }
 
-        <!-- Plans Section -->
-        @if (Model.Plans.Any())
+        @if (Model.Plans != null && Model.Plans.Any())
         {
-            <!-- Plan Cards Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <div id="packages-section" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
                 @foreach (var plan in Model.Plans)
                 {
                     var isPopular = plan.Code?.ToUpper() == "STANDARD" || plan.Code?.ToUpper() == "PRO";
                     var borderClass = plan.IsCurrentPlan ? "border-emerald-400 ring-2 ring-emerald-200" : (isPopular ? "border-accent ring-2 ring-accent/20" : "border-slate-200");
                     var btnClass = isPopular ? "bg-accent hover:bg-accent/90" : "bg-slate-800 hover:bg-slate-700";
-                    
+
                     <div class="relative bg-white rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 border @borderClass overflow-hidden flex flex-col">
                         @if (isPopular && !plan.IsCurrentPlan)
                         {
-                            <div class="absolute top-0 right-0 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
-                                Phổ biến
-                            </div>
+                            <div class="absolute top-0 right-0 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">Phổ biến</div>
                         }
                         @if (plan.IsCurrentPlan)
                         {
-                            <div class="absolute top-0 right-0 bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
-                                Gói hiện tại
-                            </div>
+                            <div class="absolute top-0 right-0 bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">Gói hiện tại</div>
                         }
-                        
+
                         <div class="p-6 text-center border-b border-slate-100">
                             <h3 class="text-xl font-bold text-slate-900 mb-2">@plan.Name</h3>
                             <div class="flex items-baseline justify-center gap-1 mb-2">
@@ -81,63 +161,71 @@
                                 <p class="text-sm text-slate-600 mt-3">@plan.Description</p>
                             }
                         </div>
-                        
+
                         <div class="p-6 flex-1">
                             <ul class="space-y-3">
-                                @foreach (var featureKey in Model.FeatureKeys)
+                                @if (Model.FeatureKeys != null)
                                 {
-                                    var hasFeature = plan.Features.ContainsKey(featureKey);
-                                    var feature = hasFeature ? plan.Features[featureKey] : null;
-                                    var isBoolTrue = feature != null && feature.ValueType == "BOOL" && feature.ValueBool == true;
-                                    var isValueFeature = feature != null && (feature.ValueType == "INT" || feature.ValueType == "STR");
-                                    var isActive = isBoolTrue || isValueFeature;
-                                    var iconColor = isActive ? "text-emerald-500" : "text-slate-300";
-                                    var textClass = isActive ? "text-slate-700" : "text-slate-400 line-through";
-                                    
-                                    <li class="flex items-start gap-3">
-                                        @if (isActive)
-                                        {
-                                            <svg class="w-5 h-5 @iconColor shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                            </svg>
-                                        }
-                                        else
-                                        {
-                                            <svg class="w-5 h-5 @iconColor shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                                            </svg>
-                                        }
-                                        <span class="@textClass text-sm">
-                                            @if (isValueFeature)
+                                    @foreach (var featureKey in Model.FeatureKeys)
+                                    {
+                                        var featureName = Model.FeatureDefinitions != null && Model.FeatureDefinitions.ContainsKey(featureKey)
+                                        ? Model.FeatureDefinitions[featureKey].FeatureName
+                                        : featureKey;
+
+                                        var hasFeature = plan.Features != null && plan.Features.ContainsKey(featureKey);
+                                        var feature = hasFeature ? plan.Features[featureKey] : null;
+                                        var isBoolTrue = feature != null && feature.ValueType == "BOOL" && feature.ValueBool == true;
+                                        var isValueFeature = feature != null && (feature.ValueType == "INT" || feature.ValueType == "STR");
+                                        var isActive = isBoolTrue || isValueFeature;
+                                        var iconColor = isActive ? "text-emerald-500" : "text-slate-300";
+                                        var textClass = isActive ? "text-slate-700" : "text-slate-400 line-through";
+
+                                        <li class="flex items-start gap-3">
+                                            @if (isActive)
                                             {
-                                                <strong class="text-accent">@feature!.DisplayValue</strong> @featureKey
+                                                <svg class="w-5 h-5 @iconColor shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                                </svg>
                                             }
                                             else
                                             {
-                                                @featureKey
+                                                <svg class="w-5 h-5 @iconColor shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                                                </svg>
                                             }
-                                        </span>
-                                    </li>
+
+                                            <span class="@textClass text-sm">
+                                                @if (isValueFeature)
+                                                {
+                                                    <strong class="text-accent">@feature!.DisplayValue</strong>
+                                                    @featureName
+                                                }
+                                                else
+                                                {
+                                                    @featureName
+                                                }
+                                            </span>
+                                        </li>
+                                    }
                                 }
                             </ul>
                         </div>
-                        
+
                         <div class="p-6 pt-0">
                             @if (plan.IsCurrentPlan)
                             {
                                 <button disabled class="w-full py-3 px-4 bg-slate-100 text-slate-500 rounded-lg font-medium cursor-not-allowed flex items-center justify-center gap-2">
                                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                                     </svg>
                                     Gói hiện tại
                                 </button>
                             }
                             else
                             {
-                                <a asp-controller="Subscription" asp-action="Checkout" asp-route-planId="@plan.Id" 
-                                   class="w-full py-3 px-4 @btnClass text-white rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:shadow-md">
+                                <a asp-controller="Subscription" asp-action="Checkout" asp-route-planId="@plan.Id" class="w-full py-3 px-4 @btnClass text-white rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:shadow-md">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                                     </svg>
                                     Chọn gói này
                                 </a>
@@ -147,14 +235,13 @@
                 }
             </div>
 
-            <!-- Feature Comparison Table (Desktop) -->
-            <div class="hidden lg:block bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div id="compare-section" class="hidden lg:block bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="p-6 border-b border-slate-100">
                     <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
                         <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                         </svg>
-                        So sánh chi tiết các gói
+                        Chi tiết các gói
                     </h3>
                 </div>
                 <div class="overflow-x-auto">
@@ -162,71 +249,75 @@
                         <thead>
                             <tr class="bg-slate-50">
                                 <th class="py-4 px-6 text-left text-sm font-semibold text-slate-700 w-64">Tính năng</th>
-                                @foreach (var plan in Model.Plans)
+                                @foreach (var plan2 in Model.Plans)
                                 {
-                                    var bgClass = plan.IsCurrentPlan ? "bg-emerald-50" : "";
+                                    var bgClass = plan2.IsCurrentPlan ? "bg-emerald-50" : "";
                                     <th class="py-4 px-6 text-center min-w-[180px] @bgClass">
-                                        <div class="font-bold text-slate-900">@plan.Name</div>
-                                        <div class="text-accent font-semibold mt-1">@plan.PriceDisplay</div>
+                                        <div class="font-bold text-slate-900">@plan2.Name</div>
+                                        <div class="text-accent font-semibold mt-1">@plan2.PriceDisplay</div>
                                     </th>
                                 }
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
-                            @foreach (var featureKey in Model.FeatureKeys)
+                            @if (Model.FeatureKeys != null)
                             {
-                                <tr class="hover:bg-slate-50 transition-colors duration-150">
-                                    <td class="py-4 px-6 text-sm font-medium text-slate-700">@featureKey</td>
-                                    @foreach (var plan in Model.Plans)
-                                    {
-                                        var hasFeature = plan.Features.ContainsKey(featureKey);
-                                        var feature = hasFeature ? plan.Features[featureKey] : null;
-                                        var bgClass = plan.IsCurrentPlan ? "bg-emerald-50/50" : "";
-                                        
-                                        <td class="py-4 px-6 text-center @bgClass">
-                                            @if (feature != null && feature.ValueType == "BOOL" && feature.ValueBool == true)
-                                            {
-                                                @Html.Raw(GetCheckIcon())
-                                            }
-                                            else if (feature != null && feature.ValueType == "INT")
-                                            {
-                                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-accent/10 text-accent">@feature.DisplayValue</span>
-                                            }
-                                            else if (feature != null && feature.ValueType == "STR")
-                                            {
-                                                <span class="text-sm text-slate-700 font-medium">@feature.DisplayValue</span>
-                                            }
-                                            else
-                                            {
-                                                @Html.Raw(GetXIcon())
-                                            }
-                                        </td>
-                                    }
-                                </tr>
+                                foreach (var featureKey in Model.FeatureKeys)
+                                {
+                                    var featureName = Model.FeatureDefinitions != null && Model.FeatureDefinitions.ContainsKey(featureKey)
+                                    ? Model.FeatureDefinitions[featureKey].FeatureName
+                                    : featureKey;
+
+                                    <tr class="hover:bg-slate-50 transition-colors duration-150">
+                                        <td class="py-4 px-6 text-sm font-medium text-slate-700">@featureName</td>
+                                        @foreach (var plan2 in Model.Plans)
+                                        {
+                                            var hasFeature = plan2.Features != null && plan2.Features.ContainsKey(featureKey);
+                                            var feature = hasFeature ? plan2.Features[featureKey] : null;
+                                            var bgClass = plan2.IsCurrentPlan ? "bg-emerald-50/50" : "";
+
+                                            <td class="py-4 px-6 text-center @bgClass">
+                                                @if (feature != null && feature.ValueType == "BOOL" && feature.ValueBool == true)
+                                                {
+                                                    @Html.Raw(GetCheckIcon())
+                                                }
+                                                else if (feature != null && feature.ValueType == "INT")
+                                                {
+                                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-accent/10 text-accent">@feature.DisplayValue</span>
+                                                }
+                                                else if (feature != null && feature.ValueType == "STR")
+                                                {
+                                                    <span class="text-sm text-slate-700 font-medium">@feature.DisplayValue</span>
+                                                }
+                                                else
+                                                {
+                                                    @Html.Raw(GetXIcon())
+                                                }
+                                            </td>
+                                        }
+                                    </tr>
+                                }
                             }
                         </tbody>
                         <tfoot>
                             <tr class="bg-slate-50">
                                 <td class="py-4 px-6"></td>
-                                @foreach (var plan in Model.Plans)
+                                @foreach (var plan2 in Model.Plans)
                                 {
-                                    var bgClass = plan.IsCurrentPlan ? "bg-emerald-50" : "";
+                                    var bgClass = plan2.IsCurrentPlan ? "bg-emerald-50" : "";
                                     <td class="py-4 px-6 text-center @bgClass">
-                                        @if (plan.IsCurrentPlan)
+                                        @if (plan2.IsCurrentPlan)
                                         {
                                             <span class="inline-flex items-center px-4 py-2 bg-emerald-100 text-emerald-700 rounded-lg font-medium text-sm">
                                                 <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                                                 </svg>
                                                 Đang sử dụng
                                             </span>
                                         }
                                         else
                                         {
-                                            <a asp-controller="Subscription" asp-action="Checkout" asp-route-planId="@plan.Id" 
-                                               class="inline-flex items-center px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded-lg font-medium text-sm transition-all duration-200 shadow-sm hover:shadow-md">
-                                                Chọn gói
-                                            </a>
+                                            <a asp-controller="Subscription" asp-action="Checkout" asp-route-planId="@plan2.Id" class="inline-flex items-center px-4 py-2 bg-accent hover:bg-accent/90 text-white rounded-lg font-medium text-sm transition-all duration-200 shadow-sm hover:shadow-md">Chọn gói</a>
                                         }
                                     </td>
                                 }
@@ -241,7 +332,7 @@
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
                 <div class="flex items-center justify-center w-20 h-20 bg-amber-100 rounded-full mx-auto mb-6">
                     <svg class="w-10 h-10 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
                 </div>
                 <h3 class="text-xl font-bold text-slate-900 mb-2">Chưa có gói đăng ký nào khả dụng</h3>
@@ -249,12 +340,11 @@
             </div>
         }
 
-        <!-- FAQ Section -->
         <div class="mt-12 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="p-6 border-b border-slate-100">
                 <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
                     <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     Câu hỏi thường gặp
                 </h3>
@@ -275,16 +365,52 @@
             </div>
         </div>
 
-        <!-- Contact Support -->
         <div class="mt-8 text-center">
             <p class="text-slate-600 mb-3">Bạn cần tư vấn thêm về gói đăng ký?</p>
             <a href="mailto:support@viecnhanh.vn" class="inline-flex items-center gap-2 text-accent hover:text-accent/80 font-medium transition-colors duration-200">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
                 Liên hệ hỗ trợ
             </a>
         </div>
     </div>
-</div>
 
+    <div class="fixed bottom-8 right-8 z-50 flex flex-col gap-3 group">
+
+        @if (Model.CurrentPlanId.HasValue)
+        {
+            <button onclick="scrollToSection('usage-section')" class="w-12 h-12 flex items-center justify-center bg-white text-emerald-600 rounded-full shadow-lg border border-emerald-100 hover:scale-110 hover:bg-emerald-50 transition-all duration-300 relative group/btn" title="Dung lượng sử dụng">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="absolute right-14 bg-slate-800 text-white text-xs font-bold py-1 px-2 rounded opacity-0 group-hover/btn:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">Dung lượng</span>
+            </button>
+        }
+
+        <button onclick="scrollToSection('packages-section')" class="w-12 h-12 flex items-center justify-center bg-white text-accent rounded-full shadow-lg border border-slate-200 hover:scale-110 hover:bg-sky-50 transition-all duration-300 relative group/btn" title="Danh sách gói">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+            <span class="absolute right-14 bg-slate-800 text-white text-xs font-bold py-1 px-2 rounded opacity-0 group-hover/btn:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">Gói cước</span>
+        </button>
+
+        <button onclick="scrollToSection('compare-section')" class="w-12 h-12 flex items-center justify-center bg-slate-800 text-white rounded-full shadow-lg hover:scale-110 hover:bg-slate-700 transition-all duration-300 relative group/btn" title="So sánh chi tiết">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span class="absolute right-14 bg-slate-800 text-white text-xs font-bold py-1 px-2 rounded opacity-0 group-hover/btn:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">So sánh</span>
+        </button>
+    </div>
+
+    <script>
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                // Fixed: pageYOffset is deprecated, using scrollY. Added fallback just in case.
+                const y = element.getBoundingClientRect().top + (window.scrollY || window.pageYOffset) - 100;
+                window.scrollTo({ top: y, behavior: 'smooth' });
+            }
+        }
+    </script>
+</div>

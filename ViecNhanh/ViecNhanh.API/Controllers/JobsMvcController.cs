@@ -116,7 +116,10 @@ namespace ViecNhanh.API.Controllers
                     EmployerVerified = profile?.VerificationStatus == "APPROVED",
                     EmployerName = profile?.BusinessName ?? j.Employer.DisplayName ?? "N/A",
                     CreatedAt = j.CreatedAt,
-                    TimeAgo = GetTimeAgo(j.CreatedAt)
+                    TimeAgo = GetTimeAgo(j.CreatedAt),
+                    // NetTopologySuite Point: X = longitude, Y = latitude
+                    Latitude = j.Location != null ? j.Location.Y : null,
+                    Longitude = j.Location != null ? j.Location.X : null
                 };
             }).ToList();
 

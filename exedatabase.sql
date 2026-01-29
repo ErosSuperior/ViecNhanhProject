@@ -1005,15 +1005,24 @@ CREATE TABLE saved_searches (
     ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- Sample saved search criteria JSON structure:
--- {
---   "Keywords": "lập trình",
---   "CategoryId": 1,
---   "JobType": "PartTime",
---   "MinSalary": 50000,
---   "MaxSalary": 150000,
---   "City": "Hồ Chí Minh",
---   "District": "Quận 1",
---   "IsFlashJob": true,
---   "SkillIds": [1, 2, 3]
--- }
+
+
+-- ============================================================
+-- Slidebars/Banners table for Homepage Slidebar feature
+-- ============================================================
+CREATE TABLE slidebars (
+  id            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  title         VARCHAR(255) NOT NULL,
+  image_url     VARCHAR(512) NOT NULL,
+  link_url      VARCHAR(512),
+  display_order INT NOT NULL DEFAULT 0,
+  is_active     TINYINT(1) NOT NULL DEFAULT 1,
+  start_time    DATETIME DEFAULT NULL,
+  end_time      DATETIME DEFAULT NULL,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_slidebars_active (is_active),
+  KEY idx_slidebars_order (display_order),
+  KEY idx_slidebars_time (start_time, end_time)
+) ENGINE=InnoDB;
