@@ -1,7 +1,13 @@
 @{
     ViewData["Title"] = "Audit Logs";
     Layout = "_AdminLayout";
-    var logs = ViewBag.Logs as List<dynamic>;
+    // var logs = ViewBag.Logs as List<dynamic>;
+    var logs = (IEnumerable<dynamic>)ViewBag.Logs;
+    var actionType = ViewBag.ActionFilter;
+    var user = ViewBag.UserFilter;
+    var entityType = ViewBag.EntityTypeFilter;
+    var from = ViewBag.FromFilter;
+    var to = ViewBag.ToFilter;
 }
 
 <!-- Header -->
@@ -10,7 +16,7 @@
         <div>
             <h1 class="text-3xl font-bold mb-2 flex items-center gap-2">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                 </svg>
                 Audit Logs
             </h1>
@@ -18,7 +24,7 @@
         </div>
         <div class="hidden lg:flex items-center gap-3 bg-white/20 backdrop-blur-sm rounded-lg px-4 py-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
             <span class="font-medium">Security Tracking</span>
         </div>
@@ -30,7 +36,7 @@
     <form method="get" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
         <div class="lg:col-span-1">
             <label class="block text-sm font-medium text-slate-700 mb-2">Action Type</label>
-            <select class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors cursor-pointer text-slate-900" name="action" value="@ViewBag.ActionFilter">
+            <select class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-colors cursor-pointer text-slate-900" name="actionType" value="@ViewBag.ActionFilter">
                 <option value="">All Actions</option>
                 <option value="USER_SUSPENDED" selected="@(ViewBag.ActionFilter == "USER_SUSPENDED")">USER_SUSPENDED</option>
                 <option value="USER_REACTIVATED" selected="@(ViewBag.ActionFilter == "USER_REACTIVATED")">USER_REACTIVATED</option>
@@ -77,13 +83,13 @@
         <div class="lg:col-span-1 flex items-end gap-2">
             <button type="submit" class="flex-1 bg-gradient-to-r from-accent to-sky-600 text-white px-6 py-2.5 rounded-lg font-medium hover:from-sky-700 hover:to-accent transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                 </svg>
                 Filter
             </button>
-            <a href="@Url.Action("Export", new { action = ViewBag.ActionFilter, user = ViewBag.UserFilter, entityType = ViewBag.EntityTypeFilter, from = ViewBag.FromFilter, to = ViewBag.ToFilter })" class="bg-emerald-600 text-white px-4 py-2.5 rounded-lg font-medium hover:bg-emerald-700 transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer" title="Export to CSV">
+            <a href="@Url.Action("Export", new { actionType = actionType, user =user, entityType = entityType, from = from, to = to })" class="bg-emerald-600 text-white px-4 py-2.5 rounded-lg font-medium hover:bg-emerald-700 transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer" title="Export to CSV">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
             </a>
         </div>
@@ -105,53 +111,56 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-                @foreach (var log in logs)
+                @if (logs != null)
                 {
-                    <tr class="hover:bg-slate-50 transition-colors duration-200">
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm font-medium text-slate-900">@log.Timestamp.ToString("dd MMM yyyy")</div>
-                            <div class="text-xs text-slate-500">@log.Timestamp.ToString("HH:mm:ss")</div>
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-2">
-                                <div class="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-accent to-sky-600 rounded-full flex items-center justify-center text-white text-xs font-semibold">
-                                    @(log.User.ToString().Substring(0, 2).ToUpper())
+                    @foreach (var log in logs)
+                    {
+                        <tr class="hover:bg-slate-50 transition-colors duration-200">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-slate-900">@log.Timestamp.ToString("dd MMM yyyy")</div>
+                                <div class="text-xs text-slate-500">@log.Timestamp.ToString("HH:mm:ss")</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2">
+                                    <div class="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-accent to-sky-600 rounded-full flex items-center justify-center text-white text-xs font-semibold">
+                                        @(log.User.ToString().Substring(0, 2).ToUpper())
+                                    </div>
+                                    <div class="text-sm text-slate-900 font-medium">@log.User</div>
                                 </div>
-                                <div class="text-sm text-slate-900 font-medium">@log.User</div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4">
-                            @{
-                                var actionType = log.Action.ToString().Split('_')[0].ToLower();
-                                var badgeColors = new Dictionary<string, string> {
-                                    { "user", "bg-amber-100 text-amber-700" },
-                                    { "job", "bg-blue-100 text-blue-700" },
-                                    { "coupon", "bg-purple-100 text-purple-700" },
-                                    { "verification", "bg-emerald-100 text-emerald-700" },
-                                    { "plan", "bg-pink-100 text-pink-700" }
-                                };
-                                var badgeClass = badgeColors.ContainsKey(actionType) ? badgeColors[actionType] : "bg-slate-100 text-slate-700";
-                            }
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold @badgeClass">
-                                @log.Action
-                            </span>
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="text-sm font-semibold text-slate-900">@log.Entity</div>
-                            <div class="text-xs text-slate-500">ID: @log.EntityId</div>
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="text-sm text-slate-600 max-w-md">@log.Details</div>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="flex items-center gap-2">
-                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
-                                </svg>
-                                <span class="text-sm text-slate-600 font-mono">@log.IpAddress</span>
-                            </div>
-                        </td>
-                    </tr>
+                            </td>
+                            <td class="px-6 py-4">
+                                @{
+                                    var actionType = log.Action.ToString().Split('_')[0].ToLower();
+                                    var badgeColors = new Dictionary<string, string> {
+                        { "user", "bg-amber-100 text-amber-700" },
+                        { "job", "bg-blue-100 text-blue-700" },
+                        { "coupon", "bg-purple-100 text-purple-700" },
+                        { "verification", "bg-emerald-100 text-emerald-700" },
+                        { "plan", "bg-pink-100 text-pink-700" }
+                        };
+                                    var badgeClass = badgeColors.ContainsKey(actionType) ? badgeColors[actionType] : "bg-slate-100 text-slate-700";
+                                }
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold @badgeClass">
+                                    @log.Action
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm font-semibold text-slate-900">@log.Entity</div>
+                                <div class="text-xs text-slate-500">ID: @log.EntityId</div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-slate-600 max-w-md">@log.Details</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                                    </svg>
+                                    <span class="text-sm text-slate-600 font-mono">@log.IpAddress</span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>
@@ -163,7 +172,7 @@
         <div class="py-16 text-center">
             <div class="inline-flex items-center justify-center w-20 h-20 bg-slate-100 rounded-full mb-4">
                 <svg class="w-10 h-10 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                 </svg>
             </div>
             <h3 class="text-lg font-semibold text-slate-900 mb-2">No Audit Logs Found</h3>
@@ -177,8 +186,8 @@
 {
     <div class="mt-8 flex items-center justify-between">
         <div class="text-sm text-slate-600">
-            Showing <span class="font-semibold text-slate-900">@((ViewBag.CurrentPage - 1) * ViewBag.PageSize + 1)</span> - 
-            <span class="font-semibold text-slate-900">@Math.Min(ViewBag.CurrentPage * ViewBag.PageSize, ViewBag.TotalRecords)</span> 
+            Showing <span class="font-semibold text-slate-900">@((ViewBag.CurrentPage - 1) * ViewBag.PageSize + 1)</span> -
+            <span class="font-semibold text-slate-900">@Math.Min(ViewBag.CurrentPage * ViewBag.PageSize, ViewBag.TotalRecords)</span>
             of <span class="font-semibold text-slate-900">@ViewBag.TotalRecords</span> logs
         </div>
         <div class="flex items-center gap-2">
@@ -186,7 +195,7 @@
             {
                 <a href="@Url.Action("Index", new { page = ViewBag.CurrentPage - 1, action = ViewBag.ActionFilter, user = ViewBag.UserFilter, entityType = ViewBag.EntityTypeFilter, from = ViewBag.FromFilter, to = ViewBag.ToFilter })" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                     </svg>
                 </a>
             }
@@ -194,11 +203,11 @@
             {
                 <button class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg opacity-50 cursor-not-allowed" disabled>
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                     </svg>
                 </button>
             }
-            
+
             <div class="flex items-center gap-1">
                 @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
                 {
@@ -212,12 +221,12 @@
                     }
                 }
             </div>
-            
+
             @if (ViewBag.CurrentPage < ViewBag.TotalPages)
             {
                 <a href="@Url.Action("Index", new { page = ViewBag.CurrentPage + 1, action = ViewBag.ActionFilter, user = ViewBag.UserFilter, entityType = ViewBag.EntityTypeFilter, from = ViewBag.FromFilter, to = ViewBag.ToFilter })" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
                 </a>
             }
@@ -225,7 +234,7 @@
             {
                 <button class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg opacity-50 cursor-not-allowed" disabled>
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
                 </button>
             }
