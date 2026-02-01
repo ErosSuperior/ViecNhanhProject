@@ -92,7 +92,6 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<User> Users { get; set; }
 
     public virtual DbSet<UserHandle> UserHandles { get; set; }
-    public virtual DbSet<Slidebar> Slidebars { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -608,21 +607,6 @@ public partial class AppDbContext : DbContext
             entity.HasOne(d => d.User).WithOne(p => p.UserHandle).HasConstraintName("fk_user_handles_user");
         });
 
-        modelBuilder.Entity<Slidebar>(entity =>
-        {
-            entity.ToTable("slidebars");
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Id).HasColumnName("id");
-            entity.Property(e => e.Title).HasColumnName("title").HasMaxLength(255).IsRequired();
-            entity.Property(e => e.ImageUrl).HasColumnName("image_url").HasMaxLength(512).IsRequired();
-            entity.Property(e => e.LinkUrl).HasColumnName("link_url").HasMaxLength(512);
-            entity.Property(e => e.DisplayOrder).HasColumnName("display_order");
-            entity.Property(e => e.IsActive).HasColumnName("is_active");
-            entity.Property(e => e.StartTime).HasColumnName("start_time");
-            entity.Property(e => e.EndTime).HasColumnName("end_time");
-            entity.Property(e => e.CreatedAt).HasColumnName("created_at");
-            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
-        });
         OnModelCreatingPartial(modelBuilder);
     }
 

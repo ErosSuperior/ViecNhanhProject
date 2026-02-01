@@ -1,20 +1,24 @@
-@model ViecNhanh.Domain.Entities.TrustScoreCache
+@* @model ViecNhanh.Domain.Entities.TrustScoreCache *@
+@model decimal
 
 @{
-    var (bgClass, textClass, icon, levelText) = Model.TrustLevel switch
+    var level = Model switch
     {
-        "EXCELLENT" => ("bg-gradient-to-r from-amber-400 to-yellow-500", "text-white", "star", "Xuất sắc"),
-        "GOOD" => ("bg-emerald-100 border border-emerald-200", "text-emerald-700", "check-circle", "Tốt"),
-        "NEUTRAL" => ("bg-slate-100 border border-slate-200", "text-slate-600", "minus-circle", "Bình thường"),
-        "LOW" => ("bg-amber-100 border border-amber-200", "text-amber-700", "exclamation", "Thấp"),
+        >= 80 => ("bg-gradient-to-r from-amber-400 to-yellow-500", "text-white", "star", "Xuất sắc"),
+        >= 60 => ("bg-emerald-100 border border-emerald-200", "text-emerald-700", "check-circle", "Tốt"),
+        >= 40 => ("bg-slate-100 border border-slate-200", "text-slate-600", "minus-circle", "Bình thường"),
+        > 0 => ("bg-amber-100 border border-amber-200", "text-amber-700", "exclamation", "Thấp"),
         _ => ("bg-slate-100 border border-slate-200", "text-slate-500", "question", "Chưa đánh giá")
     };
-    
-    var scorePercent = Math.Min(100, Math.Max(0, (int)Model.TrustScore));
+
+    var bgClass = level.Item1;
+    var textClass = level.Item2;
+    var icon = level.Item3;
+    var levelText = level.Item4;
 }
 
 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full @bgClass @textClass"
-      title="@levelText: @Model.TrustScore.ToString("0.0")/100">
+      title="@levelText: @($"{Model:0.0}")/100">
     @if (icon == "star")
     {
         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">

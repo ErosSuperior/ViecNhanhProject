@@ -8,7 +8,7 @@
     <script>
         function suspendUser(userId) {
             if (confirm('Bạn có chắc muốn tạm ngưng người dùng này?')) {
-                fetch('/AdminUsers/' + userId + '/Suspend', {
+                fetch('/admin/users/' + userId + '/Suspend', {
                     method: 'POST',
                     headers: {
                         'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
@@ -27,7 +27,7 @@
         
         function activateUser(userId) {
             if (confirm('Bạn có chắc muốn kích hoạt người dùng này?')) {
-                fetch('/AdminUsers/' + userId + '/Activate', {
+                fetch('/admin/users/' + userId + '/Activate', {
                     method: 'POST',
                     headers: {
                         'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
@@ -193,12 +193,12 @@
                             </span>
                         </td>
                         <td class="px-6 py-4">
-                            @await Html.PartialAsync("_StatusBadge", user.Status)
+                            @await Html.PartialAsync("~/Views/Shared/Partials/_StatusBadge.cshtml", user.Status)
                         </td>
                         <td class="px-6 py-4">
                             @if (user.VerifiedBadge)
                             {
-                                @await Html.PartialAsync("_VerifiedBadge")
+                                @await Html.PartialAsync("~/Views/Shared/Partials/_VerifiedBadge.cshtml")
                             }
                             else
                             {
@@ -210,7 +210,7 @@
                         <td class="px-6 py-4">
                             @if (user.TrustScore.HasValue)
                             {
-                                @await Html.PartialAsync("_TrustScoreBadge", user.TrustScore.Value)
+                                @await Html.PartialAsync("~/Views/Shared/Partials/_TrustScoreBadge.cshtml", user.TrustScore.Value)
                             }
                             else
                             {

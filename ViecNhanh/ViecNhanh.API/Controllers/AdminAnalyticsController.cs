@@ -70,6 +70,6 @@ public class AdminAnalyticsController : Controller
         ViewBag.DailyActiveUsers = dailyActiveUsers;
         ViewBag.ApplicationStatus = applicationStatus;
 
-        return View("Admin/DeepAnalytics");
+        return View("~/Views/Admin/DeepAnalytics.cshtml");
     }
 }

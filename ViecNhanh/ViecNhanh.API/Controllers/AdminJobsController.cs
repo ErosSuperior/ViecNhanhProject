@@ -32,7 +32,7 @@ public class AdminJobsController : Controller
         // Search filter
         if (!string.IsNullOrEmpty(search))
         {
-            query = query.Where(j => 
+            query = query.Where(j =>
                 j.Title.Contains(search) ||
                 j.Description.Contains(search));
         }
@@ -92,7 +92,7 @@ public class AdminJobsController : Controller
             ModerationStatus = moderationStatus
         };
 
-        return View("Admin/JobManagement", viewModel);
+        return View("~/Views/Admin/JobManagement.cshtml", viewModel);
     }
 
     [HttpPost("{id}/block")]
@@ -119,7 +119,12 @@ public class AdminJobsController : Controller
         if (job == null)
             return NotFound();
 
-        job.Status = "ACTIVE";
+        job.ModerationStatus = "NORMAL";
+        job.Status = "OPEN";
+        job.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
         job.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
@@ -143,32 +148,73 @@ public class AdminJobsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    //[HttpGet("{id}/moderate")]
+    //public async Task<IActionResult> Moderate(ulong id)
+    //{
+    //    var job = await _context.Jobs
+    //        .Include(j => j.Employer)
+    //        .Include(j => j.Category)
+    //        .Include(j => j.JobRequiredSkills)
+    //        .ThenInclude(rs => rs.Skill)
+    //        .Include(j => j.JobMedia)
+    //        .FirstOrDefaultAsync(j => j.Id == id);
+
+    //    if (job == null)
+    //        return NotFound();
+
+    //    // Get reports for this job
+    //    var reports = await _context.Reports
+    //        .Include(r => r.Reporter)
+    //        .Where(r => r.TargetType == "JOB" && r.TargetId == id)
+    //        .OrderByDescending(r => r.CreatedAt)
+    //        .ToListAsync();
+
+    //    ViewBag.Job = job;
+    //    ViewBag.Reports = reports;
+    //    ViewBag.ModerationStatuses = new[] { "NORMAL", "FLAGGED", "REVIEWED", "APPROVED", "REJECTED" };
+
+    //    return View("~/Views/Admin/JobModeration.cshtml");
+    //}
     [HttpGet("{id}/moderate")]
     public async Task<IActionResult> Moderate(ulong id)
     {
         var job = await _context.Jobs
+            .AsNoTracking()
             .Include(j => j.Employer)
             .Include(j => j.Category)
-            .Include(j => j.JobRequiredSkills)
-            .ThenInclude(rs => rs.Skill)
-            .Include(j => j.JobMedia)
             .FirstOrDefaultAsync(j => j.Id == id);
 
         if (job == null)
             return NotFound();
 
-        // Get reports for this job
+        var skills = await _context.JobRequiredSkills
+            .AsNoTracking()
+            .Where(x => x.JobId == id)
+            .Include(x => x.Skill)
+            .ToListAsync();
+
+        var media = await _context.JobMedia
+            .AsNoTracking()
+            .Where(x => x.JobId == id)
+            .ToListAsync();
+
         var reports = await _context.Reports
+            .AsNoTracking()
             .Include(r => r.Reporter)
             .Where(r => r.TargetType == "JOB" && r.TargetId == id)
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync();
 
         ViewBag.Job = job;
+        ViewBag.JobRequiredSkills = skills;
+        ViewBag.JobMedia = media;
         ViewBag.Reports = reports;
-        ViewBag.ModerationStatuses = new[] { "NORMAL", "FLAGGED", "REVIEWED", "APPROVED", "REJECTED" };
+        ViewBag.ModerationStatuses = new[]
+        {
+        "NORMAL", "FLAGGED", "REVIEWED", "APPROVED", "REJECTED"
+    };
 
-        return View("Admin/JobModeration");
+        return View("~/Views/Admin/JobModeration.cshtml");
     }
 
     [HttpPost("{id}/moderate")]

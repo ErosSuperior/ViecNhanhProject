@@ -65,17 +65,11 @@ namespace ViecNhanh.API.Controllers
                 };
             }).ToList();
 
-            var slidebars = await _context.Slidebars
-                .Where(s => s.IsActive && (s.StartTime == null || s.StartTime <= DateTime.Now) && (s.EndTime == null || s.EndTime >= DateTime.Now))
-                .OrderBy(s => s.DisplayOrder)
-                .ToListAsync();
-
             var viewModel = new HomeViewModel
             {
                 LatestJobs = jobCards,
                 Categories = categories,
-                Stats = stats,
-                Slidebars = slidebars
+                Stats = stats
             };
 
             return View("Homepage", viewModel);

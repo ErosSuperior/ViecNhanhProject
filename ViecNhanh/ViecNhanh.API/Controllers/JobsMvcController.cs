@@ -28,7 +28,7 @@ namespace ViecNhanh.API.Controllers
                 .Include(j => j.Employer)
                 .Include(j => j.Category)
                 .AsQueryable();
-            
+
             // Load employer profiles separately for verified filter
             var employerIds = await query.Select(j => j.EmployerId).Distinct().ToListAsync();
             var employerProfiles = await _context.EmployerProfiles
@@ -97,9 +97,9 @@ namespace ViecNhanh.API.Controllers
             var resultEmployerProfiles = await _context.EmployerProfiles
                 .Where(ep => resultEmployerIds.Contains(ep.UserId))
                 .ToDictionaryAsync(ep => ep.UserId);
-            
+
             // Map to ViewModels
-            var jobCards = jobs.Select(j => 
+            var jobCards = jobs.Select(j =>
             {
                 var profile = resultEmployerProfiles.GetValueOrDefault(j.EmployerId);
                 return new JobCardViewModel
@@ -116,10 +116,7 @@ namespace ViecNhanh.API.Controllers
                     EmployerVerified = profile?.VerificationStatus == "APPROVED",
                     EmployerName = profile?.BusinessName ?? j.Employer.DisplayName ?? "N/A",
                     CreatedAt = j.CreatedAt,
-                    TimeAgo = GetTimeAgo(j.CreatedAt),
-                    // NetTopologySuite Point: X = longitude, Y = latitude
-                    Latitude = j.Location != null ? j.Location.Y : null,
-                    Longitude = j.Location != null ? j.Location.X : null
+                    TimeAgo = GetTimeAgo(j.CreatedAt)
                 };
             }).ToList();
 
@@ -131,28 +128,174 @@ namespace ViecNhanh.API.Controllers
             return View("~/Views/Jobs/Search.cshtml", model);
         }
 
+        //[HttpGet("Details/{id}")]
+        //public async Task<IActionResult> Details(ulong id)
+        //{
+        //    var job = await _context.Jobs
+        //        .Include(j => j.Employer)
+        //        .Include(j => j.Category)
+        //        .Include(j => j.JobRequiredSkills)
+        //        .ThenInclude(jrs => jrs.Skill)
+        //        .Include(j => j.JobMedia)
+        //        .FirstOrDefaultAsync(j => j.Id == id);
+
+        //    if (job == null || job.Status != "OPEN")
+        //    {
+        //        return NotFound();
+        //    }
+
+        //    var employerProfile = await _context.EmployerProfiles
+        //        .FirstOrDefaultAsync(ep => ep.UserId == job.EmployerId);
+
+        //    var employerTrustScore = await _context.TrustScoreCaches
+        //        .FirstOrDefaultAsync(t => t.UserId == job.EmployerId);
+
+        //    var viewModel = new JobDetailsViewModel
+        //    {
+        //        Id = job.Id,
+        //        Title = job.Title,
+        //        Description = job.Description,
+        //        JobType = job.JobType ?? "",
+        //        SalaryMin = job.SalaryMin,
+        //        SalaryMax = job.SalaryMax,
+        //        SalaryDisplay = FormatSalary(job.SalaryMin, job.SalaryMax),
+        //        PositionsAvailable = job.PositionsAvailable,
+        //        PositionsFilled = job.PositionsFilled,
+        //        IsFlashJob = job.IsFlashJob,
+        //        FlashDeadlineAt = job.FlashDeadlineAt,
+        //        ShiftStart = job.ShiftStart,
+        //        ShiftEnd = job.ShiftEnd,
+        //        CreatedAt = job.CreatedAt,
+        //        TimeAgo = GetTimeAgo(job.CreatedAt),
+        //        EmployerId = job.EmployerId,
+        //        EmployerName = employerProfile?.BusinessName ?? job.Employer.DisplayName ?? "N/A",
+        //        EmployerAvatar = job.Employer.AvatarUrl,
+        //        EmployerVerified = employerProfile?.VerificationStatus == "APPROVED",
+        //        EmployerTrustScore = employerTrustScore,
+        //        RequiredSkills = job.JobRequiredSkills.Select(jrs => jrs.Skill).ToList(),
+        //        Media = job.JobMedia.ToList()
+        //    };
+
+        //    // Get similar jobs
+        //    var similarJobs = await _context.Jobs
+        //        .Where(j => j.Status == "OPEN" && j.Id != id && j.CategoryId == job.CategoryId)
+        //        .Include(j => j.Employer)
+        //        .OrderByDescending(j => j.CreatedAt)
+        //        .Take(4)
+        //        .ToListAsync();
+
+        //    var similarEmployerIds = similarJobs.Select(j => j.EmployerId).Distinct().ToList();
+        //    var similarEmployerProfiles = await _context.EmployerProfiles
+        //        .Where(ep => similarEmployerIds.Contains(ep.UserId))
+        //        .ToDictionaryAsync(ep => ep.UserId);
+
+        //    viewModel.SimilarJobs = similarJobs.Select(j => 
+        //    {
+        //        var profile = similarEmployerProfiles.GetValueOrDefault(j.EmployerId);
+        //        return new JobCardViewModel
+        //        {
+        //            Id = j.Id,
+        //            Title = j.Title,
+        //            ShortDescription = j.Description.Length > 150 ? j.Description.Substring(0, 150) + "..." : j.Description,
+        //            SalaryMin = j.SalaryMin,
+        //            SalaryMax = j.SalaryMax,
+        //            SalaryDisplay = FormatSalary(j.SalaryMin, j.SalaryMax),
+        //            PositionsAvailable = j.PositionsAvailable,
+        //            PositionsFilled = j.PositionsFilled,
+        //            IsFlashJob = j.IsFlashJob,
+        //            EmployerVerified = profile?.VerificationStatus == "APPROVED",
+        //            EmployerName = profile?.BusinessName ?? j.Employer.DisplayName ?? "N/A",
+        //            CreatedAt = j.CreatedAt,
+        //            TimeAgo = GetTimeAgo(j.CreatedAt)
+        //        };
+        //    }).ToList();
+
+        //    // Enhanced features for logged-in users
+        //    if (User.Identity?.IsAuthenticated == true)
+        //    {
+        //        var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+        //        // Check if user has applied
+        //        viewModel.HasApplied = await _context.Applications
+        //            .AnyAsync(a => a.JobId == id && a.SeekerId == userId);
+
+        //        // Calculate skill match percentage
+        //        var userSkills = await _context.JobSeekerSkills
+        //            .Where(js => js.UserId == userId)
+        //            .Select(js => js.SkillId)
+        //            .ToListAsync();
+
+        //        var requiredSkillIds = job.JobRequiredSkills.Select(jrs => jrs.SkillId).ToList();
+
+        //        if (requiredSkillIds.Any() && userSkills.Any())
+        //        {
+        //            var matchingSkills = userSkills.Intersect(requiredSkillIds).Count();
+        //            viewModel.SkillMatchPercentage = (int)((double)matchingSkills / requiredSkillIds.Count * 100);
+        //        }
+        //        else if (requiredSkillIds.Any())
+        //        {
+        //            viewModel.SkillMatchPercentage = 0;
+        //        }
+
+        //        // Check if job is saved
+        //        viewModel.IsSaved = await _context.SavedJobs
+        //            .AnyAsync(sj => sj.UserId == userId && sj.JobId == id);
+
+        //        // TODO: Calculate estimated commute time (Google Maps Distance Matrix API)
+        //        // viewModel.EstimatedCommute = await CalculateCommuteTime(...);
+        //    }
+
+        //    return View("~/Views/Jobs/Details.cshtml", viewModel);
+        //}
         [HttpGet("Details/{id}")]
         public async Task<IActionResult> Details(ulong id)
         {
+            // 1️⃣ Load job chính (KHÔNG include collection)
             var job = await _context.Jobs
+                .AsNoTracking()
                 .Include(j => j.Employer)
                 .Include(j => j.Category)
-                .Include(j => j.JobRequiredSkills)
-                .ThenInclude(jrs => jrs.Skill)
-                .Include(j => j.JobMedia)
                 .FirstOrDefaultAsync(j => j.Id == id);
-            
+
             if (job == null || job.Status != "OPEN")
-            {
                 return NotFound();
-            }
-            
-            var employerProfile = await _context.EmployerProfiles
+
+            // 2️⃣ Load skills riêng
+            var requiredSkills = await _context.JobRequiredSkills
+                .AsNoTracking()
+                .Where(x => x.JobId == id)
+                .Include(x => x.Skill)
+                .Select(x => x.Skill)
+                .ToListAsync();
+
+            // 3️⃣ Load media riêng
+            var media = await _context.JobMedia
+                .AsNoTracking()
+                .Where(x => x.JobId == id)
+                .ToListAsync();
+
+            // 4️⃣ Employer profile + trust score
+            var employerProfileTask = _context.EmployerProfiles
+                .AsNoTracking()
                 .FirstOrDefaultAsync(ep => ep.UserId == job.EmployerId);
 
-            var employerTrustScore = await _context.TrustScoreCaches
+            var employerTrustScoreTask = _context.TrustScoreCaches
+                .AsNoTracking()
                 .FirstOrDefaultAsync(t => t.UserId == job.EmployerId);
 
+            await Task.WhenAll(employerProfileTask, employerTrustScoreTask);
+
+            //var employerProfile = employerProfileTask.Result;
+            //var employerTrustScore = employerTrustScoreTask.Result;
+            var employerProfile = await _context.EmployerProfiles
+    .AsNoTracking()
+    .FirstOrDefaultAsync(ep => ep.UserId == job.EmployerId);
+
+            var employerTrustScore = await _context.TrustScoreCaches
+                .AsNoTracking()
+                .FirstOrDefaultAsync(t => t.UserId == job.EmployerId);
+
+            // 5️⃣ Build ViewModel (KHÔNG dùng navigation collection)
             var viewModel = new JobDetailsViewModel
             {
                 Id = job.Id,
@@ -175,31 +318,36 @@ namespace ViecNhanh.API.Controllers
                 EmployerAvatar = job.Employer.AvatarUrl,
                 EmployerVerified = employerProfile?.VerificationStatus == "APPROVED",
                 EmployerTrustScore = employerTrustScore,
-                RequiredSkills = job.JobRequiredSkills.Select(jrs => jrs.Skill).ToList(),
-                Media = job.JobMedia.ToList()
+                RequiredSkills = requiredSkills,
+                Media = media
             };
 
-            // Get similar jobs
+            // 6️⃣ Similar jobs (query gọn)
             var similarJobs = await _context.Jobs
+                .AsNoTracking()
                 .Where(j => j.Status == "OPEN" && j.Id != id && j.CategoryId == job.CategoryId)
                 .Include(j => j.Employer)
                 .OrderByDescending(j => j.CreatedAt)
                 .Take(4)
                 .ToListAsync();
-            
-            var similarEmployerIds = similarJobs.Select(j => j.EmployerId).Distinct().ToList();
-            var similarEmployerProfiles = await _context.EmployerProfiles
-                .Where(ep => similarEmployerIds.Contains(ep.UserId))
+
+            var employerIds = similarJobs.Select(j => j.EmployerId).Distinct().ToList();
+
+            var employerProfiles = await _context.EmployerProfiles
+                .AsNoTracking()
+                .Where(ep => employerIds.Contains(ep.UserId))
                 .ToDictionaryAsync(ep => ep.UserId);
 
-            viewModel.SimilarJobs = similarJobs.Select(j => 
+            viewModel.SimilarJobs = similarJobs.Select(j =>
             {
-                var profile = similarEmployerProfiles.GetValueOrDefault(j.EmployerId);
+                var profile = employerProfiles.GetValueOrDefault(j.EmployerId);
                 return new JobCardViewModel
                 {
                     Id = j.Id,
                     Title = j.Title,
-                    ShortDescription = j.Description.Length > 150 ? j.Description.Substring(0, 150) + "..." : j.Description,
+                    ShortDescription = j.Description.Length > 150
+                        ? j.Description[..150] + "..."
+                        : j.Description,
                     SalaryMin = j.SalaryMin,
                     SalaryMax = j.SalaryMax,
                     SalaryDisplay = FormatSalary(j.SalaryMin, j.SalaryMax),
@@ -213,50 +361,46 @@ namespace ViecNhanh.API.Controllers
                 };
             }).ToList();
 
-            // Enhanced features for logged-in users
+            // 7️⃣ Enhanced features cho user đăng nhập
             if (User.Identity?.IsAuthenticated == true)
             {
                 var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-                
-                // Check if user has applied
+
                 viewModel.HasApplied = await _context.Applications
+                    .AsNoTracking()
                     .AnyAsync(a => a.JobId == id && a.SeekerId == userId);
-                
-                // Calculate skill match percentage
+
                 var userSkills = await _context.JobSeekerSkills
+                    .AsNoTracking()
                     .Where(js => js.UserId == userId)
                     .Select(js => js.SkillId)
                     .ToListAsync();
-                
-                var requiredSkillIds = job.JobRequiredSkills.Select(jrs => jrs.SkillId).ToList();
-                
+
+                var requiredSkillIds = requiredSkills.Select(s => s.Id).ToList();
+
                 if (requiredSkillIds.Any() && userSkills.Any())
                 {
-                    var matchingSkills = userSkills.Intersect(requiredSkillIds).Count();
-                    viewModel.SkillMatchPercentage = (int)((double)matchingSkills / requiredSkillIds.Count * 100);
+                    var match = userSkills.Intersect(requiredSkillIds).Count();
+                    viewModel.SkillMatchPercentage =
+                        (int)((double)match / requiredSkillIds.Count * 100);
                 }
-                else if (requiredSkillIds.Any())
-                {
-                    viewModel.SkillMatchPercentage = 0;
-                }
-                
-                // Check if job is saved
+
                 viewModel.IsSaved = await _context.SavedJobs
+                    .AsNoTracking()
                     .AnyAsync(sj => sj.UserId == userId && sj.JobId == id);
-                
-                // TODO: Calculate estimated commute time (Google Maps Distance Matrix API)
-                // viewModel.EstimatedCommute = await CalculateCommuteTime(...);
             }
 
             return View("~/Views/Jobs/Details.cshtml", viewModel);
         }
+
+
 
         [HttpGet("Details/{id}/QuickApply")]
         [Authorize]
         public async Task<IActionResult> QuickApplyData(ulong id)
         {
             var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            
+
             var job = await _context.Jobs
                 .Include(j => j.Employer)
                 .ThenInclude(e => e.EmployerProfileUser)
@@ -424,8 +568,8 @@ namespace ViecNhanh.API.Controllers
 
             // 1. FEATURED JOBS - Flash jobs from verified employers
             var featuredJobs = await _context.Jobs
-                .Where(j => j.Status == "OPEN" && 
-                           j.IsFlashJob && 
+                .Where(j => j.Status == "OPEN" &&
+                           j.IsFlashJob &&
                            (!j.FlashDeadlineAt.HasValue || j.FlashDeadlineAt.Value > DateTime.UtcNow))
                 .Include(j => j.Employer)
                     .ThenInclude(e => e.EmployerProfileUser)
@@ -445,7 +589,7 @@ namespace ViecNhanh.API.Controllers
 
             // 2. SKILL MATCH JOBS - Jobs matching user skills
             var skillMatchJobs = await _context.Jobs
-                .Where(j => j.Status == "OPEN" && 
+                .Where(j => j.Status == "OPEN" &&
                            j.JobRequiredSkills.Any(jrs => userSkills.Contains(jrs.SkillId)))
                 .Include(j => j.Employer)
                     .ThenInclude(e => e.EmployerProfileUser)
@@ -509,9 +653,9 @@ namespace ViecNhanh.API.Controllers
         }
 
         private List<RecommendedJobModel> MapToRecommendedJobs(
-            List<Job> jobs, 
-            List<ulong> userSkills, 
-            decimal? userLat, 
+            List<Job> jobs,
+            List<ulong> userSkills,
+            decimal? userLat,
             decimal? userLon,
             Dictionary<ulong, int> trustScores,
             string matchReason)
@@ -521,8 +665,8 @@ namespace ViecNhanh.API.Controllers
                 var profile = j.Employer.EmployerProfileUser;
                 var requiredSkillIds = j.JobRequiredSkills.Select(jrs => jrs.SkillId).ToList();
                 var matchingSkills = userSkills.Intersect(requiredSkillIds).ToList();
-                var skillMatchPercentage = requiredSkillIds.Any() 
-                    ? (int)((double)matchingSkills.Count / requiredSkillIds.Count * 100) 
+                var skillMatchPercentage = requiredSkillIds.Any()
+                    ? (int)((double)matchingSkills.Count / requiredSkillIds.Count * 100)
                     : 0;
 
                 // Distance calculation removed (requires geo coordinates on User and Job entities)
