@@ -1,0 +1,152 @@
+@model ViecNhanh.Domain.Entities.Slidebar
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Thêm banner" : "Sửa banner";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-3xl">
+        <!-- Header -->
+        <div class="mb-6 flex items-center justify-between gap-3">
+            <div>
+                <h1 class="text-2xl font-semibold text-slate-900">
+                    @ViewData["Title"]
+                </h1>
+                <p class="mt-1 text-sm text-slate-500">
+                    Cấu hình nội dung, trạng thái và lịch chạy cho banner trang chủ.
+                </p>
+            </div>
+            <a asp-controller="AdminSlidebar"
+               asp-action="Index"
+               class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-1">
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M10 19l-7-7 7-7m11 7H3" />
+                </svg>
+                Quay lại danh sách
+            </a>
+        </div>
+
+        <!-- Form card -->
+        <form asp-controller="AdminSlidebar"
+              asp-action="Edit"
+              asp-route-id="@Model.Id"
+              method="post"
+              class="space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            @Html.AntiForgeryToken()
+
+            <!-- Thông tin cơ bản -->
+            <div class="border-b border-slate-100 pb-4">
+                <h2 class="text-sm font-semibold text-slate-900">Thông tin banner</h2>
+                <p class="mt-1 text-xs text-slate-500">
+                    Tiêu đề và hình ảnh sẽ là phần chính người dùng nhìn thấy trên trang chủ.
+                </p>
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2">
+                <div class="space-y-4 md:col-span-1">
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-800">Tiêu đề</label>
+                        <input asp-for="Title"
+                               class="form-input w-full rounded-lg border-slate-200 text-sm focus:border-sky-500 focus:ring-sky-500"
+                               placeholder="Ví dụ: Tuyển nhân viên part-time cuối tuần"
+                               required />
+                        <span asp-validation-for="Title" class="mt-1 block text-xs text-rose-600"></span>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-800">Link khi bấm (tùy chọn)</label>
+                        <input asp-for="LinkUrl"
+                               class="form-input w-full rounded-lg border-slate-200 text-sm focus:border-sky-500 focus:ring-sky-500"
+                               placeholder="https://..." />
+                        <span asp-validation-for="LinkUrl" class="mt-1 block text-xs text-rose-600"></span>
+                        <p class="mt-1 text-xs text-slate-400">
+                            Nếu để trống, banner chỉ mang tính giới thiệu và không chuyển trang khi bấm.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-4 md:col-span-1">
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-800">Ảnh banner (URL)</label>
+                        <input asp-for="ImageUrl"
+                               class="form-input w-full rounded-lg border-slate-200 text-sm focus:border-sky-500 focus:ring-sky-500"
+                               placeholder="https://..."
+                               required />
+                        <span asp-validation-for="ImageUrl" class="mt-1 block text-xs text-rose-600"></span>
+                        <p class="mt-1 text-xs text-slate-400">
+                            Nên dùng ảnh ngang (tỷ lệ ~16:9), dung lượng &lt; 500KB để tải nhanh.
+                        </p>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-800">Thứ tự hiển thị</label>
+                        <input asp-for="DisplayOrder"
+                               type="number"
+                               class="form-input w-32 rounded-lg border-slate-200 text-sm focus:border-sky-500 focus:ring-sky-500"
+                               min="0" />
+                        <span asp-validation-for="DisplayOrder" class="mt-1 block text-xs text-rose-600"></span>
+                        <p class="mt-1 text-xs text-slate-400">
+                            Số nhỏ hơn sẽ được ưu tiên hiển thị trước.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trạng thái & lịch chạy -->
+            <div class="border-t border-slate-100 pt-4">
+                <h2 class="text-sm font-semibold text-slate-900">Trạng thái & lịch chạy</h2>
+                <p class="mt-1 text-xs text-slate-500">
+                    Bạn có thể tắt/mở banner nhanh chóng và giới hạn khoảng thời gian hiển thị.
+                </p>
+
+                <div class="mt-4 grid gap-6 md:grid-cols-2">
+                    <div class="space-y-3">
+                        <label class="inline-flex items-center gap-2">
+                            <input asp-for="IsActive"
+                                   type="checkbox"
+                                   class="form-checkbox h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+                            <span class="text-sm font-medium text-slate-800">Đang hiển thị</span>
+                        </label>
+                        <p class="text-xs text-slate-400">
+                            Nếu tắt, banner sẽ không còn xuất hiện trên trang chủ nhưng vẫn được lưu lại trong hệ thống.
+                        </p>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-slate-800">Từ ngày</label>
+                            <input asp-for="StartTime"
+                                   type="date"
+                                   class="form-input w-full rounded-lg border-slate-200 text-sm focus:border-sky-500 focus:ring-sky-500" />
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-slate-800">Đến ngày</label>
+                            <input asp-for="EndTime"
+                                   type="date"
+                                   class="form-input w-full rounded-lg border-slate-200 text-sm focus:border-sky-500 focus:ring-sky-500" />
+                        </div>
+                        <p class="text-xs text-slate-400 sm:col-span-2">
+                            Nếu không chọn ngày, banner sẽ không bị giới hạn thời gian hiển thị.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                <button type="button"
+                        onclick="window.location.href='@Url.Action("Index", "AdminSlidebar")'"
+                        class="inline-flex items-center justify-center rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-1">
+                    Hủy và quay lại
+                </button>
+                <button type="submit"
+                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-sky-600 to-sky-700 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:from-sky-700 hover:to-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M5 13l4 4L19 7" />
+                    </svg>
+                    Lưu cấu hình
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
