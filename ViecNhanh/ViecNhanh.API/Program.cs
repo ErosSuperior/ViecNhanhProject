@@ -1,15 +1,16 @@
-using System.Text;
 using Hangfire;
 using Hangfire.AspNetCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Text;
 using ViecNhanh.Application;
 using ViecNhanh.Application.Interfaces.Services;
 using ViecNhanh.Infrastructure;
 using ViecNhanh.Infrastructure.Persistence;
 using ViecNhanh.Infrastructure.Services;
+using VNPAY.Extensions;
 
 namespace ViecNhanh.API
 {
@@ -82,6 +83,18 @@ namespace ViecNhanh.API
                           .AllowAnyMethod()
                           .AllowAnyHeader();
                 });
+            });
+
+            var vnpayConfig = builder.Configuration.GetSection("VNPAY");
+
+            builder.Services.AddVnpayClient(config =>
+            {
+                config.TmnCode = vnpayConfig["TmnCode"]!;
+                config.HashSecret = vnpayConfig["HashSecret"]!;
+                config.CallbackUrl = vnpayConfig["CallbackUrl"]!;
+                config.BaseUrl = vnpayConfig["BaseUrl"]!;
+                config.Version = vnpayConfig["Version"]!;
+                config.OrderType = vnpayConfig["OrderType"]!;
             });
 
             var app = builder.Build();

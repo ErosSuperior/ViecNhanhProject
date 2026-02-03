@@ -2,10 +2,16 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using System.Text.Json;
 using ViecNhanh.API.ViewModels.Employer;
 using ViecNhanh.Domain.Entities;
 using ViecNhanh.Infrastructure.Persistence;
 using ViecNhanh.Infrastructure.Services;
+using VNPAY;
+using VNPAY.Extensions;
+using VNPAY.Models;
+using VNPAY.Models.Enums;
+using VNPAY.Models.Exceptions;
 
 namespace ViecNhanh.API.Controllers
 {
@@ -13,11 +19,13 @@ namespace ViecNhanh.API.Controllers
     public class SubscriptionController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly IVnpayClient _vnpayClient;
         //private readonly PaymentService _paymentService;
 
-        public SubscriptionController(AppDbContext context)
+        public SubscriptionController(AppDbContext context, IVnpayClient vnpayClient)
         {
             _context = context;
+            _vnpayClient = vnpayClient;
         }
 
         [HttpGet]
@@ -342,73 +350,6 @@ namespace ViecNhanh.API.Controllers
             });
         }
 
-        [HttpPost("CreateOrder")]
-        public async Task<IActionResult> CreateOrder([FromBody] CreateOrderRequest request)
-        {
-            var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-            var plan = await _context.Plans
-                .FirstOrDefaultAsync(p => p.Id == request.PlanId && p.IsActive == true);
-
-            if (plan == null)
-                return Json(new { success = false, message = "Gói đăng ký không tồn tại" });
-
-            // Calculate final amount
-            decimal finalAmount = plan.PriceVnd;
-            string? couponCode = null;
-
-            if (!string.IsNullOrEmpty(request.CouponCode))
-            {
-                var coupon = await _context.Coupons
-                    .FirstOrDefaultAsync(c => c.Code == request.CouponCode && c.IsActive == true);
-                
-                if (coupon != null)
-                {
-                    decimal discount = 0;
-                    if (coupon.DiscountType == "PERCENTAGE")
-                    {
-                        discount = plan.PriceVnd * (coupon.DiscountValue / 100);
-                    }
-                    else if (coupon.DiscountType == "FIXED")
-                    {
-                        discount = coupon.DiscountValue;
-                    }
-                    finalAmount = Math.Max(0, plan.PriceVnd - discount);
-                    couponCode = coupon.Code;
-                }
-            }
-
-            // Generate order code
-            var orderCode = $"ORD{DateTime.UtcNow:yyyyMMddHHmmss}{userId}";
-
-            // Create billing order
-            var order = new BillingOrder
-            {
-                UserId = userId,
-                PlanId = plan.Id,
-                AmountVnd = plan.PriceVnd,
-                DiscountVnd = plan.PriceVnd - finalAmount,
-                FinalAmountVnd = finalAmount,
-                Currency = "VND",
-                OrderCode = orderCode,
-                CouponId = !string.IsNullOrEmpty(couponCode) ? await _context.Coupons.Where(c => c.Code == couponCode).Select(c => c.Id).FirstOrDefaultAsync() : null,
-                Status = "PENDING",
-                CreatedAt = DateTime.UtcNow,
-                UpdatedAt = DateTime.UtcNow
-            };
-
-            _context.BillingOrders.Add(order);
-            await _context.SaveChangesAsync();
-
-            // TODO: Generate payment URL (VNPay/Momo) and return
-            // For now, return order ID
-            return Json(new
-            {
-                success = true,
-                orderId = order.Id,
-                paymentUrl = $"/Subscription/Payment/{order.Id}" // Placeholder
-            });
-        }
 
         [HttpGet("Usage")]
         public async Task<IActionResult> Usage()
@@ -553,44 +494,310 @@ namespace ViecNhanh.API.Controllers
             return View(usageModel);
         }
 
-        //[HttpGet("VnPayReturn")]
-        //public async Task<IActionResult> VnPayReturn()
-        //{
-        //    // capture query params
-        //    var queryDict = Request.Query.ToDictionary(k => k.Key, v => v.Value.ToString());
-        //    var verified = await _paymentService.VerifyVNPayCallbackAsync(queryDict);
 
-        //    if (!verified)
-        //    {
-        //        // show failure page
-        //        return View("PaymentResult", new PaymentResultViewModel { Success = false, Message = "Signature mismatch" });
-        //    }
+        [HttpPost("ProcessPayment")]
+        public async Task<IActionResult> ProcessPayment([FromForm] CreateOrderRequest request)
+        {
+            var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        //    // read response code and transaction ref
-        //    queryDict.TryGetValue("vnp_ResponseCode", out var resp);
-        //    queryDict.TryGetValue("vnp_TxnRef", out var txnRef);
+            var user = await _context.Users.FindAsync(userId);
 
-        //    if (!ulong.TryParse(txnRef, out var orderId))
-        //    {
-        //        return View("PaymentResult", new PaymentResultViewModel { Success = false, Message = "Invalid order reference" });
-        //    }
+            // Access posted values
+            var planId = request.PlanId;
+            var paymentMethod = request.PaymentMethod;
 
-        //    // load order & billing payment, update statuses accordingly (atomic)
-        //    var order = await _context.BillingOrders.FindAsync(orderId);
-        //    if (order == null) return View("PaymentResult", new PaymentResultViewModel { Success = false, Message = "Order not found" });
+            if (planId == 0 || string.IsNullOrEmpty(paymentMethod))
+            {
+                return BadRequest("Plan not exist or deactivated!");
+            }
 
-        //    if (resp == "00") // VNPay success code
-        //    {
-        //        order.Status = "PAID";
-        //        // create BillingPayment record etc.
-        //        await _context.SaveChangesAsync();
-        //        return View("PaymentResult", new PaymentResultViewModel { Success = true, Message = "Payment successful" });
-        //    }
+            var plan = await _context.Plans
+                .FirstOrDefaultAsync(p => p.Id == request.PlanId && p.IsActive == true);
 
-        //    order.Status = "FAILED";
-        //    await _context.SaveChangesAsync();
-        //    return View("PaymentResult", new PaymentResultViewModel { Success = false, Message = "Payment failed" });
-        //}
+            if (plan == null)
+            {
+                return BadRequest("Plan not exist or deactivated!");
+            }
+
+            decimal finalAmount = plan.PriceVnd;
+            string? couponCode = null;
+
+            if (!string.IsNullOrEmpty(request.CouponCode))
+            {
+                var coupon = await _context.Coupons
+                    .FirstOrDefaultAsync(c => c.Code == request.CouponCode && c.IsActive == true);
+
+                if (coupon != null)
+                {
+                    decimal discount = 0;
+                    if (coupon.DiscountType == "PERCENTAGE")
+                    {
+                        discount = plan.PriceVnd * (coupon.DiscountValue / 100);
+                    }
+                    else if (coupon.DiscountType == "FIXED")
+                    {
+                        discount = coupon.DiscountValue;
+                    }
+                    finalAmount = Math.Max(0, plan.PriceVnd - discount);
+                    couponCode = coupon.Code;
+                }
+            }
+
+            // Generate order code
+            var orderCode = $"ORD{DateTime.UtcNow:yyyyMMddHHmmss}{userId}";
+
+            // Create billing order
+            var order = new BillingOrder
+            {
+                UserId = userId,
+                PlanId = plan.Id,
+                AmountVnd = plan.PriceVnd,
+                DiscountVnd = plan.PriceVnd - finalAmount,
+                FinalAmountVnd = finalAmount,
+                Currency = "VND",
+                OrderCode = orderCode,
+                CouponId = !string.IsNullOrEmpty(couponCode) ? await _context.Coupons.Where(c => c.Code == couponCode).Select(c => c.Id).FirstOrDefaultAsync() : null,
+                Status = "PENDING",
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+
+            _context.BillingOrders.Add(order);
+            await _context.SaveChangesAsync();
+
+            switch (paymentMethod)
+            {
+                case "VNPAY":
+                    var vnpayrequest = new VnpayPaymentRequest
+                    {
+                        Money = (double)finalAmount, // Số tiền thanh toán (ví dụ: 10.000 VND)
+                        Description = "Thanh toan don hang nguoi dung: " + orderCode , // Mô tả giao dịch
+                        BankCode = BankCode.ANY, // Tùy chọn. Mã phương thức thanh toán. Mặc định là tất cả phương thức giao dịch
+                        Language = DisplayLanguage.Vietnamese // Tùy chọn. Mặc định là tiếng Việt
+                    };
+                    var paymentUrlInfor = _vnpayClient.CreatePaymentUrl(vnpayrequest);
+                    var paymentUrl = paymentUrlInfor.Url;
+                    return Redirect(paymentUrl);
+                    break;
+                default:
+
+                    break;
+            }
+
+            return View();
+        }
+
+        /// <summary>
+        /// VNPay return URL - handles redirect after VNPay payment
+        /// </summary>
+        [HttpGet("/Subscription/VnPayReturn")]
+        [AllowAnonymous] // VNPay callback shouldn't require auth
+        public async Task<IActionResult> VnPayReturn()
+        {
+            try
+            {
+                // Get payment result from VNPay
+                var paymentResult = _vnpayClient.GetPaymentResult(this.Request);
+
+                // Extract order info from description (format: "Thanh toan don hang nguoi dung: ORD{timestamp}{userId}")
+                var description = paymentResult.Description ?? "";
+                var orderCodeMatch = description.Split(':').LastOrDefault()?.Trim();
+
+                // Find the order by OrderCode
+                var order = await _context.BillingOrders
+                    .Include(o => o.Plan)
+                    .FirstOrDefaultAsync(o => o.OrderCode == orderCodeMatch && o.Status == "PENDING");
+
+                if (order == null)
+                {
+                    return View("~/Views/Employer/PaymentResult.cshtml", new PaymentResultViewModel
+                    {
+                        Success = false,
+                        Message = "Không tìm thấy đơn hàng hoặc đơn hàng đã được xử lý"
+                    });
+                }
+
+                var now = DateTime.UtcNow;
+
+                // Create BillingPayment record
+                var billingPayment = new BillingPayment
+                {
+                    OrderId = order.Id,
+                    Provider = "VNPAY",
+                    ProviderTxnId = paymentResult.VnpayTransactionId.ToString(),
+                    IdempotencyKey = $"VNPAY_{paymentResult.PaymentId}_{paymentResult.VnpayTransactionId}",
+                    AmountVnd = order.FinalAmountVnd,
+                    Status = "INIT",  // Changed from "PENDING" to match DB constraint
+                    RawPayloadJson = JsonSerializer.Serialize(new
+                    {
+                        PaymentId = paymentResult.PaymentId,
+                        Description = paymentResult.Description,
+                        Timestamp = paymentResult.Timestamp,
+                        VnpayTransactionId = paymentResult.VnpayTransactionId,
+                        CardType = paymentResult.CardType,
+                        BankCode = paymentResult.BankingInfor?.BankCode,
+                        BankTransactionId = paymentResult.BankingInfor?.BankTransactionId
+                    }),
+                    CreatedAt = now,
+                    UpdatedAt = now
+                };
+
+                _context.BillingPayments.Add(billingPayment);
+
+                // Payment successful - process the subscription
+                // Update BillingPayment status
+                billingPayment.Status = "SUCCEEDED";  // Changed from "SUCCESS" to match DB constraint
+                billingPayment.PaidAt = now;
+                billingPayment.UpdatedAt = now;
+
+                // Calculate subscription period based on plan
+                var plan = order.Plan;
+                var startAt = now;
+                var endAt = plan.BillingPeriod.ToUpperInvariant() switch
+                {
+                    "DAY" => startAt.AddDays(plan.PeriodCount),
+                    "WEEK" => startAt.AddDays(plan.PeriodCount * 7),
+                    "MONTH" => startAt.AddMonths((int)plan.PeriodCount),
+                    "YEAR" => startAt.AddYears((int)plan.PeriodCount),
+                    _ => startAt.AddMonths((int)plan.PeriodCount) // Default to months
+                };
+
+                // Cancel user's current active subscription if exists
+                var userId = order.UserId;
+                var currentSubscription = await _context.Subscriptions
+                    .Where(s => s.UserId == userId && s.Status == "ACTIVE")
+                    .FirstOrDefaultAsync();
+
+                if (currentSubscription != null)
+                {
+                    // Mark old subscription as cancelled
+                    currentSubscription.Status = "CANCELLED";
+                    currentSubscription.CancelledAt = now;
+                    currentSubscription.UpdatedAt = now;
+
+                    // Delete old subscription usages
+                    var oldUsages = await _context.SubscriptionUsages
+                        .Where(su => su.SubscriptionId == currentSubscription.Id)
+                        .ToListAsync();
+
+                    _context.SubscriptionUsages.RemoveRange(oldUsages);
+                }
+
+                // Create new Subscription
+                var newSubscription = new Subscription
+                {
+                    UserId = userId,
+                    PlanId = plan.Id,
+                    Status = "ACTIVE",
+                    StartAt = startAt,
+                    EndAt = endAt,
+                    AutoRenew = false,
+                    CreatedAt = now,
+                    UpdatedAt = now
+                };
+
+                _context.Subscriptions.Add(newSubscription);
+                await _context.SaveChangesAsync(); // Save to get the new subscription ID
+
+                // Update BillingOrder with subscription link and status
+                order.SubscriptionId = newSubscription.Id;
+                order.Status = "PAID";
+                order.UpdatedAt = now;
+
+                // Initialize subscription usages for the new subscription (with 0 usage)
+                var periodStart = DateOnly.FromDateTime(new DateTime(now.Year, now.Month, 1));
+                var periodEnd = periodStart.AddMonths(1).AddDays(-1);
+
+                // Get plan features that have usage limits (INT type features)
+                var planFeatures = await _context.PlanFeatures
+                    .Where(pf => pf.PlanId == plan.Id && pf.ValueType != null)
+                    .ToListAsync();
+
+                var usageKeys = new[] { "POST_JOBS_PER_MONTH", "FLASH_JOBS_PER_MONTH", "FEATURED_BADGE", "APPLICATIONS", "MAX_ACTIVE_JOBS", "BOOST_COUNT_PER_MONTH" };
+
+                foreach (var key in usageKeys)
+                {
+                    var feature = planFeatures.FirstOrDefault(pf => pf.FeatureKey == key);
+                    if (feature != null)
+                    {
+                        var usage = new SubscriptionUsage
+                        {
+                            SubscriptionId = newSubscription.Id,
+                            PeriodStart = periodStart,
+                            PeriodEnd = periodEnd,
+                            UsageKey = key,
+                            UsedCount = 0,
+                            CreatedAt = now,
+                            UpdatedAt = now
+                        };
+                        _context.SubscriptionUsages.Add(usage);
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+
+                return View("~/Views/Employer/PaymentResult.cshtml", new PaymentResultViewModel
+                {
+                    Success = true,
+                    Message = "Thanh toán thành công!",
+                    OrderCode = order.OrderCode,
+                    PlanName = plan.Name,
+                    Amount = order.FinalAmountVnd,
+                    TransactionId = paymentResult.VnpayTransactionId.ToString(),
+                    PaidAt = now
+                });
+            }
+            catch (VnpayException ex)
+            {
+                // Payment failed or cancelled
+                return View("~/Views/Employer/PaymentResult.cshtml", new PaymentResultViewModel
+                {
+                    Success = false,
+                    Message = $"Thanh toán thất bại: {ex.Message}"
+                });
+            }
+            catch (Exception ex)
+            {
+                return View("~/Views/Employer/PaymentResult.cshtml", new PaymentResultViewModel
+                {
+                    Success = false,
+                    Message = "Có lỗi xảy ra trong quá trình xử lý thanh toán. Vui lòng liên hệ hỗ trợ."
+                });
+            }
+        }
+
+        /// <summary>
+        /// Momo return URL - handles redirect after Momo payment
+        /// </summary>
+        [HttpGet("MomoReturn")]
+        public async Task<IActionResult> MomoReturn()
+        {
+            // TODO: Verify Momo callback signature
+            var orderId = Request.Query["orderId"].ToString();
+            var resultCode = Request.Query["resultCode"].ToString();
+
+            if (!ulong.TryParse(orderId, out var id))
+            {
+                return View("~/Views/Employer/PaymentResult.cshtml", new { Success = false, Message = "Invalid order reference" });
+            }
+
+            var order = await _context.BillingOrders.FindAsync(id);
+            if (order == null)
+            {
+                return View("~/Views/Employer/PaymentResult.cshtml", new { Success = false, Message = "Order not found" });
+            }
+
+            if (resultCode == "0")
+            {
+                order.Status = "PAID";
+                await _context.SaveChangesAsync();
+                return View("~/Views/Employer/PaymentResult.cshtml", new { Success = true, Message = "Thanh toán thành công!" });
+            }
+
+            order.Status = "FAILED";
+            await _context.SaveChangesAsync();
+            return View("~/Views/Employer/PaymentResult.cshtml", new { Success = false, Message = "Thanh toán thất bại" });
+        }
 
         // ... rest of controller unchanged
     }
@@ -606,5 +813,17 @@ namespace ViecNhanh.API.Controllers
         public ulong PlanId { get; set; }
         public string? CouponCode { get; set; }
         public string PaymentMethod { get; set; } = "VNPAY";
+    }
+
+    public class PaymentResultViewModel
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; } = string.Empty;
+        public string? OrderCode { get; set; }
+        public string? PlanName { get; set; }
+        public decimal? Amount { get; set; }
+        public string? TransactionId { get; set; }
+        public DateTime? PaidAt { get; set; }
+        public string AmountDisplay => Amount.HasValue ? Amount.Value.ToString("N0") + " VND" : "";
     }
 }

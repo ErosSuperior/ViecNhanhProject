@@ -1,3 +1,6 @@
+using System.Reflection.Metadata.Ecma335;
+using VNPAY.Models;
+
 namespace ViecNhanh.API.ViewModels.Employer
 {
     public class SubscriptionViewModel
