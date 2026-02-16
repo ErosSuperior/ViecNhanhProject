@@ -313,10 +313,34 @@
         function loadQuickApplyModal(jobId) {
             $.get('/Jobs/Details/' + jobId + '/QuickApply', function(data) {
                 $('#quickApplyModalContainer').html(data);
-                $('#applyModal').modal('show');
-            }).fail(function() {
-                alert('Không thể tải form ứng tuyển. Vui lòng thử lại.');
+                // Show the Tailwind modal by removing 'hidden' class
+                const modal = document.getElementById('applyModal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    document.body.classList.add('overflow-hidden');
+                }
+            }).fail(function(xhr, status, error) {
+                console.error('QuickApply error:', xhr.status, xhr.responseText);
+                if (xhr.status === 401) {
+                    alert('Vui lòng đăng nhập để ứng tuyển.');
+                    window.location.href = '/Auth/Login?returnUrl=' + encodeURIComponent(window.location.pathname);
+                } else if (xhr.status === 403) {
+                    alert('Chỉ người tìm việc mới có thể ứng tuyển công việc này.');
+                } else if (xhr.status === 400) {
+                    alert(xhr.responseText || 'Không thể ứng tuyển công việc này.');
+                } else {
+                    alert('Không thể tải form ứng tuyển. Vui lòng thử lại.');
+                }
             });
+        }
+
+        // Close modal function (called from the modal's close button)
+        function closeApplyModal() {
+            const modal = document.getElementById('applyModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
         }
         
         function toggleSaveJob(jobId) {
@@ -324,21 +348,30 @@
                 const btn = document.getElementById('saveJobBtn');
                 if (btn) btn.textContent = response.saved ? 'Đã lưu' : 'Lưu việc làm';
                 
-                // Show toast notification
-                const toast = $('<div class="toast align-items-center text-white bg-success border-0 position-fixed bottom-0 end-0 m-3" role="alert"><div class="d-flex"><div class="toast-body">' + response.message + '</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div>');
-                $('body').append(toast);
-                const bsToast = new bootstrap.Toast(toast[0]);
-                bsToast.show();
-                toast.on('hidden.bs.toast', function() { toast.remove(); });
+                // Show simple toast notification
+                showToast(response.message, 'success');
             }).fail(function() {
                 alert('Có lỗi xảy ra. Vui lòng thử lại.');
             });
         }
 
+        function showToast(message, type) {
+            const bgColor = type === 'success' ? 'bg-emerald-500' : 'bg-red-500';
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
         function copyLink() {
             const url = window.location.href;
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).then(() => alert('Đã copy link!'));
+                navigator.clipboard.writeText(url).then(() => {
+                    showToast('Đã copy link!', 'success');
+                });
             } else {
                 prompt('Copy link:', url);
             }

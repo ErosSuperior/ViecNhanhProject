@@ -252,7 +252,7 @@ namespace ViecNhanh.API.Controllers
         }
 
         [HttpGet("Details/{id}/QuickApply")]
-        [Authorize]
+        [Authorize(Roles = "JOB_SEEKER")]
         public async Task<IActionResult> QuickApplyData(ulong id)
         {
             var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -264,6 +264,17 @@ namespace ViecNhanh.API.Controllers
 
             if (job == null)
                 return NotFound();
+
+            // Check if job is still open
+            if (job.Status != "OPEN")
+                return BadRequest("Công việc này đã đóng");
+
+            // Check if user already applied
+            var existingApplication = await _context.Applications
+                .AnyAsync(a => a.JobId == id && a.SeekerId == userId);
+            
+            if (existingApplication)
+                return BadRequest("Bạn đã ứng tuyển công việc này rồi");
 
             var user = await _context.Users
                 .Include(u => u.JobSeekerSkills)
@@ -293,7 +304,7 @@ namespace ViecNhanh.API.Controllers
                 }
             };
 
-            return PartialView("_QuickApplyModal", viewModel);
+            return PartialView("~/Views/Shared/Partials/_QuickApplyModal.cshtml", viewModel);
         }
 
         private string FormatSalary(decimal? min, decimal? max)

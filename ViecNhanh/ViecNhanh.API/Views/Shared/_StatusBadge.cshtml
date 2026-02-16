@@ -1,0 +1,3 @@
+@model string
+@* Shim partial for backward-compat: some views call Html.PartialAsync("_StatusBadge") *@
+@await Html.PartialAsync("~/Views/Shared/Partials/_StatusBadge.cshtml", Model)

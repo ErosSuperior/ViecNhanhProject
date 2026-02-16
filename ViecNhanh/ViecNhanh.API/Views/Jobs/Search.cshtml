@@ -8,6 +8,8 @@
 @section Styles {
     <!-- noUiSlider CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         /* Custom noUiSlider styling */
         .noUi-target {
@@ -39,6 +41,45 @@
             outline: none;
             box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.3);
         }
+        
+        /* Smart Search Modal Styles */
+        .smart-search-modal {
+            backdrop-filter: blur(4px);
+        }
+        .search-results-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-top: none;
+            border-radius: 0 0 0.75rem 0.75rem;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .search-result-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background-color 0.15s;
+        }
+        .search-result-item:hover {
+            background-color: #f8fafc;
+        }
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+        #smartSearchMap {
+            min-height: 400px;
+        }
+        .radius-circle {
+            fill: rgba(3, 105, 161, 0.1);
+            stroke: #0369A1;
+            stroke-width: 2;
+        }
     </style>
 }
 
@@ -67,6 +108,16 @@
                             </a>
                         </div>
                     </div>
+                    
+                    <!-- Smart Search Button -->
+                    <button type="button" onclick="openSmartSearchModal()"
+                            class="w-full mb-6 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-semibold py-3 px-4 rounded-xl cursor-pointer transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        Tìm việc thông minh
+                    </button>
                     
                     <form asp-controller="JobsMvc" asp-action="Search" method="get" id="filterForm" class="space-y-6">
                         <!-- Keyword Search -->
@@ -293,7 +344,7 @@
                                     <div class="flex items-center justify-between gap-3 mb-3">
                                         <div>
                                             <h2 class="font-heading text-lg font-bold text-primary">Bản đồ việc làm</h2>
-                                            <p class="text-xs text-gray-500">Click marker để xem nhanh, click “Xem chi tiết” để vào trang job.</p>
+                                            <p class="text-xs text-gray-500">Click marker để xem nhanh, click "Xem chi tiết" để vào trang job.</p>
                                         </div>
                                         <button type="button"
                                                 onclick="useMyLocationForMap()"
@@ -397,41 +448,148 @@
     </div>
 </div>
 
+<!-- Smart Search Modal -->
+<div id="smartSearchModal" class="fixed inset-0 z-50 hidden smart-search-modal" role="dialog" aria-modal="true">
+    <!-- Backdrop -->
+    <div class="fixed inset-0 bg-slate-900/60 transition-opacity" onclick="closeSmartSearchModal()"></div>
+    
+    <!-- Modal Content -->
+    <div class="fixed inset-0 z-10 overflow-y-auto">
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-4xl transform transition-all">
+                <!-- Header -->
+                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+                    <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <svg class="w-6 h-6 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        Tìm việc thông minh
+                    </h3>
+                    <button type="button" onclick="closeSmartSearchModal()" class="text-slate-400 hover:text-slate-600 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Body -->
+                <div class="p-6">
+                    <!-- Search Controls -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <!-- Address Search -->
+                        <div class="relative">
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Tìm kiếm địa điểm</label>
+                            <div class="relative">
+                                <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                                <input type="text" 
+                                       id="smartSearchAddressInput" 
+                                       class="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all" 
+                                       placeholder="Nhập địa chỉ (VD: Quận 1, TP.HCM)" 
+                                       autocomplete="off" />
+                            </div>
+                            <div id="smartSearchResults" class="search-results-dropdown hidden"></div>
+                        </div>
+                        
+                        <!-- Current Location Button -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Hoặc dùng vị trí của bạn</label>
+                            <button type="button" id="smartSearchCurrentLocationBtn" onclick="useCurrentLocationForSmartSearch()"
+                                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-colors duration-200">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                Vị trí hiện tại
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Radius Slider -->
+                    <div class="mb-4 p-4 bg-slate-50 rounded-xl">
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-semibold text-slate-700">Bán kính tìm kiếm</label>
+                            <span id="radiusValue" class="text-sm font-bold text-sky-600">5 km</span>
+                        </div>
+                        <div id="radiusSlider" class="mb-2"></div>
+                        <div class="flex justify-between text-xs text-slate-500">
+                            <span>1 km</span>
+                            <span>50 km</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Map -->
+                    <div class="relative">
+                        <div id="smartSearchMap" class="h-[400px] rounded-xl border border-slate-200 overflow-hidden"></div>
+                        <!-- Job count badge -->
+                        <div id="smartSearchJobCount" class="absolute top-3 left-3 bg-white px-3 py-1.5 rounded-lg shadow-md text-sm font-semibold text-slate-700">
+                            <span id="jobsInRadiusCount">0</span> việc làm trong khu vực
+                        </div>
+                    </div>
+                    
+                    <!-- Selected Location Info -->
+                    <div id="selectedLocationInfo" class="mt-4 p-3 bg-sky-50 border border-sky-200 rounded-xl hidden">
+                        <div class="flex items-start gap-2">
+                            <svg class="w-5 h-5 text-sky-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            </svg>
+                            <div>
+                                <p class="text-sm font-semibold text-sky-900">Vị trí đã chọn:</p>
+                                <p id="selectedLocationText" class="text-sm text-sky-700 mt-0.5"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Footer -->
+                <div class="flex items-center justify-end gap-3 px-6 py-4 bg-slate-50 rounded-b-2xl">
+                    <button type="button" onclick="closeSmartSearchModal()" 
+                            class="px-5 py-2.5 text-slate-700 font-semibold hover:bg-slate-200 rounded-xl transition-colors">
+                        Hủy
+                    </button>
+                    <button type="button" onclick="applySmartSearch()"
+                            class="px-6 py-2.5 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        Tìm kiếm
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <!-- noUiSlider JS -->
     <script src="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
     <script>
-        // Initialize Salary Slider
+        // ===== Salary Slider =====
         (function() {
             const salarySlider = document.getElementById('salarySlider');
             const minSalaryInput = document.getElementById('minSalary');
             const maxSalaryInput = document.getElementById('maxSalary');
             
             if (salarySlider && minSalaryInput && maxSalaryInput) {
-                // Get initial values from inputs or use defaults
                 const initialMin = parseFloat(minSalaryInput.value) || 0;
                 const initialMax = parseFloat(maxSalaryInput.value) || 500000;
                 
-                // Create slider
                 noUiSlider.create(salarySlider, {
                     start: [initialMin, initialMax],
                     connect: true,
                     step: 10000,
-                    range: {
-                        'min': 0,
-                        'max': 500000
-                    },
+                    range: { 'min': 0, 'max': 500000 },
                     format: {
-                        to: function(value) {
-                            return Math.round(value);
-                        },
-                        from: function(value) {
-                            return Number(value);
-                        }
+                        to: v => Math.round(v),
+                        from: v => Number(v)
                     }
                 });
                 
-                // Update inputs when slider changes
                 salarySlider.noUiSlider.on('update', function(values, handle) {
                     if (handle === 0) {
                         minSalaryInput.value = values[0] > 0 ? values[0] : '';
@@ -440,26 +598,21 @@
                     }
                 });
                 
-                // Update slider when min input changes
                 minSalaryInput.addEventListener('change', function() {
-                    const value = this.value ? parseFloat(this.value) : 0;
-                    salarySlider.noUiSlider.set([value, null]);
+                    salarySlider.noUiSlider.set([this.value ? parseFloat(this.value) : 0, null]);
                 });
                 
-                // Update slider when max input changes
                 maxSalaryInput.addEventListener('change', function() {
-                    const value = this.value ? parseFloat(this.value) : 500000;
-                    salarySlider.noUiSlider.set([null, value]);
+                    salarySlider.noUiSlider.set([null, this.value ? parseFloat(this.value) : 500000]);
                 });
             }
         })();
         
-        // View mode toggle
+        // ===== View Mode Toggle =====
         document.querySelectorAll('.view-mode-btn').forEach(btn => {
             btn.addEventListener('click', function() {
                 const mode = this.dataset.view;
                 
-                // Update buttons
                 document.querySelectorAll('.view-mode-btn').forEach(b => {
                     b.classList.remove('bg-accent', 'text-white');
                     b.classList.add('text-gray-600', 'hover:bg-gray-100');
@@ -467,12 +620,10 @@
                 this.classList.add('bg-accent', 'text-white');
                 this.classList.remove('text-gray-600', 'hover:bg-gray-100');
                 
-                // Toggle views
                 document.getElementById('gridView').classList.toggle('hidden', mode !== 'grid');
                 document.getElementById('listView').classList.toggle('hidden', mode !== 'list');
                 document.getElementById('mapView')?.classList.toggle('hidden', mode !== 'map');
                 
-                // Update URL
                 const url = new URL(window.location);
                 url.searchParams.set('viewMode', mode);
                 window.history.pushState({}, '', url);
@@ -483,14 +634,14 @@
             });
         });
         
-        // Sort dropdown
+        // ===== Sort Dropdown =====
         document.getElementById('sortSelect')?.addEventListener('change', function() {
             const url = new URL(window.location);
             url.searchParams.set('sortBy', this.value);
             window.location.href = url.toString();
         });
         
-        // Map View (Leaflet)
+        // ===== Jobs Data =====
         const jobsData = @Html.Raw(JsonSerializer.Serialize(
             Model.Jobs.Select(j => new {
                 id = j.Id,
@@ -502,24 +653,23 @@
             })
         ));
 
+        // ===== Regular Map View =====
         let jobMapInstance = null;
         let jobMapMarkers = [];
 
         function initMapView() {
             const el = document.getElementById('jobMap');
-            if (!el) return;
-            if (typeof L === 'undefined') return;
+            if (!el || typeof L === 'undefined') return;
 
             if (jobMapInstance) {
                 jobMapInstance.invalidateSize();
                 return;
             }
 
-            // Determine center
             const firstWithCoords = jobsData.find(j => j.latitude && j.longitude);
             const defaultCenter = firstWithCoords
                 ? [firstWithCoords.latitude, firstWithCoords.longitude]
-                : [10.762622, 106.660172]; // HCMC default
+                : [10.762622, 106.660172];
 
             jobMapInstance = L.map('jobMap').setView(defaultCenter, firstWithCoords ? 13 : 12);
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -576,6 +726,348 @@
             }, { enableHighAccuracy: true, timeout: 8000 });
         }
 
+        // ===== Smart Search Modal =====
+        let smartSearchMap = null;
+        let smartSearchMarker = null;
+        let smartSearchCircle = null;
+        let smartSearchJobMarkers = [];
+        let smartSearchRadius = 5; // km
+        let smartSearchLat = 10.762622;
+        let smartSearchLng = 106.660172;
+        let smartSearchTimeout = null;
+
+        function openSmartSearchModal() {
+            document.getElementById('smartSearchModal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            
+            setTimeout(() => {
+                initSmartSearchMap();
+            }, 100);
+        }
+
+        function closeSmartSearchModal() {
+            document.getElementById('smartSearchModal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function initSmartSearchMap() {
+            if (smartSearchMap) {
+                smartSearchMap.invalidateSize();
+                return;
+            }
+
+            const el = document.getElementById('smartSearchMap');
+            if (!el || typeof L === 'undefined') return;
+
+            // Initialize map
+            smartSearchMap = L.map('smartSearchMap').setView([smartSearchLat, smartSearchLng], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(smartSearchMap);
+
+            // Add center marker
+            const markerIcon = L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="background-color: #0369a1; width: 32px; height: 32px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">
+                         <div style="transform: rotate(45deg); width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                           <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                         </div>
+                       </div>`,
+                iconSize: [32, 32],
+                iconAnchor: [16, 32]
+            });
+
+            smartSearchMarker = L.marker([smartSearchLat, smartSearchLng], { 
+                draggable: true,
+                icon: markerIcon
+            }).addTo(smartSearchMap);
+
+            // Add radius circle
+            smartSearchCircle = L.circle([smartSearchLat, smartSearchLng], {
+                radius: smartSearchRadius * 1000,
+                fillColor: '#0369a1',
+                fillOpacity: 0.1,
+                color: '#0369a1',
+                weight: 2
+            }).addTo(smartSearchMap);
+
+            // Marker drag event
+            smartSearchMarker.on('dragend', async function(e) {
+                const latlng = smartSearchMarker.getLatLng();
+                smartSearchLat = latlng.lat;
+                smartSearchLng = latlng.lng;
+                updateSmartSearchCircle();
+                updateSmartSearchJobMarkers();
+                await reverseGeocodeSmartSearch(latlng.lat, latlng.lng);
+            });
+
+            // Map click event
+            smartSearchMap.on('click', async function(e) {
+                smartSearchLat = e.latlng.lat;
+                smartSearchLng = e.latlng.lng;
+                smartSearchMarker.setLatLng(e.latlng);
+                updateSmartSearchCircle();
+                updateSmartSearchJobMarkers();
+                await reverseGeocodeSmartSearch(e.latlng.lat, e.latlng.lng);
+            });
+
+            // Initialize radius slider
+            initRadiusSlider();
+            
+            // Add job markers
+            addSmartSearchJobMarkers();
+            
+            // Initialize address search
+            initSmartSearchAddressSearch();
+        }
+
+        function initRadiusSlider() {
+            const radiusSlider = document.getElementById('radiusSlider');
+            if (!radiusSlider || radiusSlider.noUiSlider) return;
+
+            noUiSlider.create(radiusSlider, {
+                start: [smartSearchRadius],
+                connect: [true, false],
+                step: 1,
+                range: { 'min': 1, 'max': 50 },
+                format: {
+                    to: v => Math.round(v),
+                    from: v => Number(v)
+                }
+            });
+
+            radiusSlider.noUiSlider.on('update', function(values) {
+                smartSearchRadius = parseInt(values[0]);
+                document.getElementById('radiusValue').textContent = smartSearchRadius + ' km';
+                updateSmartSearchCircle();
+                updateSmartSearchJobMarkers();
+            });
+        }
+
+        function updateSmartSearchCircle() {
+            if (!smartSearchCircle) return;
+            smartSearchCircle.setLatLng([smartSearchLat, smartSearchLng]);
+            smartSearchCircle.setRadius(smartSearchRadius * 1000);
+            
+            // Fit map to circle bounds
+            smartSearchMap.fitBounds(smartSearchCircle.getBounds().pad(0.1));
+        }
+
+        function addSmartSearchJobMarkers() {
+            if (!smartSearchMap) return;
+
+            // Clear existing job markers
+            smartSearchJobMarkers.forEach(m => m.remove());
+            smartSearchJobMarkers = [];
+
+            const jobIcon = L.divIcon({
+                className: 'job-marker',
+                html: `<div style="background-color: #10b981; width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center;">
+                         <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z" /></svg>
+                       </div>`,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
+            });
+
+            jobsData.forEach(job => {
+                if (!job.latitude || !job.longitude) return;
+
+                const marker = L.marker([job.latitude, job.longitude], { icon: jobIcon }).addTo(smartSearchMap);
+                marker.bindPopup(`
+                    <div style="min-width: 200px">
+                        <div style="font-weight: 700; margin-bottom: 4px">${escapeHtml(job.title)}</div>
+                        <div style="font-size: 12px; color: #475569; margin-bottom: 6px">${escapeHtml(job.employerName || '')}</div>
+                        ${job.salaryDisplay ? `<div style="font-size: 12px; font-weight: 600; color: #059669; margin-bottom: 8px">${escapeHtml(job.salaryDisplay)}</div>` : ``}
+                        <a href="/Jobs/Details/${job.id}" style="display:inline-block; padding: 6px 10px; border-radius: 8px; background:#0369a1; color:#fff; text-decoration:none; font-weight:600; font-size:12px;">Xem chi tiết</a>
+                    </div>
+                `);
+                marker.jobData = job;
+                smartSearchJobMarkers.push(marker);
+            });
+
+            updateSmartSearchJobMarkers();
+        }
+
+        function updateSmartSearchJobMarkers() {
+            if (!smartSearchMap) return;
+
+            let countInRadius = 0;
+            const centerLatLng = L.latLng(smartSearchLat, smartSearchLng);
+            const radiusMeters = smartSearchRadius * 1000;
+
+            smartSearchJobMarkers.forEach(marker => {
+                const distance = centerLatLng.distanceTo(marker.getLatLng());
+                const isInRadius = distance <= radiusMeters;
+                
+                if (isInRadius) {
+                    countInRadius++;
+                    marker.setOpacity(1);
+                } else {
+                    marker.setOpacity(0.3);
+                }
+            });
+
+            document.getElementById('jobsInRadiusCount').textContent = countInRadius;
+        }
+
+        function initSmartSearchAddressSearch() {
+            const searchInput = document.getElementById('smartSearchAddressInput');
+            const searchResults = document.getElementById('smartSearchResults');
+            
+            if (!searchInput || !searchResults) return;
+
+            searchInput.addEventListener('input', function() {
+                clearTimeout(smartSearchTimeout);
+                const query = this.value.trim();
+                
+                if (query.length < 3) {
+                    searchResults.classList.add('hidden');
+                    return;
+                }
+                
+                smartSearchTimeout = setTimeout(() => searchSmartSearchAddress(query), 300);
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                    searchResults.classList.add('hidden');
+                }
+            });
+        }
+
+        async function searchSmartSearchAddress(query) {
+            const searchResults = document.getElementById('smartSearchResults');
+            
+            try {
+                searchResults.innerHTML = '<div class="search-result-item text-slate-500"><span class="animate-pulse">Đang tìm kiếm...</span></div>';
+                searchResults.classList.remove('hidden');
+                
+                const response = await fetch(
+                    `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=vn&limit=5&addressdetails=1`,
+                    { headers: { 'Accept-Language': 'vi' } }
+                );
+                
+                const results = await response.json();
+                
+                if (results.length === 0) {
+                    searchResults.innerHTML = '<div class="search-result-item text-slate-500">Không tìm thấy địa chỉ</div>';
+                    return;
+                }
+                
+                searchResults.innerHTML = results.map(result => `
+                    <div class="search-result-item" onclick="selectSmartSearchAddress(${result.lat}, ${result.lon}, '${escapeHtml(result.display_name)}')">
+                        <div class="flex items-start gap-2">
+                            <svg class="w-5 h-5 text-slate-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            </svg>
+                            <p class="text-slate-900 text-sm">${escapeHtml(result.display_name)}</p>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Search error:', error);
+                searchResults.innerHTML = '<div class="search-result-item text-red-500">Lỗi tìm kiếm. Vui lòng thử lại.</div>';
+            }
+        }
+
+        function selectSmartSearchAddress(lat, lng, displayName) {
+            smartSearchLat = parseFloat(lat);
+            smartSearchLng = parseFloat(lng);
+            
+            smartSearchMap.setView([smartSearchLat, smartSearchLng], 14);
+            smartSearchMarker.setLatLng([smartSearchLat, smartSearchLng]);
+            updateSmartSearchCircle();
+            updateSmartSearchJobMarkers();
+            
+            // Update UI
+            document.getElementById('smartSearchAddressInput').value = '';
+            document.getElementById('smartSearchResults').classList.add('hidden');
+            showSelectedLocation(displayName);
+        }
+
+        async function reverseGeocodeSmartSearch(lat, lng) {
+            try {
+                const response = await fetch(
+                    `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`,
+                    { headers: { 'Accept-Language': 'vi' } }
+                );
+                
+                const result = await response.json();
+                
+                if (result.display_name) {
+                    showSelectedLocation(result.display_name);
+                }
+            } catch (error) {
+                console.error('Reverse geocode error:', error);
+            }
+        }
+
+        function showSelectedLocation(text) {
+            const infoDiv = document.getElementById('selectedLocationInfo');
+            const textEl = document.getElementById('selectedLocationText');
+            
+            textEl.textContent = text;
+            infoDiv.classList.remove('hidden');
+        }
+
+        async function useCurrentLocationForSmartSearch() {
+            const btn = document.getElementById('smartSearchCurrentLocationBtn');
+            const originalContent = btn.innerHTML;
+            
+            if (!navigator.geolocation) {
+                alert('Trình duyệt không hỗ trợ định vị.');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = `
+                <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Đang định vị...
+            `;
+            
+            navigator.geolocation.getCurrentPosition(
+                async function(position) {
+                    smartSearchLat = position.coords.latitude;
+                    smartSearchLng = position.coords.longitude;
+                    
+                    smartSearchMap.setView([smartSearchLat, smartSearchLng], 14);
+                    smartSearchMarker.setLatLng([smartSearchLat, smartSearchLng]);
+                    updateSmartSearchCircle();
+                    updateSmartSearchJobMarkers();
+                    
+                    await reverseGeocodeSmartSearch(smartSearchLat, smartSearchLng);
+                    
+                    btn.disabled = false;
+                    btn.innerHTML = originalContent;
+                },
+                function(error) {
+                    let message = 'Không thể lấy vị trí.';
+                    if (error.code === error.PERMISSION_DENIED) {
+                        message = 'Bạn đã từ chối quyền truy cập vị trí.';
+                    }
+                    alert(message);
+                    btn.disabled = false;
+                    btn.innerHTML = originalContent;
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+
+        function applySmartSearch() {
+            const url = new URL(window.location);
+            url.searchParams.set('Latitude', smartSearchLat.toString());
+            url.searchParams.set('Longitude', smartSearchLng.toString());
+            url.searchParams.set('RadiusKm', smartSearchRadius.toString());
+            url.searchParams.set('sortBy', 'distance');
+            window.location.href = url.toString();
+        }
+
+        // ===== Utility Functions =====
         function escapeHtml(str) {
             return String(str ?? '')
                 .replaceAll('&', '&amp;')
@@ -585,22 +1077,18 @@
                 .replaceAll("'", '&#039;');
         }
 
+        function saveCurrentSearch() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const createUrl = '/SavedSearches/Create?' + urlParams.toString();
+            window.location.href = createUrl;
+        }
+
+        // ===== Initialize =====
         @if (Model.ViewMode == "map")
         {
             <text>
             setTimeout(() => initMapView(), 0);
             </text>
         }
-        
-        // Save current search
-        function saveCurrentSearch() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const createUrl = '/SavedSearches/Create?' + urlParams.toString();
-            window.location.href = createUrl;
-        }
     </script>
-
-    @* Leaflet only needed for map view *@
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 }

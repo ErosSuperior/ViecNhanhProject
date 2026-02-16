@@ -575,6 +575,7 @@ namespace ViecNhanh.API.Controllers
         }
 
         [HttpPost]
+        [Route("AcceptApplication")]
         public async Task<IActionResult> AcceptApplication([FromBody] AcceptApplicationRequest request)
         {
             var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -631,6 +632,7 @@ namespace ViecNhanh.API.Controllers
         }
 
         [HttpPost]
+        [Route("RejectApplication")]
         public async Task<IActionResult> RejectApplication([FromBody] RejectApplicationRequest request)
         {
             var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

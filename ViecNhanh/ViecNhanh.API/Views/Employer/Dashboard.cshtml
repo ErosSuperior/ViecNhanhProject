@@ -314,76 +314,90 @@
         // Applications Trend Chart
         const trendCtx = document.getElementById('applicationsTrendChart');
         if (trendCtx) {
-            new Chart(trendCtx, {
-                type: 'line',
-                data: {
-                    labels: [@Html.Raw(string.Join(",", Model.ChartData.ApplicationsTrend.Select(d => $"'{d.Label}'")))],
-                    datasets: [{
-                        label: 'Ứng tuyển',
-                        data: [@string.Join(",", Model.ChartData.ApplicationsTrend.Select(d => d.Value))],
-                        borderColor: '#0369A1',
-                        backgroundColor: 'rgba(3, 105, 161, 0.1)',
-                        tension: 0.4,
-                        fill: true,
-                        borderWidth: 2
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                            padding: 12,
-                            titleFont: { size: 14, family: 'Poppins' },
-                            bodyFont: { size: 13, family: 'Open Sans' }
-                        }
+            const trendLabels = [@Html.Raw(string.Join(",", Model.ChartData.ApplicationsTrend.Select(d => $"'{d.Label}'")))];
+            const trendData = [@string.Join(",", Model.ChartData.ApplicationsTrend.Select(d => d.Value))];
+            
+            // Only create chart if we have data
+            if (trendLabels.length > 0) {
+                new Chart(trendCtx, {
+                    type: 'line',
+                    data: {
+                        labels: trendLabels,
+                        datasets: [{
+                            label: 'Ứng tuyển',
+                            data: trendData,
+                            borderColor: '#0369A1',
+                            backgroundColor: 'rgba(3, 105, 161, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 2
+                        }]
                     },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: { stepSize: 1, font: { family: 'Open Sans' } },
-                            grid: { color: '#F1F5F9' }
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                padding: 12,
+                                titleFont: { size: 14, family: 'Poppins' },
+                                bodyFont: { size: 13, family: 'Open Sans' }
+                            }
                         },
-                        x: {
-                            ticks: { font: { family: 'Open Sans' } },
-                            grid: { display: false }
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { stepSize: 1, font: { family: 'Open Sans' } },
+                                grid: { color: '#F1F5F9' }
+                            },
+                            x: {
+                                ticks: { font: { family: 'Open Sans' } },
+                                grid: { display: false }
+                            }
                         }
                     }
-                }
-            });
+                });
+            }
         }
 
         // Application Status Chart
         const statusCtx = document.getElementById('applicationStatusChart');
         if (statusCtx) {
             const statusData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartData.ApplicationStatusDistribution));
-            new Chart(statusCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: Object.keys(statusData),
-                    datasets: [{
-                        data: Object.values(statusData),
-                        backgroundColor: ['#F59E0B', '#10B981', '#0369A1', '#EF4444', '#64748B'],
-                        borderWidth: 0,
-                        hoverOffset: 8
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: {
-                                padding: 15,
-                                font: { size: 12, family: 'Open Sans' },
-                                usePointStyle: true
+            
+            // Only create chart if we have data
+            if (Object.keys(statusData).length > 0) {
+                new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(statusData),
+                        datasets: [{
+                            data: Object.values(statusData),
+                            backgroundColor: ['#F59E0B', '#10B981', '#0369A1', '#EF4444', '#64748B'],
+                            borderWidth: 0,
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 15,
+                                    font: { size: 12, family: 'Open Sans' },
+                                    usePointStyle: true
+                                }
                             }
                         }
                     }
                 });
+            } else {
+                // Show "no data" message
+                statusCtx.parentElement.innerHTML = '<div class="flex items-center justify-center h-full text-gray-400">Chưa có dữ liệu</div>';
+            }
         }
     </script>
 }

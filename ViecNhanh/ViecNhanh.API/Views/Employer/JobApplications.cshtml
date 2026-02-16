@@ -219,45 +219,53 @@
 
         function acceptApplication(applicationId) {
             if (confirm('Bạn có chắc muốn chấp nhận ứng viên này?')) {
-                fetch(`/Employer/Applications/${applicationId}/Accept`, {
+                fetch('/employer/jobs/AcceptApplication', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
-                    }
+                    },
+                    body: JSON.stringify({ applicationId: applicationId })
                 })
                 .then(r => r.json())
                 .then(data => {
                     if (data.success) {
-                        showNotification('Đã chấp nhận ứng viên', 'success');
+                        showNotification(data.message || 'Đã chấp nhận ứng viên', 'success');
                         setTimeout(() => location.reload(), 1000);
                     } else {
                         showNotification(data.message || 'Có lỗi xảy ra', 'error');
                     }
                 })
-                .catch(() => showNotification('Không thể kết nối', 'error'));
+                .catch(err => {
+                    console.error('Accept error:', err);
+                    showNotification('Không thể kết nối đến server', 'error');
+                });
             }
         }
 
         function rejectApplication(applicationId) {
             if (confirm('Bạn có chắc muốn từ chối ứng viên này?')) {
-                fetch(`/Employer/Applications/${applicationId}/Reject`, {
+                fetch('/employer/jobs/RejectApplication', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
-                    }
+                    },
+                    body: JSON.stringify({ applicationId: applicationId })
                 })
                 .then(r => r.json())
                 .then(data => {
                     if (data.success) {
-                        showNotification('Đã từ chối ứng viên', 'success');
+                        showNotification(data.message || 'Đã từ chối ứng viên', 'success');
                         setTimeout(() => location.reload(), 1000);
                     } else {
                         showNotification(data.message || 'Có lỗi xảy ra', 'error');
                     }
                 })
-                .catch(() => showNotification('Không thể kết nối', 'error'));
+                .catch(err => {
+                    console.error('Reject error:', err);
+                    showNotification('Không thể kết nối đến server', 'error');
+                });
             }
         }
 

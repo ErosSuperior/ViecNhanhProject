@@ -80,7 +80,7 @@ namespace ViecNhanh.API.Controllers
             return View("~/Views/Seeker/MyApplications.cshtml", viewModel);
         }
 
-        [HttpPost]
+        [HttpPost("Cancel/{id}")]
         public async Task<IActionResult> Cancel(ulong id)
         {
             var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -107,7 +107,7 @@ namespace ViecNhanh.API.Controllers
             return RedirectToAction("Index");
         }
 
-        [HttpPost]
+        [HttpPost("MarkCompleted/{id}")]
         public async Task<IActionResult> MarkCompleted(ulong id)
         {
             var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
