@@ -175,6 +175,9 @@ namespace ViecNhanh.API.Controllers
                 EmployerAvatar = job.Employer.AvatarUrl,
                 EmployerVerified = employerProfile?.VerificationStatus == "APPROVED",
                 EmployerTrustScore = employerTrustScore,
+                Latitude = job.Location?.Y,
+                Longitude = job.Location?.X,
+                Address = job.AddressText,
                 RequiredSkills = job.JobRequiredSkills.Select(jrs => jrs.Skill).ToList(),
                 Media = job.JobMedia.ToList()
             };

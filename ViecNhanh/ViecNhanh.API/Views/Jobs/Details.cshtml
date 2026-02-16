@@ -158,9 +158,68 @@
                         </h2>
                         @if (!string.IsNullOrEmpty(Model.Address))
                         {
-                            <p class="mt-3 text-sm text-slate-600">@Model.Address</p>
+                            <div class="mt-3 flex items-start gap-3">
+                                <svg class="h-5 w-5 text-slate-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <div>
+                                    <p class="text-sm text-slate-700 font-medium">@Model.Address</p>
+                                    @if (!string.IsNullOrEmpty(Model.EstimatedCommute))
+                                    {
+                                        <p class="mt-1 text-xs text-slate-500">@Model.EstimatedCommute từ vị trí của bạn</p>
+                                    }
+                                </div>
+                            </div>
                         }
-                        <div id="map" class="mt-4 h-80 rounded-xl border border-slate-200 overflow-hidden"></div>
+                        
+                        <!-- Map Container with Loading State -->
+                        <div class="mt-4 relative">
+                            <!-- Loading Skeleton -->
+                            <div id="mapLoading" class="absolute inset-0 flex items-center justify-center bg-slate-50 rounded-xl border border-slate-200 z-10">
+                                <div class="text-center">
+                                    <svg class="animate-spin h-8 w-8 text-sky-600 mx-auto" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    <p class="mt-2 text-sm text-slate-600">Đang tải bản đồ...</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Map -->
+                            <div id="map" class="h-80 md:h-96 rounded-xl border border-slate-200 overflow-hidden shadow-sm bg-slate-50 transition-opacity duration-300 opacity-0"></div>
+                            
+                            <!-- Map Controls -->
+                            <div class="absolute top-4 right-4 flex flex-col gap-2 z-[1000]">
+                                <button id="mapFullscreen" 
+                                        class="group rounded-lg bg-white/95 backdrop-blur-sm p-2.5 shadow-lg border border-slate-200 hover:bg-sky-50 hover:border-sky-300 transition-all duration-200 cursor-pointer"
+                                        title="Xem toàn màn hình"
+                                        aria-label="Xem bản đồ toàn màn hình">
+                                    <svg class="h-5 w-5 text-slate-700 group-hover:text-sky-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                                    </svg>
+                                </button>
+                                <button id="mapDirections" 
+                                        class="group rounded-lg bg-white/95 backdrop-blur-sm p-2.5 shadow-lg border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 transition-all duration-200 cursor-pointer"
+                                        title="Chỉ đường"
+                                        aria-label="Xem chỉ đường đến địa điểm">
+                                    <svg class="h-5 w-5 text-slate-700 group-hover:text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Map Legend/Info -->
+                        <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+                            <div class="flex items-center gap-1">
+                                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <span>Nhấp để tương tác với bản đồ</span>
+                            </div>
+                            <span class="text-slate-400">© OpenStreetMap</span>
+                        </div>
                     </section>
                 }
             </div>
@@ -300,13 +359,265 @@
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
         <script>
-            // Initialize map
-            const map = L.map('map').setView([@Model.Latitude.Value, @Model.Longitude.Value], 15);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap contributors'
-            }).addTo(map);
-            L.marker([@Model.Latitude.Value, @Model.Longitude.Value]).addTo(map);
+            (function() {
+                // Configuration
+                const lat = @Model.Latitude.Value;
+                const lng = @Model.Longitude.Value;
+                const jobTitle = @Html.Raw(Json.Serialize(Model.Title));
+                const address = @Html.Raw(Json.Serialize(Model.Address ?? ""));
+                const employerName = @Html.Raw(Json.Serialize(Model.EmployerName));
+                
+                // Custom marker icon (professional blue)
+                const customIcon = L.divIcon({
+                    className: 'custom-map-marker',
+                    html: `
+                        <div class="relative">
+                            <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-8 bg-sky-600 rounded-full shadow-lg border-4 border-white animate-pulse"></div>
+                            <svg class="relative w-10 h-10 text-sky-600 drop-shadow-lg" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                            </svg>
+                        </div>
+                    `,
+                    iconSize: [40, 40],
+                    iconAnchor: [20, 40],
+                    popupAnchor: [0, -40]
+                });
+                
+                // Wait for DOM to be ready
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', initMap);
+                } else {
+                    initMap();
+                }
+                
+                function initMap() {
+                    try {
+                        // Initialize map with smooth animation
+                        const map = L.map('map', {
+                            center: [lat, lng],
+                            zoom: 15,
+                            zoomControl: true,
+                            scrollWheelZoom: true,
+                            dragging: true,
+                            tap: true,
+                            zoomAnimation: true,
+                            fadeAnimation: true,
+                            markerZoomAnimation: true
+                        });
+                        
+                        // Professional tile layer with better styling
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+                            maxZoom: 19,
+                            className: 'map-tiles'
+                        }).addTo(map);
+                        
+                        // Add custom marker
+                        const marker = L.marker([lat, lng], { 
+                            icon: customIcon,
+                            title: jobTitle,
+                            alt: 'Vị trí công việc'
+                        }).addTo(map);
+                        
+                        // Create rich popup content
+                        const popupContent = `
+                            <div class="p-3 min-w-[250px]">
+                                <div class="flex items-start gap-3">
+                                    <div class="flex-shrink-0 w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="font-semibold text-slate-900 text-sm leading-tight mb-1">${jobTitle}</h3>
+                                        <p class="text-xs text-slate-600 mb-2">${employerName}</p>
+                                        ${address ? `<p class="text-xs text-slate-500 flex items-start gap-1">
+                                            <svg class="w-3 h-3 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            </svg>
+                                            <span>${address}</span>
+                                        </p>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        marker.bindPopup(popupContent, {
+                            maxWidth: 350,
+                            className: 'custom-popup'
+                        }).openPopup();
+                        
+                        // Hide loading, show map
+                        setTimeout(() => {
+                            document.getElementById('mapLoading').style.display = 'none';
+                            document.getElementById('map').style.opacity = '1';
+                            map.invalidateSize();
+                        }, 500);
+                        
+                        // Fullscreen functionality
+                        const fullscreenBtn = document.getElementById('mapFullscreen');
+                        if (fullscreenBtn) {
+                            fullscreenBtn.addEventListener('click', function() {
+                                const mapContainer = document.getElementById('map');
+                                if (!document.fullscreenElement) {
+                                    mapContainer.requestFullscreen().then(() => {
+                                        setTimeout(() => map.invalidateSize(), 100);
+                                    }).catch(err => {
+                                        console.warn('Fullscreen not supported:', err);
+                                    });
+                                } else {
+                                    document.exitFullscreen();
+                                }
+                            });
+                        }
+                        
+                        // Directions functionality
+                        const directionsBtn = document.getElementById('mapDirections');
+                        if (directionsBtn) {
+                            directionsBtn.addEventListener('click', function() {
+                                const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+                                window.open(url, '_blank', 'noopener,noreferrer');
+                            });
+                        }
+                        
+                        // Responsive: Disable dragging on small screens initially
+                        if (window.innerWidth < 768) {
+                            map.dragging.disable();
+                            map.on('click', function() {
+                                map.dragging.enable();
+                            });
+                        }
+                        
+                        // Handle fullscreen exit
+                        document.addEventListener('fullscreenchange', function() {
+                            if (!document.fullscreenElement) {
+                                setTimeout(() => map.invalidateSize(), 100);
+                            }
+                        });
+                        
+                        // Respect reduced motion preference
+                        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                            map.options.zoomAnimation = false;
+                            map.options.fadeAnimation = false;
+                            map.options.markerZoomAnimation = false;
+                        }
+                        
+                    } catch (error) {
+                        console.error('Map initialization error:', error);
+                        document.getElementById('mapLoading').innerHTML = `
+                            <div class="text-center text-slate-600">
+                                <svg class="h-8 w-8 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                                <p class="text-sm">Không thể tải bản đồ</p>
+                            </div>
+                        `;
+                    }
+                }
+            })();
         </script>
+        <style>
+            /* Custom marker animation */
+            @@keyframes marker-pulse {
+                0%, 100% { transform: scale(1); opacity: 1; }
+                50% { transform: scale(1.1); opacity: 0.8; }
+            }
+            
+            .custom-map-marker .animate-pulse {
+                animation: marker-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            }
+            
+            /* Custom popup styling */
+            .leaflet-popup-content-wrapper {
+                border-radius: 12px;
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+                border: 1px solid #e2e8f0;
+                padding: 0;
+            }
+            
+            .leaflet-popup-content {
+                margin: 0;
+                font-family: inherit;
+            }
+            
+            .leaflet-popup-tip {
+                background: white;
+                border: 1px solid #e2e8f0;
+                border-top: none;
+                border-right: none;
+            }
+            
+            .custom-popup .leaflet-popup-close-button {
+                color: #64748b;
+                font-size: 20px;
+                padding: 8px;
+                width: 32px;
+                height: 32px;
+                border-radius: 6px;
+                transition: all 0.2s;
+            }
+            
+            .custom-popup .leaflet-popup-close-button:hover {
+                color: #0f172a;
+                background: #f1f5f9;
+            }
+            
+            /* Map controls styling enhancement */
+            .leaflet-control-zoom {
+                border: none !important;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+            }
+            
+            .leaflet-control-zoom a {
+                border-radius: 8px !important;
+                border: 1px solid #e2e8f0 !important;
+                color: #475569 !important;
+                transition: all 0.2s !important;
+                width: 34px !important;
+                height: 34px !important;
+                line-height: 34px !important;
+            }
+            
+            .leaflet-control-zoom a:hover {
+                background: #f0f9ff !important;
+                border-color: #0369a1 !important;
+                color: #0369a1 !important;
+            }
+            
+            .leaflet-control-zoom-in {
+                border-radius: 8px 8px 0 0 !important;
+            }
+            
+            .leaflet-control-zoom-out {
+                border-radius: 0 0 8px 8px !important;
+                margin-top: 2px !important;
+            }
+            
+            /* Fullscreen map styling */
+            #map:fullscreen {
+                width: 100vw;
+                height: 100vh;
+                border-radius: 0;
+            }
+            
+            /* Smooth transitions */
+            #map {
+                transition: opacity 0.3s ease-in-out;
+            }
+            
+            /* Respect reduced motion */
+            @@media (prefers-reduced-motion: reduce) {
+                .custom-map-marker .animate-pulse {
+                    animation: none;
+                }
+                
+                #map,
+                .leaflet-control-zoom a {
+                    transition: none !important;
+                }
+            }
+        </style>
     }
     
     <script>
