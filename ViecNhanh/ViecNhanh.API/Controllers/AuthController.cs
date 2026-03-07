@@ -565,7 +565,13 @@ namespace ViecNhanh.API.Controllers
             }
 
             // OTP is valid - activate user
-            var user = await _userRepository.GetByIdAsync(authOtp.UserId);
+            if (!authOtp.UserId.HasValue)
+            {
+                ModelState.AddModelError(string.Empty, "Thông tin OTP không hợp lệ");
+                return View(model);
+            }
+
+            var user = await _userRepository.GetByIdAsync(authOtp.UserId.Value);
             if (user == null)
             {
                 ModelState.AddModelError(string.Empty, "Người dùng không tồn tại");
