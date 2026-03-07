@@ -16,9 +16,9 @@
    - InnoDB, utf8mb4
    ============================================================ */
 
-CREATE DATABASE db_ac62a6_vcnhanh
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_0900_ai_ci;
+-- CREATE DATABASE db_ac62a6_vcnhanh
+--   CHARACTER SET utf8mb4
+--   COLLATE utf8mb4_0900_ai_ci;
 USE db_ac62a6_vcnhanh;
 
 SET sql_mode = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION';
@@ -88,7 +88,7 @@ CREATE TABLE users (
   KEY idx_users_deleted (deleted_at),
 
   CONSTRAINT ck_users_role CHECK (role IN ('JOB_SEEKER','EMPLOYER','STAFF','ADMIN')),
-  CONSTRAINT ck_users_status CHECK (status IN ('ACTIVE','SUSPENDED','DELETED'))
+  CONSTRAINT ck_users_status CHECK (status IN ('ACTIVE','PENDING_VERIFICATION','SUSPENDED','DELETED'))
 ) ENGINE=InnoDB;
 
 CREATE TABLE user_handles (

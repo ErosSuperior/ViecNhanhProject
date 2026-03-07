@@ -39,5 +39,7 @@ namespace ViecNhanh.API.ViewModels.Auth
         [Required(ErrorMessage = "Bạn phải chấp nhận điều khoản")]
         [Display(Name = "Tôi đồng ý với điều khoản và chính sách")]
         public bool AcceptTerms { get; set; }
+
+        public string? ReturnUrl { get; set; }
     }
 }
