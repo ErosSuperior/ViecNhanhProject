@@ -47,7 +47,7 @@ namespace ViecNhanh.API.Controllers
                 PendingVerifications = items
             };
 
-            return View("Staff/IdentityVerifications", viewModel);
+            return View("~/Views/Staff/IdentityVerifications.cshtml", viewModel);
         }
 
         [HttpGet("{id}")]
@@ -86,7 +86,7 @@ namespace ViecNhanh.API.Controllers
                 }).ToList()
             };
 
-            return View("Staff/IdentityVerificationDetail", viewModel);
+            return View("~/Views/Staff/IdentityVerificationDetail.cshtml", viewModel);
         }
 
         [HttpPost("{id}/Approve")]
@@ -143,6 +143,112 @@ namespace ViecNhanh.API.Controllers
 
             TempData["SuccessMessage"] = "Đã từ chối xác minh danh tính";
             return RedirectToAction("IdentityVerifications");
+        }
+
+        // Business Verifications
+        [HttpGet("business")]
+        public async Task<IActionResult> BusinessVerifications()
+        {
+            var pending = await _context.EmployerProfiles
+                .Where(e => e.VerificationStatus == "PENDING")
+                .Include(e => e.User)
+                .OrderBy(e => e.CreatedAt)
+                .ToListAsync();
+
+            var items = pending.Select(e => new BusinessVerificationItemViewModel
+            {
+                UserId = e.UserId,
+                BusinessName = e.BusinessName,
+                BusinessType = e.BusinessType,
+                EmployerLegalType = e.EmployerLegalType,
+                TaxCodeMasked = e.TaxCodeMasked,
+                BusinessRegNoMasked = e.BusinessRegNoMasked,
+                CreatedAt = e.CreatedAt,
+                WaitTime = GetWaitTime(e.CreatedAt)
+            }).ToList();
+
+            var viewModel = new BusinessVerificationQueueViewModel
+            {
+                PendingVerifications = items
+            };
+
+            return View("~/Views/Staff/BusinessVerifications.cshtml", viewModel);
+        }
+
+        [HttpGet("business/{userId}")]
+        public async Task<IActionResult> BusinessVerificationDetail(ulong userId)
+        {
+            var profile = await _context.EmployerProfiles
+                .Include(e => e.User)
+                .FirstOrDefaultAsync(e => e.UserId == userId);
+
+            if (profile == null)
+                return NotFound();
+
+            var viewModel = new BusinessVerificationDetailViewModel
+            {
+                UserId = profile.UserId,
+                BusinessName = profile.BusinessName,
+                BusinessType = profile.BusinessType,
+                BusinessPhone = profile.BusinessPhone,
+                BusinessEmail = profile.BusinessEmail,
+                EmployerLegalType = profile.EmployerLegalType,
+                TaxCodeMasked = profile.TaxCodeMasked,
+                BusinessRegNoMasked = profile.BusinessRegNoMasked,
+                AddressText = profile.AddressText,
+                CreatedAt = profile.CreatedAt,
+                Documents = new List<VerificationDocumentViewModel>() // Empty list - no documents table yet
+            };
+
+            return View("~/Views/Staff/BusinessVerificationDetail.cshtml", viewModel);
+        }
+
+        [HttpPost("business/{userId}/approve")]
+        public async Task<IActionResult> ApproveBusiness(ulong userId)
+        {
+            var staffId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            var profile = await _context.EmployerProfiles
+                .Include(e => e.User)
+                .FirstOrDefaultAsync(e => e.UserId == userId);
+
+            if (profile == null)
+                return NotFound();
+
+            profile.VerificationStatus = "APPROVED";
+            profile.VerifiedBy = staffId;
+            profile.VerifiedAt = DateTime.UtcNow;
+            profile.UpdatedAt = DateTime.UtcNow;
+
+            profile.User.VerifiedBadge = true;
+            profile.User.VerifiedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Đã phê duyệt xác minh doanh nghiệp thành công";
+            return RedirectToAction("BusinessVerifications");
+        }
+
+        [HttpPost("business/{userId}/reject")]
+        public async Task<IActionResult> RejectBusiness(ulong userId, [FromForm] string reason)
+        {
+            var staffId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            var profile = await _context.EmployerProfiles
+                .FirstOrDefaultAsync(e => e.UserId == userId);
+
+            if (profile == null)
+                return NotFound();
+
+            profile.VerificationStatus = "REJECTED";
+            profile.VerifiedBy = staffId;
+            profile.VerifiedAt = DateTime.UtcNow;
+            profile.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Đã từ chối xác minh doanh nghiệp";
+            return RedirectToAction("BusinessVerifications");
         }
 
         private string GetWaitTime(DateTime createdAt)

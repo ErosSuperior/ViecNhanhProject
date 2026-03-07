@@ -92,7 +92,7 @@ public class AdminJobsController : Controller
             ModerationStatus = moderationStatus
         };
 
-        return View("Admin/JobManagement", viewModel);
+        return View("~/Views/Admin/JobManagement.cshtml", viewModel);
     }
 
     [HttpPost("{id}/block")]
@@ -168,7 +168,7 @@ public class AdminJobsController : Controller
         ViewBag.Reports = reports;
         ViewBag.ModerationStatuses = new[] { "NORMAL", "FLAGGED", "REVIEWED", "APPROVED", "REJECTED" };
 
-        return View("Admin/JobModeration");
+        return View("~/Views/Admin/JobModeration.cshtml");
     }
 
     [HttpPost("{id}/moderate")]

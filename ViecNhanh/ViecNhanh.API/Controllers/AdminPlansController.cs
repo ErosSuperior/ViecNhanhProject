@@ -53,7 +53,7 @@ public class AdminPlansController : Controller
             Plans = planList
         };
 
-        return View("Admin/SubscriptionPlans", viewModel);
+        return View("~/Views/Admin/SubscriptionPlans.cshtml", viewModel);
     }
 
     [HttpGet("create")]
@@ -74,7 +74,7 @@ public class AdminPlansController : Controller
             }).ToList()
         };
 
-        return View("Admin/SubscriptionPlanEdit", viewModel);
+        return View("~/Views/Admin/SubscriptionPlanEdit.cshtml", viewModel);
     }
 
     [HttpGet("{id}/edit")]
@@ -110,7 +110,7 @@ public class AdminPlansController : Controller
             }).ToList()
         };
 
-        return View("Admin/SubscriptionPlanEdit", viewModel);
+        return View("~/Views/Admin/SubscriptionPlanEdit.cshtml", viewModel);
     }
 
     [HttpPost("save")]
@@ -120,7 +120,7 @@ public class AdminPlansController : Controller
         if (!ModelState.IsValid)
         {
             TempData["ErrorMessage"] = "Dữ liệu không hợp lệ";
-            return View("Admin/SubscriptionPlanEdit", model);
+            return View("~/Views/Admin/SubscriptionPlanEdit.cshtml", model);
         }
 
         Plan plan;

@@ -5,7 +5,7 @@ using ViecNhanh.Infrastructure.Persistence;
 
 namespace ViecNhanh.API.Controllers
 {
-    [Route("Admin/Slidebar")]
+    [Route("admin/slidebar")]
     public class AdminSlidebarController : Controller
     {
         private readonly AppDbContext _context;

@@ -28,7 +28,7 @@ public class AdminNotificationTemplatesController : Controller
             Templates = _templates.OrderBy(t => t.TemplateName).ToList()
         };
 
-        return View("Admin/NotificationTemplates", viewModel);
+        return View("~/Views/Admin/NotificationTemplates.cshtml", viewModel);
     }
 
     [HttpGet("{key}/edit")]
@@ -50,7 +50,7 @@ public class AdminNotificationTemplatesController : Controller
             AvailableVariables = new List<string> { "{{user_name}}", "{{email}}", "{{link}}", "{{date}}", "{{company_name}}", "{{job_title}}" }
         };
 
-        return View("Admin/NotificationTemplateEdit", viewModel);
+        return View("~/Views/Admin/NotificationTemplateEdit.cshtml", viewModel);
     }
 
     [HttpPost("{key}/save")]

@@ -91,7 +91,7 @@ namespace ViecNhanh.API.Controllers
                 StatusCounts = statusCounts
             };
 
-            return View("Staff/Reports", viewModel);
+            return View("~/Views/Staff/Reports.cshtml", viewModel);
         }
 
         [HttpGet("{id}")]
@@ -151,7 +151,7 @@ namespace ViecNhanh.API.Controllers
                 }).ToList()
             };
 
-            return View("Staff/ReportDetail", viewModel);
+            return View("~/Views/Staff/ReportDetail.cshtml", viewModel);
         }
 
         [HttpPost("{id}/Resolve")]

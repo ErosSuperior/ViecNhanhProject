@@ -210,7 +210,18 @@
                         <td class="px-6 py-4">
                             @if (user.TrustScore.HasValue)
                             {
-                                @await Html.PartialAsync("_TrustScoreBadge", user.TrustScore.Value)
+                                var score = user.TrustScore.Value;
+                                var (bgClass, textClass, levelText) = score switch
+                                {
+                                    >= 80 => ("bg-gradient-to-r from-amber-400 to-yellow-500", "text-white", "Xuất sắc"),
+                                    >= 60 => ("bg-emerald-100 border border-emerald-200", "text-emerald-700", "Tốt"),
+                                    >= 40 => ("bg-slate-100 border border-slate-200", "text-slate-600", "Bình thường"),
+                                    >= 20 => ("bg-amber-100 border border-amber-200", "text-amber-700", "Thấp"),
+                                    _ => ("bg-red-100 border border-red-200", "text-red-700", "Kém")
+                                };
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold @bgClass @textClass">
+                                    @score / 100 - @levelText
+                                </span>
                             }
                             else
                             {

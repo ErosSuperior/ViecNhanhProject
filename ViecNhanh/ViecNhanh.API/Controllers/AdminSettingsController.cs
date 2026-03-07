@@ -10,7 +10,7 @@ public class AdminSettingsController : Controller
     [HttpGet]
     public IActionResult Index()
     {
-        return View("Admin/SystemSettings");
+        return View("~/Views/Admin/SystemSettings.cshtml");
     }
 
     [HttpPost("save")]

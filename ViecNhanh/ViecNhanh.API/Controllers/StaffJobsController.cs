@@ -48,7 +48,7 @@ namespace ViecNhanh.API.Controllers
                 PendingJobs = items
             };
 
-            return View("Staff/JobModerations", viewModel);
+            return View("~/Views/Staff/JobModerations.cshtml", viewModel);
         }
 
         [HttpGet("{id}")]
@@ -87,7 +87,7 @@ namespace ViecNhanh.API.Controllers
                 }).ToList()
             };
 
-            return View("Staff/JobModerationDetail", viewModel);
+            return View("~/Views/Staff/JobModerationDetail.cshtml", viewModel);
         }
 
         [HttpPost("{id}/Approve")]

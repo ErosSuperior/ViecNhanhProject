@@ -64,14 +64,14 @@ public class AdminCouponsController : Controller
             StatusFilter = status
         };
 
-        return View("Admin/CouponManagement", viewModel);
+        return View("~/Views/Admin/CouponManagement.cshtml", viewModel);
     }
 
     [HttpGet("create")]
     public IActionResult Create()
     {
         var viewModel = new CouponDetailViewModel();
-        return View("Admin/CouponEdit", viewModel);
+        return View("~/Views/Admin/CouponEdit.cshtml", viewModel);
     }
 
     [HttpGet("{id}/edit")]
@@ -94,7 +94,7 @@ public class AdminCouponsController : Controller
             RedeemedCount = coupon.RedeemedCount
         };
 
-        return View("Admin/CouponEdit", viewModel);
+        return View("~/Views/Admin/CouponEdit.cshtml", viewModel);
     }
 
     [HttpPost("save")]
@@ -104,21 +104,21 @@ public class AdminCouponsController : Controller
         if (!ModelState.IsValid)
         {
             TempData["ErrorMessage"] = "Dữ liệu không hợp lệ";
-            return View("Admin/CouponEdit", model);
+            return View("~/Views/Admin/CouponEdit.cshtml", model);
         }
 
         // Validate discount value based on type
         if (model.DiscountType == "PERCENT" && (model.DiscountValue < 0 || model.DiscountValue > 100))
         {
             TempData["ErrorMessage"] = "Giá trị giảm giá phần trăm phải từ 0-100";
-            return View("Admin/CouponEdit", model);
+            return View("~/Views/Admin/CouponEdit.cshtml", model);
         }
 
         // Validate date range
         if (model.ValidFrom.HasValue && model.ValidTo.HasValue && model.ValidFrom > model.ValidTo)
         {
             TempData["ErrorMessage"] = "Ngày bắt đầu không thể sau ngày kết thúc";
-            return View("Admin/CouponEdit", model);
+            return View("~/Views/Admin/CouponEdit.cshtml", model);
         }
 
         Coupon coupon;
@@ -144,7 +144,7 @@ public class AdminCouponsController : Controller
             if (existingCoupon != null)
             {
                 TempData["ErrorMessage"] = "Mã coupon đã tồn tại";
-                return View("Admin/CouponEdit", model);
+                return View("~/Views/Admin/CouponEdit.cshtml", model);
             }
 
             // Create new coupon

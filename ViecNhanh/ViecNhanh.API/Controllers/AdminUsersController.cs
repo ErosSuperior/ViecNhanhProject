@@ -71,7 +71,7 @@ namespace ViecNhanh.API.Controllers
                 FilteredRecords = filteredRecords
             };
 
-            return View("Admin/UserManagement", viewModel);
+            return View("~/Views/Admin/UserManagement.cshtml", viewModel);
         }
 
         [HttpGet("{id}")]
@@ -228,7 +228,7 @@ namespace ViecNhanh.API.Controllers
                 ReportsAgainstUser = await _context.Reports.CountAsync(r => r.TargetType == "USER" && r.TargetId == id)
             };
 
-            return View("Admin/UserDetail", viewModel);
+            return View("~/Views/Admin/UserDetail.cshtml", viewModel);
         }
 
         [HttpPost("{id}/Suspend")]

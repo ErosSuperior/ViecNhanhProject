@@ -66,7 +66,7 @@
                         </div>
                         <span class="text-sm text-sky-100">+12.5%</span>
                     </div>
-                    <p class="text-4xl font-bold">2,847</p>
+                    <p class="text-4xl font-bold">@ViewBag.TotalUsers?.ToString("N0")</p>
                     <p class="text-sky-100 mt-1">Tổng người dùng</p>
                 </div>
                 
@@ -79,7 +79,7 @@
                         </div>
                         <span class="text-sm text-orange-100">+8.3%</span>
                     </div>
-                    <p class="text-4xl font-bold">1,523</p>
+                    <p class="text-4xl font-bold">@ViewBag.ActiveJobs?.ToString("N0")</p>
                     <p class="text-orange-100 mt-1">Việc làm đang tuyển</p>
                 </div>
                 
@@ -92,7 +92,7 @@
                         </div>
                         <span class="text-sm text-green-100">+23.1%</span>
                     </div>
-                    <p class="text-4xl font-bold">8,456</p>
+                    <p class="text-4xl font-bold">@ViewBag.TotalApplications?.ToString("N0")</p>
                     <p class="text-green-100 mt-1">Đơn ứng tuyển</p>
                 </div>
                 
@@ -105,8 +105,8 @@
                         </div>
                         <span class="text-sm text-rose-100">+15.7%</span>
                     </div>
-                    <p class="text-4xl font-bold">₫127M</p>
-                    <p class="text-rose-100 mt-1">Doanh thu tháng</p>
+                    <p class="text-4xl font-bold">₫@((ViewBag.TotalRevenue ?? 0m) / 1000000)M</p>
+                    <p class="text-rose-100 mt-1">Doanh thu</p>
                 </div>
             </div>
 
@@ -122,55 +122,30 @@
                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
                     <h3 class="text-lg font-semibold text-slate-900 mb-4">Ngành nghề phổ biến</h3>
                     <div class="space-y-4">
-                        <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <span class="text-sm text-slate-700">IT & Phần mềm</span>
-                                <span class="text-sm font-semibold text-slate-900">485 tin</span>
-                            </div>
-                            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="h-full bg-gradient-to-r from-slate-900 to-sky-600 rounded-full" style="width: 95%"></div>
-                            </div>
-                        </div>
-                        
-                        <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <span class="text-sm text-slate-700">Marketing</span>
-                                <span class="text-sm font-semibold text-slate-900">342 tin</span>
-                            </div>
-                            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="h-full bg-gradient-to-r from-slate-900 to-sky-600 rounded-full" style="width: 70%"></div>
-                            </div>
-                        </div>
-                        
-                        <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <span class="text-sm text-slate-700">Kinh doanh</span>
-                                <span class="text-sm font-semibold text-slate-900">298 tin</span>
-                            </div>
-                            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="h-full bg-gradient-to-r from-slate-900 to-sky-600 rounded-full" style="width: 60%"></div>
-                            </div>
-                        </div>
-                        
-                        <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <span class="text-sm text-slate-700">Chăm sóc khách hàng</span>
-                                <span class="text-sm font-semibold text-slate-900">234 tin</span>
-                            </div>
-                            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="h-full bg-gradient-to-r from-slate-900 to-sky-600 rounded-full" style="width: 48%"></div>
-                            </div>
-                        </div>
-                        
-                        <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <span class="text-sm text-slate-700">Tài chính</span>
-                                <span class="text-sm font-semibold text-slate-900">164 tin</span>
-                            </div>
-                            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="h-full bg-gradient-to-r from-slate-900 to-sky-600 rounded-full" style="width: 33%"></div>
-                            </div>
-                        </div>
+                        @{
+                            var topCategories = ViewBag.TopJobCategories as List<dynamic>;
+                            if (topCategories != null && topCategories.Count > 0)
+                            {
+                                var maxCount = topCategories.Max(c => (int)c.Count);
+                                foreach (var category in topCategories)
+                                {
+                                    var percentage = maxCount > 0 ? ((int)category.Count * 100.0 / maxCount) : 0;
+                                    <div>
+                                        <div class="flex justify-between items-center mb-1">
+                                            <span class="text-sm text-slate-700">@category.Category</span>
+                                            <span class="text-sm font-semibold text-slate-900">@category.Count tin</span>
+                                        </div>
+                                        <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-gradient-to-r from-slate-900 to-sky-600 rounded-full" style="width: @(percentage)%"></div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <p class="text-sm text-slate-500 text-center py-4">Chưa có dữ liệu</p>
+                            }
+                        }
                     </div>
                 </div>
             </div>
@@ -199,102 +174,60 @@
 
         <!-- Users Tab Content -->
         <div id="users-content" class="hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Phân tích người dùng</h3>
-                    <canvas id="userAnalyticsChart"></canvas>
-                </div>
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Phân bổ theo vai trò</h3>
-                    <canvas id="userRoleChart"></canvas>
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
+                <div class="max-w-md mx-auto">
+                    <div class="bg-slate-100 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-slate-900 mb-2">Tính năng đang được phát triển</h3>
+                    <p class="text-slate-600">Phân tích người dùng chi tiết sẽ sớm có mặt trong phiên bản tiếp theo.</p>
                 </div>
             </div>
         </div>
 
         <!-- Jobs Tab Content -->
         <div id="jobs-content" class="hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Phân tích việc làm</h3>
-                    <canvas id="jobAnalyticsChart"></canvas>
-                </div>
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Trạng thái việc làm</h3>
-                    <canvas id="jobStatusChart"></canvas>
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
+                <div class="max-w-md mx-auto">
+                    <div class="bg-slate-100 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-slate-900 mb-2">Tính năng đang được phát triển</h3>
+                    <p class="text-slate-600">Phân tích công việc chi tiết sẽ sớm có mặt trong phiên bản tiếp theo.</p>
                 </div>
             </div>
         </div>
 
         <!-- Revenue Tab Content -->
         <div id="revenue-content" class="hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Xu hướng doanh thu (30 ngày)</h3>
-                    <canvas id="revenueTrendChart"></canvas>
-                </div>
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Doanh thu theo gói</h3>
-                    <canvas id="revenueByPlanDetailChart"></canvas>
-                </div>
-            </div>
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                <h3 class="text-lg font-semibold text-slate-900 mb-4">Chi tiết doanh thu</h3>
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div class="bg-gradient-to-br from-emerald-500 to-green-600 rounded-lg p-4 text-white">
-                        <div class="text-sm opacity-90 mb-1">Tổng doanh thu</div>
-                        <div class="text-2xl font-bold">@ViewBag.TotalRevenue.ToString("N0") VND</div>
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
+                <div class="max-w-md mx-auto">
+                    <div class="bg-slate-100 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
                     </div>
-                    <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-4 text-white">
-                        <div class="text-sm opacity-90 mb-1">Tháng này</div>
-                        <div class="text-2xl font-bold">@ViewBag.TotalRevenue.ToString("N0") VND</div>
-                    </div>
-                    <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-4 text-white">
-                        <div class="text-sm opacity-90 mb-1">Đơn hàng thành công</div>
-                        <div class="text-2xl font-bold" id="completedOrders">-</div>
-                    </div>
-                    <div class="bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg p-4 text-white">
-                        <div class="text-sm opacity-90 mb-1">Tỷ lệ chuyển đổi</div>
-                        <div class="text-2xl font-bold" id="conversionRate">-</div>
-                    </div>
+                    <h3 class="text-xl font-semibold text-slate-900 mb-2">Tính năng đang được phát triển</h3>
+                    <p class="text-slate-600">Phân tích doanh thu chi tiết sẽ sớm có mặt trong phiên bản tiếp theo.</p>
                 </div>
             </div>
         </div>
 
         <!-- Performance Tab Content -->
         <div id="performance-content" class="hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Thời gian phản hồi API</h3>
-                    <canvas id="apiResponseTimeChart"></canvas>
-                </div>
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Tỷ lệ lỗi</h3>
-                    <canvas id="errorRateChart"></canvas>
-                </div>
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                    <h3 class="text-lg font-semibold text-slate-900 mb-4">Lượt truy cập</h3>
-                    <canvas id="trafficChart"></canvas>
-                </div>
-            </div>
-            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-                <h3 class="text-lg font-semibold text-slate-900 mb-4">Chỉ số hiệu suất hệ thống</h3>
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div class="bg-slate-50 rounded-lg p-4">
-                        <div class="text-sm text-slate-600 mb-1">Uptime</div>
-                        <div class="text-2xl font-bold text-emerald-600">99.9%</div>
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-12 text-center">
+                <div class="max-w-md mx-auto">
+                    <div class="bg-slate-100 rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
                     </div>
-                    <div class="bg-slate-50 rounded-lg p-4">
-                        <div class="text-sm text-slate-600 mb-1">Avg Response Time</div>
-                        <div class="text-2xl font-bold text-blue-600">45ms</div>
-                    </div>
-                    <div class="bg-slate-50 rounded-lg p-4">
-                        <div class="text-sm text-slate-600 mb-1">Error Rate</div>
-                        <div class="text-2xl font-bold text-red-600">0.01%</div>
-                    </div>
-                    <div class="bg-slate-50 rounded-lg p-4">
-                        <div class="text-sm text-slate-600 mb-1">Active Sessions</div>
-                        <div class="text-2xl font-bold text-purple-600" id="activeSessions">@ViewBag.TotalUsers</div>
-                    </div>
+                    <h3 class="text-xl font-semibold text-slate-900 mb-2">Tính năng đang được phát triển</h3>
+                    <p class="text-slate-600">Phân tích hiệu suất hệ thống chi tiết sẽ sớm có mặt trong phiên bản tiếp theo.</p>
                 </div>
             </div>
         </div>
@@ -329,13 +262,18 @@ document.querySelectorAll('.analytics-tab').forEach(tab => {
 });
 
 // User Growth Chart
+@{
+    var userGrowthData = ViewBag.UserGrowth as List<dynamic>;
+    var userGrowthLabels = userGrowthData != null ? string.Join(",", userGrowthData.Select(x => $"'{x.Label}'")) : "";
+    var userGrowthCounts = userGrowthData != null ? string.Join(",", userGrowthData.Select(x => x.Count)) : "";
+}
 new Chart(document.getElementById('userGrowthChart'), {
     type: 'line',
     data: {
-        labels: ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4', 'Tuần 5', 'Tuần 6'],
+        labels: [@Html.Raw(userGrowthLabels)],
         datasets: [{
             label: 'Người dùng mới',
-            data: [120, 185, 230, 278, 315, 387],
+            data: [@Html.Raw(userGrowthCounts)],
             borderColor: '#0369A1',
             backgroundColor: 'rgba(3, 105, 161, 0.1)',
             fill: true,
@@ -364,13 +302,18 @@ new Chart(document.getElementById('userGrowthChart'), {
 });
 
 // Application Status Chart
+@{
+    var appStatusData = ViewBag.ApplicationStatus as List<dynamic>;
+    var appStatusLabels = appStatusData != null ? string.Join(",", appStatusData.Select(x => $"'{x.Status}'")) : "";
+    var appStatusCounts = appStatusData != null ? string.Join(",", appStatusData.Select(x => x.Count)) : "";
+}
 new Chart(document.getElementById('applicationStatusChart'), {
     type: 'doughnut',
     data: {
-        labels: ['Đã nhận', 'Đang chờ', 'Từ chối'],
+        labels: [@Html.Raw(appStatusLabels)],
         datasets: [{
-            data: [32, 48, 20],
-            backgroundColor: ['#10B981', '#F59E0B', '#EF4444'],
+            data: [@Html.Raw(appStatusCounts)],
+            backgroundColor: ['#10B981', '#F59E0B', '#EF4444', '#6366F1', '#8B5CF6'],
             borderWidth: 0
         }]
     },
@@ -392,13 +335,18 @@ new Chart(document.getElementById('applicationStatusChart'), {
 });
 
 // Revenue by Plan Chart
+@{
+    var revenuePlanData = ViewBag.RevenueByPlan as List<dynamic>;
+    var revenuePlanLabels = revenuePlanData != null ? string.Join(",", revenuePlanData.Select(x => $"'{x.PlanName}'")) : "";
+    var revenuePlanValues = revenuePlanData != null ? string.Join(",", revenuePlanData.Select(x => x.Revenue)) : "";
+}
 new Chart(document.getElementById('revenuePlanChart'), {
     type: 'pie',
     data: {
-        labels: ['PRO', 'PREMIUM', 'BASIC', 'FREE'],
+        labels: [@Html.Raw(revenuePlanLabels)],
         datasets: [{
-            data: [45, 30, 20, 5],
-            backgroundColor: ['#0F172A', '#0369A1', '#38BDF8', '#94A3B8'],
+            data: [@Html.Raw(revenuePlanValues)],
+            backgroundColor: ['#0F172A', '#0369A1', '#38BDF8', '#94A3B8', '#F59E0B'],
             borderWidth: 0
         }]
     },
@@ -419,13 +367,18 @@ new Chart(document.getElementById('revenuePlanChart'), {
 });
 
 // Daily Active Users Chart
+@{
+    var dauData = ViewBag.DailyActiveUsers as List<dynamic>;
+    var dauLabels = dauData != null && dauData.Count > 0 ? string.Join(",", dauData.Select(x => $"'{((DateTime)x.Date):dd/MM}'")) : "";
+    var dauCounts = dauData != null && dauData.Count > 0 ? string.Join(",", dauData.Select(x => x.Count)) : "0";
+}
 new Chart(document.getElementById('dauChart'), {
     type: 'bar',
     data: {
-        labels: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
+        labels: [@Html.Raw(dauLabels)],
         datasets: [{
             label: 'Người hoạt động',
-            data: [842, 956, 1023, 987, 1145, 756, 623],
+            data: [@Html.Raw(dauCounts)],
             backgroundColor: 'rgba(3, 105, 161, 0.8)',
             borderRadius: 6
         }]
@@ -448,183 +401,6 @@ new Chart(document.getElementById('dauChart'), {
     }
 });
 
-// Revenue Trend Chart
-const revenueTrendCtx = document.getElementById('revenueTrendChart');
-if (revenueTrendCtx) {
-    new Chart(revenueTrendCtx, {
-        type: 'line',
-        data: {
-            labels: ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4'],
-            datasets: [{
-                label: 'Doanh thu (VND)',
-                data: [5000000, 7500000, 6200000, 9800000],
-                borderColor: '#10B981',
-                backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                fill: true,
-                tension: 0.4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            return 'Doanh thu: ' + context.parsed.y.toLocaleString('vi-VN') + ' VND';
-                        }
-                    }
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        callback: function(value) {
-                            return (value / 1000000).toFixed(1) + 'M';
-                        }
-                    }
-                }
-            }
-        }
-    });
-}
 
-// Revenue By Plan Detail Chart
-const revenueByPlanDetailCtx = document.getElementById('revenueByPlanDetailChart');
-if (revenueByPlanDetailCtx) {
-    new Chart(revenueByPlanDetailCtx, {
-        type: 'doughnut',
-        data: {
-            labels: ['PRO', 'PREMIUM', 'BASIC', 'FREE'],
-            datasets: [{
-                data: [45, 30, 20, 5],
-                backgroundColor: ['#0F172A', '#0369A1', '#38BDF8', '#94A3B8'],
-                borderWidth: 0
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: { usePointStyle: true, padding: 20 }
-                }
-            }
-        }
-    });
-}
-
-// API Response Time Chart
-const apiResponseTimeCtx = document.getElementById('apiResponseTimeChart');
-if (apiResponseTimeCtx) {
-    new Chart(apiResponseTimeCtx, {
-        type: 'line',
-        data: {
-            labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
-            datasets: [{
-                label: 'Response Time (ms)',
-                data: [42, 38, 45, 52, 48, 44],
-                borderColor: '#3B82F6',
-                backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                fill: true,
-                tension: 0.4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            plugins: {
-                legend: { display: false }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    title: { display: true, text: 'Milliseconds' }
-                }
-            }
-        }
-    });
-}
-
-// Error Rate Chart
-const errorRateCtx = document.getElementById('errorRateChart');
-if (errorRateCtx) {
-    new Chart(errorRateCtx, {
-        type: 'bar',
-        data: {
-            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-            datasets: [{
-                label: 'Error Rate (%)',
-                data: [0.01, 0.02, 0.01, 0.015, 0.01, 0.005, 0.01],
-                backgroundColor: 'rgba(239, 68, 68, 0.8)',
-                borderRadius: 6
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            plugins: {
-                legend: { display: false }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    max: 0.05,
-                    ticks: {
-                        callback: function(value) {
-                            return value.toFixed(3) + '%';
-                        }
-                    }
-                }
-            }
-        }
-    });
-}
-
-// Traffic Chart
-const trafficCtx = document.getElementById('trafficChart');
-if (trafficCtx) {
-    new Chart(trafficCtx, {
-        type: 'bar',
-        data: {
-            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-            datasets: [{
-                label: 'Page Views',
-                data: [1250, 1890, 2100, 1950, 2300, 1650, 1420],
-                backgroundColor: 'rgba(139, 92, 246, 0.8)',
-                borderRadius: 6
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            plugins: {
-                legend: { display: false }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            }
-        }
-    });
-}
-
-// Load revenue data when tab is shown
-document.addEventListener('DOMContentLoaded', function() {
-    // Set initial values
-    const totalUsers = @ViewBag.TotalUsers;
-    const totalRevenue = @ViewBag.TotalRevenue;
-    
-    // Calculate conversion rate (placeholder - would need actual data)
-    const conversionRate = totalUsers > 0 ? (totalUsers * 0.15).toFixed(1) : '0';
-    document.getElementById('conversionRate').textContent = conversionRate + '%';
-    
-    // Completed orders (placeholder - would need actual data)
-    document.getElementById('completedOrders').textContent = Math.floor(totalUsers * 0.1);
-});
 </script>
 

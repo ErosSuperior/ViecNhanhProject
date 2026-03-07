@@ -43,7 +43,7 @@ public class AdminFeaturesController : Controller
             Features = featureList
         };
 
-        return View("Admin/FeatureDefinitions", viewModel);
+        return View("~/Views/Admin/FeatureDefinitions.cshtml", viewModel);
     }
 
     [HttpGet("create")]
@@ -71,7 +71,7 @@ public class AdminFeaturesController : Controller
             IsActive = feature.IsActive ?? false
         };
 
-        return View("Admin/FeatureDefinitionEdit", viewModel);
+        return View("~/Views/Admin/FeatureDefinitionEdit.cshtml", viewModel);
     }
 
     [HttpPost("save")]
@@ -81,7 +81,7 @@ public class AdminFeaturesController : Controller
         if (!ModelState.IsValid)
         {
             TempData["ErrorMessage"] = "Dữ liệu không hợp lệ";
-            return View("Admin/FeatureDefinitionEdit", model);
+            return View("~/Views/Admin/FeatureDefinitionEdit.cshtml", model);
         }
 
         FeatureDefinition feature;

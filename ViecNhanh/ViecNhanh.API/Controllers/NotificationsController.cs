@@ -64,7 +64,7 @@ namespace ViecNhanh.API.Controllers
                 TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize)
             };
 
-            return View("Notifications/NotificationList", viewModel);
+            return View("~/Views/Notifications/NotificationList.cshtml", viewModel);
         }
 
         [HttpGet("GetLatest")]

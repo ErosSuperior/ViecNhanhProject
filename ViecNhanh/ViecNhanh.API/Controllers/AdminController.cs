@@ -6,6 +6,7 @@ using ViecNhanh.Infrastructure.Persistence;
 
 namespace ViecNhanh.API.Controllers
 {
+    [Route("admin")]
     [Authorize(Roles = "ADMIN")]
     public class AdminController : Controller
     {
@@ -16,7 +17,8 @@ namespace ViecNhanh.API.Controllers
             _context = context;
         }
 
-        [HttpGet]
+        [HttpGet("")]
+        [HttpGet("dashboard")]
         public async Task<IActionResult> Dashboard()
         {
             // Get stats
