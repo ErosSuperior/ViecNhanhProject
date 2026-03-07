@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using ViecNhanh.API.ViewModels.Profile;
+using ViecNhanh.Application.Interfaces.Services;
 using ViecNhanh.Domain.Entities;
 using ViecNhanh.Infrastructure.Persistence;
 
@@ -13,11 +14,16 @@ namespace ViecNhanh.API.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IWebHostEnvironment _environment;
+        private readonly IFileStorageService _fileStorage;
 
-        public ProfileController(AppDbContext context, IWebHostEnvironment environment)
+        public ProfileController(
+            AppDbContext context, 
+            IWebHostEnvironment environment,
+            IFileStorageService fileStorage)
         {
             _context = context;
             _environment = environment;
+            _fileStorage = fileStorage;
         }
 
         [HttpGet]
@@ -208,27 +214,50 @@ namespace ViecNhanh.API.Controllers
                 return BadRequest("File không được vượt quá 5MB");
             }
 
-            var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var uploadsPath = Path.Combine(_environment.WebRootPath, "uploads", "avatars");
-            Directory.CreateDirectory(uploadsPath);
-
-            var fileName = $"{userId}{extension}";
-            var filePath = Path.Combine(uploadsPath, fileName);
-
-            using (var stream = new FileStream(filePath, FileMode.Create))
+            try
             {
-                await avatar.CopyToAsync(stream);
-            }
+                var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                var user = await _context.Users.FindAsync(userId);
+                
+                if (user == null)
+                {
+                    return NotFound("Không tìm thấy người dùng");
+                }
 
-            var user = await _context.Users.FindAsync(userId);
-            if (user != null)
-            {
-                user.AvatarUrl = $"/uploads/avatars/{fileName}";
+                // Delete old avatar if exists
+                if (!string.IsNullOrEmpty(user.AvatarUrl))
+                {
+                    try
+                    {
+                        await _fileStorage.DeleteFileAsync(user.AvatarUrl);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Log but don't fail if deletion fails
+                        Console.WriteLine($"Failed to delete old avatar: {ex.Message}");
+                    }
+                }
+
+                // Upload new avatar using FileStorageService (Cloudinary with local fallback)
+                var fileName = $"{userId}_{DateTime.UtcNow:yyyyMMddHHmmss}{extension}";
+                string avatarUrl;
+                
+                using (var stream = avatar.OpenReadStream())
+                {
+                    avatarUrl = await _fileStorage.UploadImageAsync(stream, fileName, "avatars");
+                }
+
+                // Update user record
+                user.AvatarUrl = avatarUrl;
                 user.UpdatedAt = DateTime.UtcNow;
                 await _context.SaveChangesAsync();
-            }
 
-            return Json(new { success = true, url = user.AvatarUrl });
+                return Json(new { success = true, url = avatarUrl });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Lỗi khi upload avatar: {ex.Message}");
+            }
         }
 
         [HttpPost]
