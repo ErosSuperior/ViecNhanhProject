@@ -1,5 +1,7 @@
 @model ViecNhanh.API.ViewModels.Shared.JobCardViewModel
 
+<a href="@Url.Action("Details", "JobsMvc", new { id = Model.Id })" 
+   class="block h-full">
 <div class="flex items-start gap-4">
     <!-- Logo/Icon -->
     <div class="flex-shrink-0">
@@ -79,3 +81,4 @@
 <div class="mt-4 pt-4 border-t border-border flex items-center justify-between text-xs text-text-secondary">
     <span>@Model.TimeAgo</span>
 </div>
+</a>

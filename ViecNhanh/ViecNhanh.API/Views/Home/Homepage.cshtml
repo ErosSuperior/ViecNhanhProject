@@ -248,48 +248,6 @@
     </div>
 </section>
 
-<!-- Trust & Social Proof Section -->
-<section class="py-20 bg-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-16">
-            <h2 class="font-heading text-3xl sm:text-4xl font-bold text-primary mb-4">Được tin tưởng bởi hàng nghìn người dùng</h2>
-            <p class="text-gray-600 text-lg">Con số minh chứng cho chất lượng dịch vụ của chúng tôi</p>
-        </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-            <div class="text-center p-8 bg-gradient-to-br from-accent/5 to-accent/10 rounded-2xl border border-accent/20">
-                <div class="font-heading text-5xl font-bold text-accent mb-3">98%</div>
-                <div class="font-semibold text-lg text-primary mb-2">Tỷ lệ hài lòng</div>
-                <p class="text-gray-600 text-sm">Người lao động đánh giá tốt về chất lượng công việc</p>
-            </div>
-            <div class="text-center p-8 bg-gradient-to-br from-success/5 to-success/10 rounded-2xl border border-success/20">
-                <div class="font-heading text-5xl font-bold text-success mb-3">24h</div>
-                <div class="font-semibold text-lg text-primary mb-2">Thời gian phản hồi</div>
-                <p class="text-gray-600 text-sm">Nhà tuyển dụng phản hồi ứng tuyển trung bình trong 1 ngày</p>
-            </div>
-            <div class="text-center p-8 bg-gradient-to-br from-warning/5 to-warning/10 rounded-2xl border border-warning/20">
-                <div class="font-heading text-5xl font-bold text-warning mb-3">100%</div>
-                <div class="font-semibold text-lg text-primary mb-2">Xác minh danh tính</div>
-                <p class="text-gray-600 text-sm">Tất cả nhà tuyển dụng đều được xác minh CCCD/GPKD</p>
-            </div>
-        </div>
-        
-        <!-- CTA -->
-        <div class="text-center bg-gradient-to-r from-primary to-accent rounded-3xl p-12">
-            <h3 class="font-heading text-2xl sm:text-3xl font-bold text-white mb-4">Sẵn sàng bắt đầu?</h3>
-            <p class="text-gray-100 text-lg mb-8 max-w-2xl mx-auto">Tham gia cộng đồng hàng nghìn người tìm việc và nhà tuyển dụng ngay hôm nay</p>
-            <a asp-controller="Auth" asp-action="Register" 
-               class="inline-flex items-center space-x-2 bg-white text-accent hover:bg-gray-100 font-semibold px-8 py-4 rounded-xl cursor-pointer transition-colors duration-200 shadow-lg hover:shadow-xl">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                </svg>
-                <span>Đăng ký miễn phí ngay</span>
-            </a>
-            <p class="text-gray-200 text-sm mt-4">Hoàn toàn miễn phí - Không cần thẻ tín dụng</p>
-        </div>
-    </div>
-</section>
-
 <!-- Latest Jobs Section -->
 <section class="py-20 bg-background">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -312,7 +270,7 @@
             {
                 @foreach (var job in Model.LatestJobs)
                 {
-                    <div class="bg-white rounded-2xl p-6 hover:shadow-xl transition-shadow duration-200 border border-border cursor-pointer">
+                    <div class="bg-white rounded-2xl p-6 hover:shadow-xl transition-shadow duration-200 border border-border">
                         @await Html.PartialAsync("_JobCard", job)
                     </div>
                 }

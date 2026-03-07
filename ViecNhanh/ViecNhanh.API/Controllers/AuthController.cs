@@ -189,7 +189,18 @@ namespace ViecNhanh.API.Controllers
                 return View(model);
             }
 
-            // Create user
+            // Check if phone exists (if provided)
+            if (!string.IsNullOrWhiteSpace(model.Phone))
+            {
+                var existingPhone = await _userRepository.GetByPhoneAsync(model.Phone);
+                if (existingPhone != null)
+                {
+                    ModelState.AddModelError(nameof(model.Phone), "Số điện thoại đã được sử dụng");
+                    return View(model);
+                }
+            }
+
+            // Create user with PENDING_VERIFICATION status
             var user = new ViecNhanh.Domain.Entities.User
             {
                 DisplayName = model.DisplayName,
@@ -197,29 +208,115 @@ namespace ViecNhanh.API.Controllers
                 Phone = model.Phone,
                 PasswordHash = _passwordHasher.HashPassword(model.Password),
                 Role = model.Role,
-                Status = "ACTIVE",
+                Status = "PENDING_VERIFICATION",
                 CreatedAt = DateTime.UtcNow
             };
 
             await _userRepository.AddAsync(user);
             await _context.SaveChangesAsync(); // Save to database to get the generated ID
 
-            // Auto login
-            var claims = new List<Claim>
+            // Generate OTP
+            var otp = GenerateOtp();
+            var otpHash = HashOtp(otp);
+
+            // Determine channel (EMAIL or SMS) - prefer email
+            var channel = "EMAIL";
+            var toValue = user.Email;
+
+            // Save OTP
+            var authOtp = new AuthOtp
             {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.DisplayName ?? ""),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.Role)
+                UserId = user.Id,
+                Channel = channel,
+                Purpose = "ACCOUNT_VERIFICATION",
+                ToValue = toValue,
+                OtpHash = otpHash,
+                ExpiresAt = DateTime.UtcNow.AddMinutes(15),
+                MaxAttempts = 5,
+                Attempts = 0,
+                CreatedIp = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                CreatedAt = DateTime.UtcNow
             };
 
-            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                new ClaimsPrincipal(claimsIdentity));
+            _context.AuthOtps.Add(authOtp);
+            await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Đăng ký thành công!";
-            return RedirectToAction("Index", "Dashboard");
+            // Send OTP via email
+            try
+            {
+                await _emailService.SendOtpEmailAsync(toValue, otp);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[REGISTER] Failed to send OTP email: {ex.Message}");
+                // Continue even if email fails - user can request resend
+            }
+
+            // Redirect to OTP verification page
+            TempData["OtpId"] = authOtp.Id;
+            TempData["Email"] = user.Email;
+            TempData["Phone"] = user.Phone;
+            TempData["UserId"] = user.Id;
+            return RedirectToAction("VerifyOtp");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ResendOtp(string userId)
+        {
+            if (!ulong.TryParse(userId, out var userIdNum))
+            {
+                return Json(new { success = false, message = "Thông tin không hợp lệ" });
+            }
+
+            var user = await _userRepository.GetByIdAsync(userIdNum);
+            if (user == null)
+            {
+                return Json(new { success = false, message = "Người dùng không tồn tại" });
+            }
+
+            // Invalidate old OTPs for this user
+            var oldOtps = await _context.AuthOtps
+                .Where(o => o.UserId == userIdNum && o.Purpose == "ACCOUNT_VERIFICATION" && o.ConsumedAt == null)
+                .ToListAsync();
+
+            foreach (var oldOtp in oldOtps)
+            {
+                oldOtp.ConsumedAt = DateTime.UtcNow; // Mark as consumed to invalidate
+            }
+
+            // Generate new OTP
+            var otp = GenerateOtp();
+            var otpHash = HashOtp(otp);
+
+            // Create new OTP record
+            var authOtp = new AuthOtp
+            {
+                UserId = user.Id,
+                Channel = "EMAIL",
+                Purpose = "ACCOUNT_VERIFICATION",
+                ToValue = user.Email,
+                OtpHash = otpHash,
+                ExpiresAt = DateTime.UtcNow.AddMinutes(15),
+                MaxAttempts = 5,
+                Attempts = 0,
+                CreatedIp = HttpContext.Connection.RemoteIpAddress?.ToString(),
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.AuthOtps.Add(authOtp);
+            await _context.SaveChangesAsync();
+
+            // Send OTP via email
+            try
+            {
+                await _emailService.SendOtpEmailAsync(user.Email, otp);
+                return Json(new { success = true, message = "Mã OTP mới đã được gửi đến email của bạn", otpId = authOtp.Id });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[RESEND_OTP] Failed to send OTP email: {ex.Message}");
+                return Json(new { success = false, message = "Không thể gửi OTP. Vui lòng thử lại sau." });
+            }
         }
 
         [HttpGet]
@@ -382,6 +479,123 @@ namespace ViecNhanh.API.Controllers
 
             TempData["SuccessMessage"] = "Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại.";
             return RedirectToAction("Login");
+        }
+
+        [HttpGet]
+        public IActionResult VerifyOtp()
+        {
+            if (TempData["OtpId"] == null)
+            {
+                return RedirectToAction("Register");
+            }
+
+            var viewModel = new VerifyOtpViewModel
+            {
+                OtpId = TempData["OtpId"]?.ToString() ?? "",
+                Email = TempData["Email"]?.ToString(),
+                Phone = TempData["Phone"]?.ToString()
+            };
+
+            // Keep data for potential re-submission
+            TempData.Keep("OtpId");
+            TempData.Keep("Email");
+            TempData.Keep("Phone");
+            TempData.Keep("UserId");
+
+            return View(viewModel);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerifyOtp(VerifyOtpViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            // Get OTP record
+            if (!ulong.TryParse(model.OtpId, out var otpId))
+            {
+                ModelState.AddModelError(string.Empty, "Mã OTP không hợp lệ");
+                return View(model);
+            }
+
+            var authOtp = await _context.AuthOtps
+                .FirstOrDefaultAsync(o => o.Id == otpId && o.Purpose == "ACCOUNT_VERIFICATION");
+
+            if (authOtp == null)
+            {
+                ModelState.AddModelError(string.Empty, "Mã OTP không tồn tại");
+                return View(model);
+            }
+
+            // Check if already consumed
+            if (authOtp.ConsumedAt != null)
+            {
+                ModelState.AddModelError(string.Empty, "Mã OTP đã được sử dụng");
+                return View(model);
+            }
+
+            // Check expiration
+            if (authOtp.ExpiresAt < DateTime.UtcNow)
+            {
+                ModelState.AddModelError(string.Empty, "Mã OTP đã hết hạn. Vui lòng đăng ký lại.");
+                return View(model);
+            }
+
+            // Check max attempts
+            if (authOtp.Attempts >= authOtp.MaxAttempts)
+            {
+                ModelState.AddModelError(string.Empty, "Đã vượt quá số lần thử. Vui lòng đăng ký lại.");
+                return View(model);
+            }
+
+            // Verify OTP hash
+            var otpHash = HashOtp(model.OtpCode);
+            if (otpHash != authOtp.OtpHash)
+            {
+                authOtp.Attempts++;
+                await _context.SaveChangesAsync();
+
+                var remainingAttempts = authOtp.MaxAttempts - authOtp.Attempts;
+                ModelState.AddModelError(string.Empty, 
+                    $"Mã OTP không đúng. Còn {remainingAttempts} lần thử.");
+                return View(model);
+            }
+
+            // OTP is valid - activate user
+            var user = await _userRepository.GetByIdAsync(authOtp.UserId);
+            if (user == null)
+            {
+                ModelState.AddModelError(string.Empty, "Người dùng không tồn tại");
+                return View(model);
+            }
+
+            user.Status = "ACTIVE";
+            user.UpdatedAt = DateTime.UtcNow;
+            _context.Users.Update(user);
+
+            // Mark OTP as consumed
+            authOtp.ConsumedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            // Auto login
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.DisplayName ?? ""),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Role, user.Role)
+            };
+
+            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(claimsIdentity));
+
+            TempData["SuccessMessage"] = "Xác thực tài khoản thành công! Chào mừng bạn đến với ViecNhanh.";
+            return RedirectToAction("Index", "Dashboard");
         }
 
         [HttpGet]
