@@ -15,15 +15,18 @@ namespace ViecNhanh.API.Controllers
         private readonly AppDbContext _context;
         private readonly IWebHostEnvironment _environment;
         private readonly ISensitiveDataHasher _sensitiveDataHasher;
+        private readonly IFileStorageService _fileStorage;
 
         public VerifyIdentityController(
             AppDbContext context, 
             IWebHostEnvironment environment,
-            ISensitiveDataHasher sensitiveDataHasher)
+            ISensitiveDataHasher sensitiveDataHasher,
+            IFileStorageService fileStorage)
         {
             _context = context;
             _environment = environment;
             _sensitiveDataHasher = sensitiveDataHasher;
+            _fileStorage = fileStorage;
         }
 
         [HttpGet]
@@ -90,24 +93,28 @@ namespace ViecNhanh.API.Controllers
                 return BadRequest(new { success = false, message = "File không được vượt quá 5MB" });
             }
 
-            var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var uploadsPath = Path.Combine(_environment.WebRootPath, "uploads", "documents", userId.ToString());
-            Directory.CreateDirectory(uploadsPath);
-
-            var fileName = $"{documentType}_{DateTime.UtcNow:yyyyMMddHHmmss}{extension}";
-            var filePath = Path.Combine(uploadsPath, fileName);
-
-            using (var stream = new FileStream(filePath, FileMode.Create))
+            try
             {
-                await file.CopyToAsync(stream);
+                var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+                
+                // Upload using FileStorageService (Cloudinary with local fallback)
+                var fileName = $"{documentType}_{DateTime.UtcNow:yyyyMMddHHmmss}{extension}";
+                string fileUrl;
+                
+                using (var stream = file.OpenReadStream())
+                {
+                    fileUrl = await _fileStorage.UploadImageAsync(stream, fileName, $"documents/{userId}");
+                }
+
+                // Store in session or temp storage for step 3
+                HttpContext.Session.SetString($"doc_{documentType}", fileUrl);
+
+                return Json(new { success = true, url = fileUrl, documentType = documentType });
             }
-
-            var fileUrl = $"/uploads/documents/{userId}/{fileName}";
-
-            // Store in session or temp storage for step 3
-            HttpContext.Session.SetString($"doc_{documentType}", fileUrl);
-
-            return Json(new { success = true, url = fileUrl, documentType = documentType });
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = $"Lỗi khi upload tài liệu: {ex.Message}" });
+            }
         }
 
         [HttpPost]

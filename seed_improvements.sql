@@ -3,7 +3,7 @@
    Merged & Optimized: Plans, Features, Users, Profiles, Jobs
    ============================================================ */
 
-USE viecnhanh;
+USE db_ac62a6_vcnhanh;
 
 -- ============================================================
 -- Slidebar/Banner seed data

@@ -656,6 +656,7 @@
         // ===== Regular Map View =====
         let jobMapInstance = null;
         let jobMapMarkers = [];
+        let userLocationMarker = null;
 
         function initMapView() {
             const el = document.getElementById('jobMap');
@@ -666,16 +667,61 @@
                 return;
             }
 
-            const firstWithCoords = jobsData.find(j => j.latitude && j.longitude);
-            const defaultCenter = firstWithCoords
-                ? [firstWithCoords.latitude, firstWithCoords.longitude]
-                : [10.762622, 106.660172];
+            // Check if user location is provided in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const userLat = urlParams.get('Latitude');
+            const userLng = urlParams.get('Longitude');
 
-            jobMapInstance = L.map('jobMap').setView(defaultCenter, firstWithCoords ? 13 : 12);
+            let defaultCenter;
+            let defaultZoom;
+
+            if (userLat && userLng) {
+                // User location is provided - center on it
+                defaultCenter = [parseFloat(userLat), parseFloat(userLng)];
+                defaultZoom = 14;
+            } else {
+                // No user location - use first job or default
+                const firstWithCoords = jobsData.find(j => j.latitude && j.longitude);
+                defaultCenter = firstWithCoords
+                    ? [firstWithCoords.latitude, firstWithCoords.longitude]
+                    : [10.762622, 106.660172];
+                defaultZoom = firstWithCoords ? 13 : 12;
+            }
+
+            jobMapInstance = L.map('jobMap').setView(defaultCenter, defaultZoom);
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution: '© OpenStreetMap contributors',
                 maxZoom: 19
             }).addTo(jobMapInstance);
+
+            // Add user location marker if provided
+            if (userLat && userLng) {
+                const userIcon = L.divIcon({
+                    className: 'user-location-marker',
+                    html: `<div style="background-color: #3b82f6; width: 28px; height: 28px; border-radius: 50%; border: 4px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; position: relative;">
+                             <div style="background-color: #3b82f6; width: 12px; height: 12px; border-radius: 50%; animation: pulse 2s infinite;"></div>
+                           </div>
+                           <style>
+                             @@keyframes pulse {
+                               0%, 100% { opacity: 1; transform: scale(1); }
+                               50% { opacity: 0.5; transform: scale(1.2); }
+                             }
+                           </style>`,
+                    iconSize: [28, 28],
+                    iconAnchor: [14, 14]
+                });
+
+                userLocationMarker = L.marker([parseFloat(userLat), parseFloat(userLng)], { icon: userIcon })
+                    .addTo(jobMapInstance)
+                    .bindPopup(`
+                        <div style="text-align: center; padding: 4px;">
+                            <svg style="width: 20px; height: 20px; margin: 0 auto 4px; color: #3b82f6;" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                            </svg>
+                            <div style="font-weight: 600; color: #1e40af;">Vị trí của bạn</div>
+                        </div>
+                    `);
+            }
 
             renderJobMarkers();
         }
@@ -687,6 +733,15 @@
             jobMapMarkers = [];
 
             const points = [];
+
+            // Add user location to points if exists
+            const urlParams = new URLSearchParams(window.location.search);
+            const userLat = urlParams.get('Latitude');
+            const userLng = urlParams.get('Longitude');
+            
+            if (userLat && userLng) {
+                points.push([parseFloat(userLat), parseFloat(userLng)]);
+            }
 
             jobsData.forEach(job => {
                 if (!job.latitude || !job.longitude) return;
@@ -707,6 +762,9 @@
             if (points.length > 0) {
                 const bounds = L.latLngBounds(points);
                 jobMapInstance.fitBounds(bounds.pad(0.12));
+            } else if (userLat && userLng) {
+                // If no jobs but user location exists, just center on user
+                jobMapInstance.setView([parseFloat(userLat), parseFloat(userLng)], 14);
             }
         }
 

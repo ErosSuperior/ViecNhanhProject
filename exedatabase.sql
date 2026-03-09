@@ -87,7 +87,7 @@ CREATE TABLE users (
   KEY idx_users_deleted (deleted_at),
 
   CONSTRAINT ck_users_role CHECK (role IN ('JOB_SEEKER','EMPLOYER','STAFF','ADMIN')),
-  CONSTRAINT ck_users_status CHECK (status IN ('ACTIVE','SUSPENDED','DELETED'))
+  CONSTRAINT ck_users_status CHECK (status IN ('ACTIVE','PENDING_VERIFICATION','SUSPENDED','DELETED'))
 ) ENGINE=InnoDB;
 
 CREATE TABLE user_handles (

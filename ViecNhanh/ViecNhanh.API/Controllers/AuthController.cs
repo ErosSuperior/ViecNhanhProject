@@ -81,6 +81,51 @@ namespace ViecNhanh.API.Controllers
                 return View(model);
             }
 
+            // Check account status
+            if (user.Status == "PENDING_VERIFICATION")
+            {
+                Console.WriteLine("[LOGIN] Account not verified, redirecting to verification");
+                
+                // Get the latest OTP for this user
+                var latestOtp = await _context.AuthOtps
+                    .Where(o => o.UserId == user.Id && o.Purpose == "VERIFY_EMAIL" && o.ConsumedAt == null)
+                    .OrderByDescending(o => o.CreatedAt)
+                    .FirstOrDefaultAsync();
+
+                if (latestOtp != null && latestOtp.ExpiresAt > DateTime.UtcNow)
+                {
+                    // Redirect to existing OTP verification
+                    TempData["OtpId"] = latestOtp.Id.ToString();
+                    TempData["Email"] = user.Email;
+                    TempData["Phone"] = user.Phone;
+                    TempData["UserId"] = user.Id.ToString();
+                    TempData["InfoMessage"] = "Tài khoản chưa được xác minh. Vui lòng nhập mã OTP đã gửi đến email của bạn.";
+                    return RedirectToAction("VerifyOtp");
+                }
+                else
+                {
+                    // OTP expired or doesn't exist, redirect to resend
+                    TempData["ErrorMessage"] = "Tài khoản chưa được xác minh. Vui lòng yêu cầu gửi lại mã OTP.";
+                    TempData["Email"] = user.Email;
+                    TempData["UserId"] = user.Id.ToString();
+                    return RedirectToAction("VerifyOtp");
+                }
+            }
+
+            if (user.Status == "SUSPENDED")
+            {
+                Console.WriteLine("[LOGIN] Account suspended");
+                ModelState.AddModelError(string.Empty, "Tài khoản của bạn đã bị tạm khóa. Vui lòng liên hệ hỗ trợ.");
+                return View(model);
+            }
+
+            if (user.Status == "BANNED")
+            {
+                Console.WriteLine("[LOGIN] Account banned");
+                ModelState.AddModelError(string.Empty, "Tài khoản của bạn đã bị cấm. Vui lòng liên hệ hỗ trợ.");
+                return View(model);
+            }
+
             // Get current IP address
             var currentIp = HttpContext.Connection.RemoteIpAddress?.ToString();
             
@@ -228,7 +273,7 @@ namespace ViecNhanh.API.Controllers
             {
                 UserId = user.Id,
                 Channel = channel,
-                Purpose = "ACCOUNT_VERIFICATION",
+                Purpose = "VERIFY_EMAIL",
                 ToValue = toValue,
                 OtpHash = otpHash,
                 ExpiresAt = DateTime.UtcNow.AddMinutes(15),
@@ -253,10 +298,10 @@ namespace ViecNhanh.API.Controllers
             }
 
             // Redirect to OTP verification page
-            TempData["OtpId"] = authOtp.Id;
+            TempData["OtpId"] = authOtp.Id.ToString();
             TempData["Email"] = user.Email;
             TempData["Phone"] = user.Phone;
-            TempData["UserId"] = user.Id;
+            TempData["UserId"] = user.Id.ToString();
             return RedirectToAction("VerifyOtp");
         }
 
@@ -276,7 +321,7 @@ namespace ViecNhanh.API.Controllers
 
             // Invalidate old OTPs for this user
             var oldOtps = await _context.AuthOtps
-                .Where(o => o.UserId == userIdNum && o.Purpose == "ACCOUNT_VERIFICATION" && o.ConsumedAt == null)
+                .Where(o => o.UserId == userIdNum && o.Purpose == "VERIFY_EMAIL" && o.ConsumedAt == null)
                 .ToListAsync();
 
             foreach (var oldOtp in oldOtps)
@@ -293,7 +338,7 @@ namespace ViecNhanh.API.Controllers
             {
                 UserId = user.Id,
                 Channel = "EMAIL",
-                Purpose = "ACCOUNT_VERIFICATION",
+                Purpose = "VERIFY_EMAIL",
                 ToValue = user.Email,
                 OtpHash = otpHash,
                 ExpiresAt = DateTime.UtcNow.AddMinutes(15),
@@ -367,7 +412,7 @@ namespace ViecNhanh.API.Controllers
             {
                 UserId = user.Id,
                 Channel = channel,
-                Purpose = "PASSWORD_RESET",
+                Purpose = "RESET_PASSWORD",
                 ToValue = toValue,
                 OtpHash = otpHash,
                 ExpiresAt = DateTime.UtcNow.AddMinutes(15),
@@ -391,7 +436,7 @@ namespace ViecNhanh.API.Controllers
             }
 
             TempData["OtpSent"] = true;
-            TempData["OtpId"] = authOtp.Id;
+            TempData["OtpId"] = authOtp.Id.ToString();
             TempData["EmailOrPhone"] = model.EmailOrPhone;
             return RedirectToAction("ResetPassword");
         }
@@ -431,7 +476,7 @@ namespace ViecNhanh.API.Controllers
             }
 
             var authOtp = await _context.AuthOtps
-                .FirstOrDefaultAsync(o => o.Id == otpId && o.Purpose == "PASSWORD_RESET");
+                .FirstOrDefaultAsync(o => o.Id == otpId && o.Purpose == "RESET_PASSWORD");
 
             if (authOtp == null || authOtp.ConsumedAt != null || authOtp.ExpiresAt < DateTime.UtcNow)
             {
@@ -522,7 +567,7 @@ namespace ViecNhanh.API.Controllers
             }
 
             var authOtp = await _context.AuthOtps
-                .FirstOrDefaultAsync(o => o.Id == otpId && o.Purpose == "ACCOUNT_VERIFICATION");
+                .FirstOrDefaultAsync(o => o.Id == otpId && o.Purpose == "VERIFY_EMAIL");
 
             if (authOtp == null)
             {
@@ -596,12 +641,29 @@ namespace ViecNhanh.API.Controllers
             };
 
             var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var authProperties = new AuthenticationProperties
+            {
+                IsPersistent = true, // Keep user logged in
+                ExpiresUtc = DateTimeOffset.UtcNow.AddDays(30)
+            };
+
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
-                new ClaimsPrincipal(claimsIdentity));
+                new ClaimsPrincipal(claimsIdentity),
+                authProperties);
 
             TempData["SuccessMessage"] = "Xác thực tài khoản thành công! Chào mừng bạn đến với ViecNhanh.";
-            return RedirectToAction("Index", "Dashboard");
+
+            // Redirect based on role
+            var redirectAction = user.Role switch
+            {
+                "EMPLOYER" => RedirectToAction("Dashboard", "Employer"),
+                "STAFF" => RedirectToAction("Dashboard", "Staff"),
+                "ADMIN" => RedirectToAction("Dashboard", "Admin"),
+                _ => RedirectToAction("Index", "Dashboard")
+            };
+
+            return redirectAction;
         }
 
         [HttpGet]
@@ -628,6 +690,262 @@ namespace ViecNhanh.API.Controllers
             var bytes = Encoding.UTF8.GetBytes(otp);
             var hash = sha256.ComputeHash(bytes);
             return Convert.ToBase64String(hash);
+        }
+
+        // External Login (Google, Facebook)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ExternalLogin(string provider, string? returnUrl = null)
+        {
+            // Request a redirect to the external login provider
+            var redirectUrl = Url.Action(nameof(ExternalLoginCallback), "Auth", new { returnUrl });
+            var properties = new AuthenticationProperties
+            {
+                RedirectUri = redirectUrl,
+                Items = { { "scheme", provider } }
+            };
+            return Challenge(properties, provider);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExternalLoginCallback(string? returnUrl = null, string? remoteError = null)
+        {
+            returnUrl ??= Url.Content("~/");
+
+            if (remoteError != null)
+            {
+                TempData["ErrorMessage"] = $"Lỗi từ nhà cung cấp: {remoteError}";
+                return RedirectToAction(nameof(Login), new { returnUrl });
+            }
+
+            // Get the information about the user from the external login provider
+            var info = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            if (info?.Principal == null)
+            {
+                TempData["ErrorMessage"] = "Không thể lấy thông tin từ nhà cung cấp đăng nhập.";
+                return RedirectToAction(nameof(Login), new { returnUrl });
+            }
+
+            // Extract user information from claims
+            var externalClaims = info.Principal.Claims.ToList();
+            var email = externalClaims.FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value;
+            var name = externalClaims.FirstOrDefault(c => c.Type == ClaimTypes.Name)?.Value;
+            var nameIdentifier = externalClaims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+            var provider = info.Properties?.Items["scheme"] ?? "Unknown";
+
+            Console.WriteLine($"[EXTERNAL_LOGIN] Provider: {provider}, Email: {email}, Name: {name}");
+
+            if (string.IsNullOrEmpty(email))
+            {
+                TempData["ErrorMessage"] = "Không thể lấy email từ nhà cung cấp đăng nhập.";
+                return RedirectToAction(nameof(Login), new { returnUrl });
+            }
+
+            // Check if user already exists
+            var user = await _userRepository.GetByEmailAsync(email);
+
+            if (user == null)
+            {
+                // New user - redirect to complete profile form
+                Console.WriteLine($"[EXTERNAL_LOGIN] New user detected, redirecting to CompleteProfile");
+                
+                // Store external login info in TempData
+                TempData["ExternalEmail"] = email;
+                TempData["ExternalName"] = name ?? email.Split('@')[0];
+                TempData["ExternalProvider"] = provider;
+                TempData["ExternalUserId"] = nameIdentifier;
+                TempData["ReturnUrl"] = returnUrl;
+                
+                return RedirectToAction(nameof(CompleteProfile));
+            }
+
+            // Existing user - update last login info and sign in
+            user.LastLoginAt = DateTime.UtcNow;
+            user.LastLoginIp = HttpContext.Connection.RemoteIpAddress?.ToString();
+            
+            // If email wasn't verified before, mark it as verified now
+            if (!user.EmailVerified)
+            {
+                user.EmailVerified = true;
+                user.Status = "ACTIVE";
+            }
+
+            _userRepository.Update(user);
+            await _userRepository.SaveChangesAsync();
+            Console.WriteLine($"[EXTERNAL_LOGIN] Updated existing user: {user.Id}");
+
+            // Sign in the user with cookie authentication
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.DisplayName ?? ""),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Role, user.Role),
+                new Claim("ExternalProvider", provider)
+            };
+
+            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var authProperties = new AuthenticationProperties
+            {
+                IsPersistent = true,
+                ExpiresUtc = DateTimeOffset.UtcNow.AddDays(30)
+            };
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(claimsIdentity),
+                authProperties);
+
+            Console.WriteLine($"[EXTERNAL_LOGIN] User signed in successfully: {user.Id}");
+
+            // Redirect based on role or return URL
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
+            var redirectAction = user.Role switch
+            {
+                "EMPLOYER" => RedirectToAction("Dashboard", "Employer"),
+                "STAFF" => RedirectToAction("Dashboard", "Staff"),
+                "ADMIN" => RedirectToAction("Dashboard", "Admin"),
+                _ => RedirectToAction("Index", "Dashboard")
+            };
+
+            return redirectAction;
+        }
+
+        // Complete Profile for External Login Users
+        [HttpGet]
+        public IActionResult CompleteProfile()
+        {
+            // Check if external login info exists in TempData
+            var email = TempData.Peek("ExternalEmail")?.ToString();
+            var name = TempData.Peek("ExternalName")?.ToString();
+            var provider = TempData.Peek("ExternalProvider")?.ToString();
+            var returnUrl = TempData.Peek("ReturnUrl")?.ToString();
+
+            if (string.IsNullOrEmpty(email))
+            {
+                TempData["ErrorMessage"] = "Phiên đăng nhập đã hết hạn. Vui lòng thử lại.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var model = new CompleteProfileViewModel
+            {
+                Email = email,
+                DisplayName = name ?? "",
+                Provider = provider ?? "",
+                ReturnUrl = returnUrl
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CompleteProfile(CompleteProfileViewModel model)
+        {
+            Console.WriteLine($"[COMPLETE_PROFILE] Starting profile completion for: {model.Email}");
+
+            if (!ModelState.IsValid)
+            {
+                Console.WriteLine("[COMPLETE_PROFILE] ModelState is invalid");
+                return View(model);
+            }
+
+            // Retrieve external login info from TempData
+            var email = TempData["ExternalEmail"]?.ToString();
+            var provider = TempData["ExternalProvider"]?.ToString();
+            var externalUserId = TempData["ExternalUserId"]?.ToString();
+            var returnUrl = TempData["ReturnUrl"]?.ToString();
+
+            if (string.IsNullOrEmpty(email) || email != model.Email)
+            {
+                ModelState.AddModelError(string.Empty, "Phiên đăng nhập đã hết hạn. Vui lòng thử lại.");
+                return View(model);
+            }
+
+            // Check if user already exists (security check)
+            var existingUser = await _userRepository.GetByEmailAsync(email);
+            if (existingUser != null)
+            {
+                TempData["ErrorMessage"] = "Email này đã được sử dụng.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            // Check if phone is already in use
+            if (!string.IsNullOrEmpty(model.Phone))
+            {
+                var phoneExists = await _userRepository.GetByPhoneAsync(model.Phone);
+                if (phoneExists != null)
+                {
+                    ModelState.AddModelError(nameof(model.Phone), "Số điện thoại này đã được sử dụng.");
+                    return View(model);
+                }
+            }
+
+            // Create new user with complete profile
+            var user = new User
+            {
+                Email = email,
+                DisplayName = model.DisplayName,
+                Phone = model.Phone,
+                Role = model.Role,
+                Status = "ACTIVE", // External logins are pre-verified
+                EmailVerified = true, // Email is verified by provider
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+                PasswordHash = "", // No password for external login
+                LastLoginAt = DateTime.UtcNow,
+                LastLoginIp = HttpContext.Connection.RemoteIpAddress?.ToString()
+            };
+
+            await _userRepository.AddAsync(user);
+            await _userRepository.SaveChangesAsync();
+            Console.WriteLine($"[COMPLETE_PROFILE] Created new user: {user.Id}");
+
+            // Sign in the user with cookie authentication
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.DisplayName ?? ""),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Role, user.Role),
+                new Claim("ExternalProvider", provider ?? "Unknown")
+            };
+
+            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var authProperties = new AuthenticationProperties
+            {
+                IsPersistent = true,
+                ExpiresUtc = DateTimeOffset.UtcNow.AddDays(30)
+            };
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(claimsIdentity),
+                authProperties);
+
+            Console.WriteLine($"[COMPLETE_PROFILE] User signed in successfully: {user.Id}");
+
+            TempData["SuccessMessage"] = $"Chào mừng bạn đến với ViecNhanh! Tài khoản của bạn đã được tạo thành công.";
+
+            // Redirect based on role or return URL
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+
+            var redirectAction = user.Role switch
+            {
+                "EMPLOYER" => RedirectToAction("Dashboard", "Employer"),
+                "STAFF" => RedirectToAction("Dashboard", "Staff"),
+                "ADMIN" => RedirectToAction("Dashboard", "Admin"),
+                _ => RedirectToAction("Index", "Dashboard")
+            };
+
+            return redirectAction;
         }
     }
 }
