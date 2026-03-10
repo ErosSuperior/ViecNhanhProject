@@ -784,7 +784,7 @@ namespace ViecNhanh.API.Controllers
                     Message = $"Thanh toán thất bại: {ex.Message}"
                 });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return View("~/Views/Employer/PaymentResult.cshtml", new PaymentResultViewModel
                 {

@@ -130,7 +130,7 @@ public class AdminCouponsController : Controller
             if (coupon == null)
                 return NotFound();
 
-            coupon.DiscountType = model.DiscountType;
+            coupon.DiscountType = model.DiscountType ?? string.Empty;
             coupon.DiscountValue = model.DiscountValue;
             coupon.MaxRedemptions = model.MaxRedemptions;
             coupon.ValidFrom = model.ValidFrom;
