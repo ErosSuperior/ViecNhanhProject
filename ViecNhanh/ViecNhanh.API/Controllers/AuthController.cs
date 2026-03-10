@@ -630,31 +630,13 @@ namespace ViecNhanh.API.Controllers
             // Mark OTP as consumed
             authOtp.ConsumedAt = DateTime.UtcNow;
 
-            // Assign free subscription plan to new employers
+            await _context.SaveChangesAsync();
+
+            // Assign free subscription for EMPLOYER role
             if (user.Role == "EMPLOYER")
             {
-                var freePlan = await _context.Plans
-                    .FirstOrDefaultAsync(p => p.Code == "EMPLOYER_FREE" && p.IsActive == true);
-
-                if (freePlan != null)
-                {
-                    var subscription = new Subscription
-                    {
-                        UserId = user.Id,
-                        PlanId = freePlan.Id,
-                        Status = "ACTIVE",
-                        StartAt = DateTime.UtcNow,
-                        EndAt = DateTime.UtcNow.AddYears(10), // Long duration for free plan
-                        AutoRenew = false,
-                        CreatedAt = DateTime.UtcNow,
-                        UpdatedAt = DateTime.UtcNow
-                    };
-
-                    _context.Subscriptions.Add(subscription);
-                }
+                await AssignFreeSubscriptionAsync(user.Id);
             }
-
-            await _context.SaveChangesAsync();
 
             // Auto login
             var claims = new List<Claim>
@@ -930,30 +912,11 @@ namespace ViecNhanh.API.Controllers
             await _userRepository.SaveChangesAsync();
             Console.WriteLine($"[COMPLETE_PROFILE] Created new user: {user.Id}");
 
-            // Assign free subscription plan to new employers
+            // Assign free subscription for EMPLOYER role
             if (user.Role == "EMPLOYER")
             {
-                var freePlan = await _context.Plans
-                    .FirstOrDefaultAsync(p => p.Code == "EMPLOYER_FREE" && p.IsActive == true);
-
-                if (freePlan != null)
-                {
-                    var subscription = new Subscription
-                    {
-                        UserId = user.Id,
-                        PlanId = freePlan.Id,
-                        Status = "ACTIVE",
-                        StartAt = DateTime.UtcNow,
-                        EndAt = DateTime.UtcNow.AddYears(10), // Long duration for free plan
-                        AutoRenew = false,
-                        CreatedAt = DateTime.UtcNow,
-                        UpdatedAt = DateTime.UtcNow
-                    };
-
-                    _context.Subscriptions.Add(subscription);
-                    await _context.SaveChangesAsync();
-                    Console.WriteLine($"[COMPLETE_PROFILE] Assigned FREE subscription to employer: {user.Id}");
-                }
+                await AssignFreeSubscriptionAsync(user.Id);
+                Console.WriteLine($"[COMPLETE_PROFILE] Assigned free subscription to employer: {user.Id}");
             }
 
             // Sign in the user with cookie authentication
@@ -997,6 +960,96 @@ namespace ViecNhanh.API.Controllers
             };
 
             return redirectAction;
+        }
+
+        /// <summary>
+        /// Assigns the free subscription plan to a newly registered employer.
+        /// This method finds the free plan (PriceVnd = 0) for EMPLOYER role and creates
+        /// a subscription with usage tracking, similar to VnPayReturn in SubscriptionController.
+        /// </summary>
+        private async Task AssignFreeSubscriptionAsync(ulong userId)
+        {
+            try
+            {
+                // Find the free plan for EMPLOYER (PriceVnd = 0)
+                var freePlan = await _context.Plans
+                    .FirstOrDefaultAsync(p => p.TargetRole == "EMPLOYER" 
+                                            && p.IsActive == true 
+                                            && p.PriceVnd == 0);
+
+                if (freePlan == null)
+                {
+                    Console.WriteLine($"[ASSIGN_FREE_SUB] No free plan found for EMPLOYER role");
+                    return;
+                }
+
+                var now = DateTime.UtcNow;
+
+                // Calculate subscription period based on plan
+                var startAt = now;
+                var endAt = freePlan.BillingPeriod.ToUpperInvariant() switch
+                {
+                    "DAY" => startAt.AddDays(freePlan.PeriodCount),
+                    "WEEK" => startAt.AddDays(freePlan.PeriodCount * 7),
+                    "MONTH" => startAt.AddMonths((int)freePlan.PeriodCount),
+                    "YEAR" => startAt.AddYears((int)freePlan.PeriodCount),
+                    _ => startAt.AddMonths((int)freePlan.PeriodCount) // Default to months
+                };
+
+                // Create new Subscription
+                var newSubscription = new Subscription
+                {
+                    UserId = userId,
+                    PlanId = freePlan.Id,
+                    Status = "ACTIVE",
+                    StartAt = startAt,
+                    EndAt = endAt,
+                    AutoRenew = false,
+                    CreatedAt = now,
+                    UpdatedAt = now
+                };
+
+                _context.Subscriptions.Add(newSubscription);
+                await _context.SaveChangesAsync(); // Save to get the new subscription ID
+
+                // Initialize subscription usages for the new subscription (with 0 usage)
+                var periodStart = DateOnly.FromDateTime(new DateTime(now.Year, now.Month, 1));
+                var periodEnd = periodStart.AddMonths(1).AddDays(-1);
+
+                // Get plan features that have usage limits
+                var planFeatures = await _context.PlanFeatures
+                    .Where(pf => pf.PlanId == freePlan.Id && pf.ValueType != null)
+                    .ToListAsync();
+
+                var usageKeys = new[] { "POST_JOBS_PER_MONTH", "FLASH_JOBS_PER_MONTH", "FEATURED_BADGE", "APPLICATIONS", "MAX_ACTIVE_JOBS", "BOOST_COUNT_PER_MONTH" };
+
+                foreach (var key in usageKeys)
+                {
+                    var feature = planFeatures.FirstOrDefault(pf => pf.FeatureKey == key);
+                    if (feature != null)
+                    {
+                        var usage = new SubscriptionUsage
+                        {
+                            SubscriptionId = newSubscription.Id,
+                            PeriodStart = periodStart,
+                            PeriodEnd = periodEnd,
+                            UsageKey = key,
+                            UsedCount = 0,
+                            CreatedAt = now,
+                            UpdatedAt = now
+                        };
+                        _context.SubscriptionUsages.Add(usage);
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+                Console.WriteLine($"[ASSIGN_FREE_SUB] Successfully assigned free plan '{freePlan.Name}' to user {userId}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[ASSIGN_FREE_SUB] Error assigning free subscription: {ex.Message}");
+                // Don't throw - subscription assignment failure shouldn't prevent registration
+            }
         }
     }
 }

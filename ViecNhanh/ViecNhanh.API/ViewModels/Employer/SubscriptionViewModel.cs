@@ -134,6 +134,22 @@ namespace ViecNhanh.API.ViewModels.Employer
         public string PaymentMethod { get; set; } = "VNPAY";
     }
 
+    // Bank Transfer QR code page view model
+    public class BankTransferViewModel
+    {
+        public string OrderCode { get; set; } = string.Empty;
+        public string PlanName { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string AmountDisplay => Amount.ToString("N0") + " VND";
+        public string QrCodeUrl { get; set; } = string.Empty;
+        public string TransferContent { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
+        public DateTime ExpiresAt { get; set; }
+        public string BankName { get; set; } = "TPBank";
+        public string AccountNumber { get; set; } = string.Empty;
+        public string AccountName { get; set; } = "VIEC NHANH";
+    }
+
     // New: single usage entry for display in the employer page
     public class UsageItemViewModel
     {
