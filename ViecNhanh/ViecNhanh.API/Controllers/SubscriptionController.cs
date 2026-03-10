@@ -16,6 +16,7 @@ using VNPAY.Models.Exceptions;
 namespace ViecNhanh.API.Controllers
 {
     [Authorize(Roles = "EMPLOYER")]
+    [Route("[controller]")]
     public class SubscriptionController : Controller
     {
         private readonly AppDbContext _context;
@@ -29,6 +30,8 @@ namespace ViecNhanh.API.Controllers
         }
 
         [HttpGet]
+        [HttpGet("Index")]
+        [Route("")]
         public async Task<IActionResult> Index()
         {
             var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -544,7 +547,7 @@ namespace ViecNhanh.API.Controllers
             }
 
             // Generate order code
-            var orderCode = $"ORD{DateTime.UtcNow:yyyyMMddHHmmss}{userId}";
+            var orderCode = $"ORD{DateTime.UtcNow:yyyyMMddHHmmss}uid{userId}";
 
             // Create billing order
             var order = new BillingOrder
@@ -578,9 +581,34 @@ namespace ViecNhanh.API.Controllers
                     var paymentUrlInfor = _vnpayClient.CreatePaymentUrl(vnpayrequest);
                     var paymentUrl = paymentUrlInfor.Url;
                     return Redirect(paymentUrl);
-                    break;
-                default:
 
+                case "BANK_TRANSFER":
+                    // Build QR code URL from Sepay configuration
+                    var sepayConfig = HttpContext.RequestServices.GetRequiredService<IConfiguration>().GetSection("Sepay");
+                    var baseQrUrl = sepayConfig["MyAccountImgUrl"] ?? "";
+                    var amountParam = sepayConfig["AmmountTransactTemp"] ?? "amount=";
+                    var infoParam = sepayConfig["InfoTransactTemp"] ?? "&addInfo=";
+                    
+                    // Build the full QR URL: baseUrl + amount={finalAmount} + &addInfo={orderCode}
+                    var qrCodeUrl = $"{baseQrUrl}{amountParam}{(int)finalAmount}{infoParam}{orderCode}";
+                    
+                    var bankTransferViewModel = new BankTransferViewModel
+                    {
+                        OrderCode = orderCode,
+                        PlanName = plan.Name,
+                        Amount = finalAmount,
+                        QrCodeUrl = qrCodeUrl,
+                        TransferContent = orderCode,
+                        CreatedAt = DateTime.UtcNow,
+                        ExpiresAt = DateTime.UtcNow.AddHours(24), // Order expires in 24 hours
+                        BankName = "TPBank",
+                        AccountNumber = "00000104256",
+                        AccountName = "Viec Nhanh"
+                    };
+                    
+                    return View("~/Views/Employer/BankTransfer.cshtml", bankTransferViewModel);
+
+                default:
                     break;
             }
 
@@ -670,8 +698,8 @@ namespace ViecNhanh.API.Controllers
 
                 if (currentSubscription != null)
                 {
-                    // Mark old subscription as cancelled
-                    currentSubscription.Status = "CANCELLED";
+                    // Mark old subscription as expired (replaced by new subscription)
+                    currentSubscription.Status = "EXPIRED";  // Changed from "CANCELLED" to match DB constraint
                     currentSubscription.CancelledAt = now;
                     currentSubscription.UpdatedAt = now;
 
@@ -799,7 +827,118 @@ namespace ViecNhanh.API.Controllers
             return View("~/Views/Employer/PaymentResult.cshtml", new { Success = false, Message = "Thanh toán thất bại" });
         }
 
-        // ... rest of controller unchanged
+        /// <summary>
+        /// API endpoint to check bank transfer payment status.
+        /// Called by the BankTransfer page to poll for payment confirmation.
+        /// </summary>
+        [HttpGet("CheckPaymentStatus/{orderCode}")]
+        public async Task<IActionResult> CheckPaymentStatus(string orderCode)
+        {
+            if (string.IsNullOrEmpty(orderCode))
+            {
+                return Json(new { success = false, status = "INVALID", message = "Invalid order code" });
+            }
+
+            var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            var order = await _context.BillingOrders
+                .Include(o => o.Plan)
+                .Include(o => o.BillingPayments)
+                .FirstOrDefaultAsync(o => o.OrderCode == orderCode && o.UserId == userId);
+
+            if (order == null)
+            {
+                return Json(new { success = false, status = "NOT_FOUND", message = "Order not found" });
+            }
+
+            // Check if order is expired (24 hours)
+            if (order.Status == "PENDING" && order.CreatedAt.AddHours(24) < DateTime.UtcNow)
+            {
+                // Mark as expired
+                order.Status = "EXPIRED";
+                order.UpdatedAt = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+            }
+
+            // Get transaction ID from BillingPayment if exists
+            var payment = order.BillingPayments.FirstOrDefault(p => p.Status == "SUCCEEDED");
+            var transactionId = payment?.ProviderTxnId;
+            var paidAt = payment?.PaidAt;
+
+            return Json(new
+            {
+                success = order.Status == "PAID",
+                status = order.Status,
+                orderCode = order.OrderCode,
+                planName = order.Plan?.Name,
+                amount = order.FinalAmountVnd,
+                transactionId = transactionId,
+                paidAt = paidAt?.ToString("o"),
+                message = order.Status switch
+                {
+                    "PAID" => "Thanh toan thanh cong!",
+                    "PENDING" => "Dang cho thanh toan...",
+                    "EXPIRED" => "Don hang da het han",
+                    "FAILED" => "Thanh toan that bai",
+                    _ => "Trang thai khong xac dinh"
+                }
+            });
+        }
+
+        /// <summary>
+        /// Bank Transfer Success Result Page - displays payment success after bank transfer confirmation
+        /// </summary>
+        [HttpGet("BankTransferResult/{orderCode}")]
+        public async Task<IActionResult> BankTransferResult(string orderCode)
+        {
+            if (string.IsNullOrEmpty(orderCode))
+            {
+                return RedirectToAction("Index");
+            }
+
+            var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            var order = await _context.BillingOrders
+                .Include(o => o.Plan)
+                .Include(o => o.BillingPayments)
+                .FirstOrDefaultAsync(o => o.OrderCode == orderCode && o.UserId == userId);
+
+            if (order == null)
+            {
+                return View("~/Views/Employer/PaymentResult.cshtml", new PaymentResultViewModel
+                {
+                    Success = false,
+                    Message = "Khong tim thay don hang"
+                });
+            }
+
+            var payment = order.BillingPayments.FirstOrDefault(p => p.Status == "SUCCEEDED");
+
+            if (order.Status == "PAID")
+            {
+                return View("~/Views/Employer/PaymentResult.cshtml", new PaymentResultViewModel
+                {
+                    Success = true,
+                    Message = "Thanh toan thanh cong!",
+                    OrderCode = order.OrderCode,
+                    PlanName = order.Plan?.Name,
+                    Amount = order.FinalAmountVnd,
+                    TransactionId = payment?.ProviderTxnId,
+                    PaidAt = payment?.PaidAt ?? DateTime.UtcNow
+                });
+            }
+            else
+            {
+                return View("~/Views/Employer/PaymentResult.cshtml", new PaymentResultViewModel
+                {
+                    Success = false,
+                    Message = order.Status == "EXPIRED" 
+                        ? "Don hang da het han" 
+                        : "Thanh toan chua hoan tat",
+                    OrderCode = order.OrderCode
+                });
+            }
+        }
     }
 
     public class ApplyCouponRequest

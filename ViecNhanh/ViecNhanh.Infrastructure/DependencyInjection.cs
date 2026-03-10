@@ -60,6 +60,12 @@ namespace ViecNhanh.Infrastructure
             services.AddScoped<IPushNotificationService, PushNotificationService>();
             services.AddScoped<IGeocodingService, GeocodingService>();
 
+            // Sepay Service for bank transfer verification
+            services.AddHttpClient<ISepayService, SepayService>();
+            
+            // Background Service for automatic bank transfer verification
+            services.AddHostedService<BankTransferVerificationService>();
+
             // Hangfire Server
             services.AddHangfireServer(options =>
             {
