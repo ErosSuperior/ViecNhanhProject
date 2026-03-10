@@ -629,6 +629,31 @@ namespace ViecNhanh.API.Controllers
 
             // Mark OTP as consumed
             authOtp.ConsumedAt = DateTime.UtcNow;
+
+            // Assign free subscription plan to new employers
+            if (user.Role == "EMPLOYER")
+            {
+                var freePlan = await _context.Plans
+                    .FirstOrDefaultAsync(p => p.Code == "EMPLOYER_FREE" && p.IsActive == true);
+
+                if (freePlan != null)
+                {
+                    var subscription = new Subscription
+                    {
+                        UserId = user.Id,
+                        PlanId = freePlan.Id,
+                        Status = "ACTIVE",
+                        StartAt = DateTime.UtcNow,
+                        EndAt = DateTime.UtcNow.AddYears(10), // Long duration for free plan
+                        AutoRenew = false,
+                        CreatedAt = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow
+                    };
+
+                    _context.Subscriptions.Add(subscription);
+                }
+            }
+
             await _context.SaveChangesAsync();
 
             // Auto login
@@ -904,6 +929,32 @@ namespace ViecNhanh.API.Controllers
             await _userRepository.AddAsync(user);
             await _userRepository.SaveChangesAsync();
             Console.WriteLine($"[COMPLETE_PROFILE] Created new user: {user.Id}");
+
+            // Assign free subscription plan to new employers
+            if (user.Role == "EMPLOYER")
+            {
+                var freePlan = await _context.Plans
+                    .FirstOrDefaultAsync(p => p.Code == "EMPLOYER_FREE" && p.IsActive == true);
+
+                if (freePlan != null)
+                {
+                    var subscription = new Subscription
+                    {
+                        UserId = user.Id,
+                        PlanId = freePlan.Id,
+                        Status = "ACTIVE",
+                        StartAt = DateTime.UtcNow,
+                        EndAt = DateTime.UtcNow.AddYears(10), // Long duration for free plan
+                        AutoRenew = false,
+                        CreatedAt = DateTime.UtcNow,
+                        UpdatedAt = DateTime.UtcNow
+                    };
+
+                    _context.Subscriptions.Add(subscription);
+                    await _context.SaveChangesAsync();
+                    Console.WriteLine($"[COMPLETE_PROFILE] Assigned FREE subscription to employer: {user.Id}");
+                }
+            }
 
             // Sign in the user with cookie authentication
             var claims = new List<Claim>
