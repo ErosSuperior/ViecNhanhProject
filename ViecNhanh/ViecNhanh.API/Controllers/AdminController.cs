@@ -30,7 +30,7 @@ namespace ViecNhanh.API.Controllers
                 TotalEmployers = await _context.Users.CountAsync(u => u.Role == "EMPLOYER"),
                 TotalJobSeekers = await _context.Users.CountAsync(u => u.Role == "JOB_SEEKER"),
                 TotalRevenue = await _context.BillingOrders
-                    .Where(bo => bo.Status == "COMPLETED")
+                    .Where(bo => bo.Status == "PAID")
                     .SumAsync(bo => (decimal?)bo.FinalAmountVnd) ?? 0
             };
 
@@ -53,7 +53,7 @@ namespace ViecNhanh.API.Controllers
 
             // Revenue trend (last 6 months)
             var revenueTrendData = await _context.BillingOrders
-                .Where(bo => bo.Status == "COMPLETED" && bo.CreatedAt >= sixMonthsAgo)
+                .Where(bo => bo.Status == "PAID" && bo.CreatedAt >= sixMonthsAgo)
                 .GroupBy(bo => new { Year = bo.CreatedAt.Year, Month = bo.CreatedAt.Month })
                 .Select(g => new { g.Key.Year, g.Key.Month, Total = g.Sum(bo => (decimal?)bo.FinalAmountVnd) ?? 0 })
                 .ToListAsync();
