@@ -72,9 +72,28 @@ namespace ViecNhanh.Infrastructure.Repositories
                 query = query.Where(j => j.EmployerVerified);
             }
 
-            query = query.Include(j => j.Employer)
-                        .Include(j => j.Category)
-                        .OrderByDescending(j => j.CreatedAt);
+            // Apply radius bounding box when location provided
+            if (latitude != 0 || longitude != 0)
+            {
+                var radius = radiusKm > 0 ? radiusKm : 10.0;
+                var degreeRadius = radius / 111.0; // Approx 1 degree ~= 111 km
+
+                // Note: Job.Location is Point with X = longitude, Y = latitude
+                var minLat = latitude - degreeRadius;
+                var maxLat = latitude + degreeRadius;
+                var minLng = longitude - degreeRadius;
+                var maxLng = longitude + degreeRadius;
+
+                query = query.Where(j => j.Location != null
+                    && j.Location.X >= minLat && j.Location.X <= maxLat
+                    && j.Location.Y >= minLng && j.Location.Y <= maxLng);
+            }
+
+            //query = query.Include(j => j.Employer)
+            //            .Include(j => j.Category)
+            //            .Include(j => j.JobRequiredSkills) // include required skills for match calculations
+            //                .ThenInclude(jrs => jrs.Skill)
+            //            .OrderByDescending(j => j.CreatedAt);
 
             var totalCount = await query.CountAsync();
             var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
@@ -143,6 +162,14 @@ namespace ViecNhanh.Infrastructure.Repositories
         {
             var count = await _dbSet.CountAsync(j => j.EmployerId == employerId && j.Status == "OPEN" && j.DeletedAt == null);
             return count >= limit;
+        }
+
+        public async Task<List<ulong>> GetSeekerSkillIdsAsync(ulong seekerId)
+        {
+            return await _context.JobSeekerSkills
+                .Where(js => js.UserId == seekerId)
+                .Select(js => js.SkillId)
+                .ToListAsync();
         }
     }
 }

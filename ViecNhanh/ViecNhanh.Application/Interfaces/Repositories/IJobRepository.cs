@@ -42,5 +42,6 @@ namespace ViecNhanh.Application.Interfaces.Repositories
         Task<int> GetActiveJobsCountAsync();
         Task<int> GetJobsCountByEmployerAsync(ulong employerId);
         Task<bool> HasReachedJobLimitAsync(ulong employerId, int limit);
+        Task<List<ulong>> GetSeekerSkillIdsAsync(ulong seekerId);
     }
 }

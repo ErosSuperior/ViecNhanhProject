@@ -520,12 +520,28 @@
                         </div>
                     </div>
                     
-                    <!-- Map -->
-                    <div class="relative">
-                        <div id="smartSearchMap" class="h-[400px] rounded-xl border border-slate-200 overflow-hidden"></div>
-                        <!-- Job count badge -->
-                        <div id="smartSearchJobCount" class="absolute top-3 left-3 bg-white px-3 py-1.5 rounded-lg shadow-md text-sm font-semibold text-slate-700">
-                            <span id="jobsInRadiusCount">0</span> việc làm trong khu vực
+                    <!-- Main Content Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <!-- Job List Panel -->
+                        <div class="lg:col-span-1 order-2 lg:order-1 flex flex-col h-[400px]">
+                            <h4 class="text-sm font-semibold text-slate-700 mb-2">Kết quả (<span id="jobsListCount">0</span>)</h4>
+                            <div id="smartSearchJobList" class="flex-1 overflow-y-auto border border-slate-200 rounded-xl bg-slate-50 p-2 space-y-2">
+                                <div class="flex flex-col items-center justify-center h-full text-slate-400 text-sm">
+                                    <svg class="w-8 h-8 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                    <p>Đang tải dữ liệu...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Map Panel -->
+                        <div class="lg:col-span-2 order-1 lg:order-2 relative">
+                            <div id="smartSearchMap" class="h-[400px] rounded-xl border border-slate-200 overflow-hidden"></div>
+                            <!-- Job count badge -->
+                            <div id="smartSearchJobCount" class="absolute top-3 left-3 bg-white px-3 py-1.5 rounded-lg shadow-md text-sm font-semibold text-slate-700 z-[400]">
+                                <span id="jobsInRadiusCount">0</span> việc làm trên bản đồ
+                            </div>
                         </div>
                     </div>
                     
@@ -829,7 +845,8 @@
                 className: 'custom-marker',
                 html: `<div style="background-color: #0369a1; width: 32px; height: 32px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">
                          <div style="transform: rotate(45deg); width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
-                           <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                           <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                            </svg>
                          </div>
                        </div>`,
                 iconSize: [32, 32],
@@ -846,7 +863,7 @@
                 radius: smartSearchRadius * 1000,
                 fillColor: '#0369a1',
                 fillOpacity: 0.1,
-                color: '#0369a1',
+                color: '#0369A1',
                 weight: 2
             }).addTo(smartSearchMap);
 
@@ -855,7 +872,6 @@
                 const latlng = smartSearchMarker.getLatLng();
                 smartSearchLat = latlng.lat;
                 smartSearchLng = latlng.lng;
-                updateSmartSearchCircle();
                 updateSmartSearchJobMarkers();
                 await reverseGeocodeSmartSearch(latlng.lat, latlng.lng);
             });
@@ -865,7 +881,6 @@
                 smartSearchLat = e.latlng.lat;
                 smartSearchLng = e.latlng.lng;
                 smartSearchMarker.setLatLng(e.latlng);
-                updateSmartSearchCircle();
                 updateSmartSearchJobMarkers();
                 await reverseGeocodeSmartSearch(e.latlng.lat, e.latlng.lng);
             });
@@ -873,8 +888,8 @@
             // Initialize radius slider
             initRadiusSlider();
             
-            // Add job markers
-            addSmartSearchJobMarkers();
+            // Add job markers dynamically
+            updateSmartSearchJobMarkers();
             
             // Initialize address search
             initSmartSearchAddressSearch();
@@ -898,75 +913,152 @@
             radiusSlider.noUiSlider.on('update', function(values) {
                 smartSearchRadius = parseInt(values[0]);
                 document.getElementById('radiusValue').textContent = smartSearchRadius + ' km';
-                updateSmartSearchCircle();
                 updateSmartSearchJobMarkers();
             });
         }
 
-        function updateSmartSearchCircle() {
-            if (!smartSearchCircle) return;
-            smartSearchCircle.setLatLng([smartSearchLat, smartSearchLng]);
-            smartSearchCircle.setRadius(smartSearchRadius * 1000);
-            
-            // Fit map to circle bounds
-            smartSearchMap.fitBounds(smartSearchCircle.getBounds().pad(0.1));
-        }
-
-        function addSmartSearchJobMarkers() {
+        async function updateSmartSearchJobMarkers() {
             if (!smartSearchMap) return;
 
-            // Clear existing job markers
-            smartSearchJobMarkers.forEach(m => m.remove());
-            smartSearchJobMarkers = [];
+            // Show loading in list panel
+            const listPanel = document.getElementById('smartSearchJobList');
+            listPanel.innerHTML = `
+                <div class="flex flex-col items-center justify-center h-full text-slate-400">
+                    <svg class="w-8 h-8 mb-2 animate-spin" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span class="text-xs">Đang tìm kiếm...</span>
+                </div>
+            `;
 
-            const jobIcon = L.divIcon({
-                className: 'job-marker',
-                html: `<div style="background-color: #10b981; width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center;">
-                         <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z" /></svg>
-                       </div>`,
-                iconSize: [24, 24],
-                iconAnchor: [12, 12]
-            });
+            // 1. Update Circle Radius UI
+            if (smartSearchCircle) {
+                smartSearchCircle.setLatLng([smartSearchLat, smartSearchLng]);
+                smartSearchCircle.setRadius(smartSearchRadius * 1000);
+                smartSearchMap.fitBounds(smartSearchCircle.getBounds().pad(0.1));
+            }
 
-            jobsData.forEach(job => {
-                if (!job.latitude || !job.longitude) return;
+            // 2. Fetch jobs from API Backend
+            try {
+                // Ensure params are numbers
+                const lat = parseFloat(smartSearchLat);
+                const lng = parseFloat(smartSearchLng);
+                const rad = parseInt(smartSearchRadius);
 
-                const marker = L.marker([job.latitude, job.longitude], { icon: jobIcon }).addTo(smartSearchMap);
-                marker.bindPopup(`
-                    <div style="min-width: 200px">
-                        <div style="font-weight: 700; margin-bottom: 4px">${escapeHtml(job.title)}</div>
-                        <div style="font-size: 12px; color: #475569; margin-bottom: 6px">${escapeHtml(job.employerName || '')}</div>
-                        ${job.salaryDisplay ? `<div style="font-size: 12px; font-weight: 600; color: #059669; margin-bottom: 8px">${escapeHtml(job.salaryDisplay)}</div>` : ``}
-                        <a href="/Jobs/Details/${job.id}" style="display:inline-block; padding: 6px 10px; border-radius: 8px; background:#0369a1; color:#fff; text-decoration:none; font-weight:600; font-size:12px;">Xem chi tiết</a>
-                    </div>
-                `);
-                marker.jobData = job;
-                smartSearchJobMarkers.push(marker);
-            });
-
-            updateSmartSearchJobMarkers();
-        }
-
-        function updateSmartSearchJobMarkers() {
-            if (!smartSearchMap) return;
-
-            let countInRadius = 0;
-            const centerLatLng = L.latLng(smartSearchLat, smartSearchLng);
-            const radiusMeters = smartSearchRadius * 1000;
-
-            smartSearchJobMarkers.forEach(marker => {
-                const distance = centerLatLng.distanceTo(marker.getLatLng());
-                const isInRadius = distance <= radiusMeters;
+                const response = await fetch(`/api/Jobs/nearby?lat=${lat}&lng=${lng}&radius=${rad}&pageSize=50`);
+                const data = await response.json();
                 
-                if (isInRadius) {
-                    countInRadius++;
-                    marker.setOpacity(1);
-                } else {
-                    marker.setOpacity(0.3);
-                }
-            });
+                // data.items maps to our JobDto list from server
+                const jobsInRadius = data.items || [];
+                
+                // 3. Clear old markers
+                smartSearchJobMarkers.forEach(m => m.remove());
+                smartSearchJobMarkers = [];
 
-            document.getElementById('jobsInRadiusCount').textContent = countInRadius;
+                // 4. Create marker icon
+                const jobIcon = L.divIcon({
+                    className: 'job-marker',
+                    html: `<div style="background-color: #10b981; width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); display:flex; align-items:center; justify-content:center; cursor:pointer; line-height:0;">
+                             <svg width="12" height="12" viewBox="0 0 24 24" fill="white" style="display:block;">
+                               <path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z" />
+                             </svg>
+                           </div>`,
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                });
+
+                // Clear list panel to rebuild
+                if (jobsInRadius.length === 0) {
+                     listPanel.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-full text-slate-400 text-sm">
+                            <p>Không tìm thấy việc làm nào trong bán kính này.</p>
+                        </div>
+                    `;
+                } else {
+                    listPanel.innerHTML = ''; // Ready for items
+                }
+
+                // 5. Render new markers AND list items
+                jobsInRadius.forEach((job, index) => {
+                    const employerName = job.employer?.businessName || 'Nhà tuyển dụng';
+                    
+                    // Format salary for popup and list item
+                    let salaryText = 'Thỏa thuận';
+                    if (job.salaryMin && job.salaryMax) salaryText = `${(job.salaryMin/1000000).toFixed(1)}Tr - ${(job.salaryMax/1000000).toFixed(1)}Tr`;
+                    else if (job.salaryMin) salaryText = `>${(job.salaryMin/1000000).toFixed(1)}Tr`;
+
+                    // --- MAP MARKER ---
+                    if (job.latitude && job.longitude) {
+                        const marker = L.marker([job.latitude, job.longitude], { icon: jobIcon }).addTo(smartSearchMap);
+                        marker.bindPopup(`
+                            <div style="min-width: 200px">
+                                <div style="font-weight: 700; margin-bottom: 4px; line-height: 1.2;">${escapeHtml(job.title)}</div>
+                                <div style="font-size: 12px; color: #475569; margin-bottom: 6px">${escapeHtml(job.employerName || '')}</div>
+                                <div style="font-size: 12px; font-weight: 600; color: #059669; margin-bottom: 8px">${salaryText}</div>
+                                <a href="/Jobs/Details/${job.id}" target="_blank" style="display:inline-block; padding: 6px 10px; border-radius: 8px; background:#0369a1; color:#fff; text-decoration:none; font-weight:600; font-size:12px;">Xem chi tiết</a>
+                            </div>
+                        `);
+                        // Assign Job ID to marker for easy lookup
+                        marker.jobId = job.id; // <--- NEW LINK
+                        smartSearchJobMarkers.push(marker);
+                    }
+
+                    // --- LIST ITEM ---
+                    const listItem = document.createElement('div');
+                    listItem.className = 'p-3 bg-white rounded-lg border border-slate-200 hover:border-sky-500 hover:shadow-sm transition-all cursor-pointer group';
+                    listItem.innerHTML = `
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <h5 class="font-bold text-slate-800 text-sm line-clamp-1 group-hover:text-sky-600 transition-colors">${escapeHtml(job.title)}</h5>
+                                <p class="text-xs text-slate-500 line-clamp-1 mb-1">${escapeHtml(employerName)}</p>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">${salaryText}</span>
+                                    ${job.isFlashJob ? '<span class="text-[10px] font-bold text-white bg-red-500 px-1.5 py-0.5 rounded">FLASH</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Click list item -> focus map
+                    listItem.addEventListener('click', () => {
+                        if (job.latitude && job.longitude) {
+                            // Find marker by ID instead of float comparison
+                            const marker = smartSearchJobMarkers.find(m => m.jobId === job.id); // <--- ROBUST LOOKUP
+                            
+                            if (marker) {
+                                // Smooth fly to location
+                                smartSearchMap.flyTo([job.latitude, job.longitude], 16, {
+                                    duration: 1.5
+                                });
+                                // Raise z-index to show on top of others
+                                marker.setZIndexOffset(1000);
+                                setTimeout(() => marker.openPopup(), 500); // Open popup after partial fly
+                            } else {
+                                // Fallback
+                                smartSearchMap.setView([job.latitude, job.longitude], 16);
+                            }
+                        } else {
+                            alert('Công việc này không có tọa độ bản đồ.');
+                        }
+                    });
+
+                    listPanel.appendChild(listItem);
+                });
+
+                // 6. Update UI counts
+                document.getElementById('jobsInRadiusCount').innerText = jobsInRadius.length;
+                document.getElementById('jobsListCount').innerText = jobsInRadius.length;
+                
+            } catch (error) {
+                console.error('Error fetching nearby jobs:', error);
+                const listPanel = document.getElementById('smartSearchJobList');
+                listPanel.innerHTML = `
+                    <div class="text-center text-red-500 p-4 text-sm">
+                        Lỗi tải dữ liệu. Vui lòng thử lại.
+                    </div>
+                `;
+            }
         }
 
         function initSmartSearchAddressSearch() {
@@ -1036,7 +1128,6 @@
             
             smartSearchMap.setView([smartSearchLat, smartSearchLng], 14);
             smartSearchMarker.setLatLng([smartSearchLat, smartSearchLng]);
-            updateSmartSearchCircle();
             updateSmartSearchJobMarkers();
             
             // Update UI
@@ -1095,7 +1186,6 @@
                     
                     smartSearchMap.setView([smartSearchLat, smartSearchLng], 14);
                     smartSearchMarker.setLatLng([smartSearchLat, smartSearchLng]);
-                    updateSmartSearchCircle();
                     updateSmartSearchJobMarkers();
                     
                     await reverseGeocodeSmartSearch(smartSearchLat, smartSearchLng);

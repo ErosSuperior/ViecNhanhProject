@@ -746,13 +746,13 @@
     </div>
 </div>
 
-<!-- Hidden coordinate fields - placed outside the hidden section to ensure they're always accessible -->
-<input type="hidden" asp-for="Latitude" id="latitude" />
-<input type="hidden" asp-for="Longitude" id="longitude" />
-
 <form asp-action="Create" method="post" id="postJobForm" enctype="multipart/form-data">
     @Html.AntiForgeryToken()
     
+    <!-- Hidden coordinate fields - placed outside the hidden section to ensure they're always accessible -->
+    <input type="hidden" asp-for="Latitude" id="latitude" />
+    <input type="hidden" asp-for="Longitude" id="longitude" />
+
     <!-- Step 1: Basic Info -->
     <div class="form-step" data-step="1">
         <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
@@ -1086,7 +1086,7 @@
             Quay lại
         </button>
         <div class="flex gap-3 ml-auto">
-            <button type="button" class="px-6 py-3 bg-accent hover:bg-accent/90 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2 shadow-sm hover:shadow-md" id="btnNext">
+            <button type="button" class="px-6 py-3 bg-accent hover:bg-accent/90 text-white rounded-lg font-medium transition-all duration-200 flex items-center gap-2" id="btnNext">
                 Tiếp tục
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>

@@ -23,7 +23,7 @@ namespace ViecNhanh.API.ViewModels.Jobs
         public List<JobCardViewModel> Jobs { get; set; } = new();
         public int TotalCount { get; set; }
         public int CurrentPage { get; set; } = 1;
-        public int PageSize { get; set; } = 20;
+        public int PageSize { get; set; } = 10;
         public int TotalPages { get; set; }
         
         // Metadata

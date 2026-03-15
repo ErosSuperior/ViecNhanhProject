@@ -44,6 +44,8 @@ namespace ViecNhanh.Application.Features.Jobs
         public bool IsFlashJob { get; set; }
         public string Status { get; set; } = null!;
         public bool EmployerVerified { get; set; }
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
         public EmployerDto? Employer { get; set; }
     }
 
@@ -93,6 +95,8 @@ namespace ViecNhanh.Application.Features.Jobs
                     IsFlashJob = j.IsFlashJob,
                     Status = j.Status,
                     EmployerVerified = j.EmployerVerified,
+                    Latitude = j.Location?.Y,
+                    Longitude = j.Location?.X,
                     Employer = j.Employer != null ? new EmployerDto
                     {
                         Id = j.Employer.Id,
@@ -127,7 +131,9 @@ namespace ViecNhanh.Application.Features.Jobs
                 PositionsFilled = j.PositionsFilled,
                 IsFlashJob = j.IsFlashJob,
                 Status = j.Status,
-                EmployerVerified = j.EmployerVerified
+                EmployerVerified = j.EmployerVerified,
+                Latitude = j.Location?.Y,
+                Longitude = j.Location?.X,
             }).ToList();
 
             return new SearchJobsResponse

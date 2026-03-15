@@ -78,19 +78,47 @@ namespace ViecNhanh.API.Controllers
             // Spatial search (if location provided)
             if (model.Latitude.HasValue && model.Longitude.HasValue)
             {
-                // Note: This requires spatial query - simplified for now
-                // In production, use ST_Distance_Sphere or similar
+                var radiusKm = model.RadiusKm > 0 ? model.RadiusKm : 10;
+                var degreeRadius = radiusKm / 111.0; // Approx 1 degree = 111km
+
+                query = query.Where(j => j.Location != null 
+                    && j.Location.X >= (model.Latitude.Value - degreeRadius)
+                    && j.Location.X <= (model.Latitude.Value + degreeRadius)
+                    && j.Location.Y >= (model.Longitude.Value - degreeRadius)
+                    && j.Location.Y <= (model.Longitude.Value + degreeRadius));
             }
 
             // Get total count before pagination
             var totalCount = await query.CountAsync();
 
             // Apply pagination
-            var jobs = await query
-                .OrderByDescending(j => j.CreatedAt)
-                .Skip((model.CurrentPage - 1) * model.PageSize)
-                .Take(model.PageSize)
-                .ToListAsync();
+            List<Job> jobs;
+            
+            if (model.SortBy == "distance" && model.Latitude.HasValue && model.Longitude.HasValue)
+            {
+                jobs = await query
+                    .OrderBy(j => (j.Location!.Y - model.Latitude.Value) * (j.Location.Y - model.Latitude.Value) + 
+                                  (j.Location.X - model.Longitude.Value) * (j.Location.X - model.Longitude.Value))
+                    .Skip((model.CurrentPage - 1) * model.PageSize)
+                    .Take(model.PageSize)
+                    .ToListAsync();
+            }
+            else if (model.SortBy == "salary")
+            {
+                jobs = await query
+                    .OrderByDescending(j => j.SalaryMax ?? j.SalaryMin ?? 0)
+                    .Skip((model.CurrentPage - 1) * model.PageSize)
+                    .Take(model.PageSize)
+                    .ToListAsync();
+            }
+            else
+            {
+                jobs = await query
+                    .OrderByDescending(j => j.CreatedAt)
+                    .Skip((model.CurrentPage - 1) * model.PageSize)
+                    .Take(model.PageSize)
+                    .ToListAsync();
+            }
 
             // Reload employer profiles for result set
             var resultEmployerIds = jobs.Select(j => j.EmployerId).Distinct().ToList();
