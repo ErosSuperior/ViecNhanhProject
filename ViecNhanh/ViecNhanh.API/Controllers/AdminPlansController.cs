@@ -37,7 +37,7 @@ public class AdminPlansController : Controller
                 PlanId = plan.Id,
                 PlanCode = plan.Code,
                 Name = plan.Name,
-                Description = plan.Description,
+                Description = plan.Description ?? string.Empty,
                 PriceVnd = plan.PriceVnd,
                 BillingPeriod = plan.BillingPeriod,
                 BillingPeriodCount = (int)plan.PeriodCount,
@@ -93,7 +93,7 @@ public class AdminPlansController : Controller
             PlanId = plan.Id,
             PlanCode = plan.Code,
             Name = plan.Name,
-            Description = plan.Description,
+            Description = plan.Description ?? string.Empty,
             PriceVnd = plan.PriceVnd,
             BillingPeriod = plan.BillingPeriod,
             BillingPeriodCount = (int)plan.PeriodCount,
@@ -102,7 +102,7 @@ public class AdminPlansController : Controller
             Features = plan.PlanFeatures.Select(pf => new PlanFeatureItem
             {
                 FeatureKey = pf.FeatureKey,
-                FeatureName = pf.FeatureKeyNavigation.FeatureName,
+                FeatureName = pf.FeatureKeyNavigation?.FeatureName ?? pf.FeatureKey,
                 ValueType = pf.ValueType,
                 ValueBool = pf.ValueBool,
                 ValueInt = pf.ValueInt,
@@ -136,7 +136,7 @@ public class AdminPlansController : Controller
                 return NotFound();
 
             plan.Name = model.Name;
-            plan.Description = model.Description;
+            plan.Description = model.Description ?? string.Empty;
             plan.PriceVnd = model.PriceVnd;
             plan.BillingPeriod = model.BillingPeriod;
             plan.PeriodCount = (uint)model.BillingPeriodCount;

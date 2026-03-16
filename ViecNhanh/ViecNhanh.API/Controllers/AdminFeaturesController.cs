@@ -93,9 +93,9 @@ public class AdminFeaturesController : Controller
             if (feature == null)
                 return NotFound();
 
-            feature.FeatureName = model.FeatureName;
+            feature.FeatureName = model.FeatureName ?? string.Empty;
             feature.Description = model.Description;
-            feature.ValueType = model.ValueType;
+            feature.ValueType = model.ValueType ?? string.Empty;
             feature.DefaultValue = model.DefaultValue;
             feature.IsActive = model.IsActive;
             feature.UpdatedAt = DateTime.UtcNow;

@@ -33,7 +33,7 @@ public class AdminAuditLogsController : Controller
         if (!string.IsNullOrEmpty(user))
         {
             query = query.Where(a => 
-                (a.ActorUser != null && (a.ActorUser.Email.Contains(user) || a.ActorUser.Id.ToString().Contains(user))) ||
+                (a.ActorUser != null && (a.ActorUser.Email != null && a.ActorUser.Email.Contains(user) || a.ActorUser.Id.ToString().Contains(user))) ||
                 a.ActorUserId.ToString().Contains(user));
         }
 
@@ -104,7 +104,7 @@ public class AdminAuditLogsController : Controller
         if (!string.IsNullOrEmpty(user))
         {
             query = query.Where(a => 
-                (a.ActorUser != null && (a.ActorUser.Email.Contains(user) || a.ActorUser.Id.ToString().Contains(user))) ||
+                (a.ActorUser != null && (a.ActorUser.Email != null && a.ActorUser.Email.Contains(user) || a.ActorUser.Id.ToString().Contains(user))) ||
                 a.ActorUserId.ToString().Contains(user));
         }
 

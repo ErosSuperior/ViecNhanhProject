@@ -50,12 +50,37 @@ public class SubscriptionLimitService : ISubscriptionLimitService
             };
         }
 
-        // Get current usage for this month
+        int usage;
+        string? message;
+        
+        // Special handling for MAX_ACTIVE_JOBS - count actual active jobs, not from usage table
+        if (featureKey == "MAX_ACTIVE_JOBS")
+        {
+            // Count real active jobs from jobs table
+            usage = await _context.Jobs
+                .Where(j => j.EmployerId == userId && j.Status == "ACTIVE")
+                .CountAsync();
+            
+            var limit = feature.ValueType == "INT" ? feature.ValueInt : null;
+            var canUse = limit == null || usage < limit;
+            message = canUse ? null : $"Bạn đã có {limit} việc đang hoạt động. Hãy đóng việc cũ để đăng việc mới.";
+            
+            return new FeatureUsageInfo
+            {
+                HasFeature = true,
+                Limit = limit,
+                CurrentUsage = usage,
+                CanUse = canUse,
+                Message = message
+            };
+        }
+        
+        // For other features (POST_JOBS_PER_MONTH, etc), use usage table
         var now = DateTime.UtcNow;
         var startOfMonth = DateOnly.FromDateTime(new DateTime(now.Year, now.Month, 1));
         var endOfMonth = startOfMonth.AddMonths(1);
 
-        var usage = await _context.SubscriptionUsages
+        usage = await _context.SubscriptionUsages
             .Where(su => su.SubscriptionId == subscription.SubscriptionId 
                       && su.UsageKey == featureKey
                       && su.PeriodStart >= startOfMonth 
@@ -63,16 +88,17 @@ public class SubscriptionLimitService : ISubscriptionLimitService
             .SumAsync(su => (int)su.UsedCount);
 
         // Get limit from feature (for INT type features)
-        var limit = feature.ValueType == "INT" ? feature.ValueInt : null;
-        var canUse = limit == null || usage < limit;
+        var limit2 = feature.ValueType == "INT" ? feature.ValueInt : null;
+        var canUse2 = limit2 == null || usage < limit2;
+        message = canUse2 ? null : $"Đã đạt giới hạn {limit2} cho tháng này";
 
         return new FeatureUsageInfo
         {
             HasFeature = true,
-            Limit = limit,
+            Limit = limit2,
             CurrentUsage = usage,
-            CanUse = canUse,
-            Message = canUse ? null : $"Đã đạt giới hạn {limit} cho tháng này"
+            CanUse = canUse2,
+            Message = message
         };
     }
 

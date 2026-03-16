@@ -79,7 +79,7 @@ namespace ViecNhanh.API.Controllers
                 .ToListAsync();
 
             var recommendedJobsQuery = _context.Jobs
-                .Where(j => j.Status == "OPEN")
+                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "APPROVED")
                 .Include(j => j.Employer)
                 .Include(j => j.JobRequiredSkills)
                 .AsQueryable();
@@ -130,7 +130,7 @@ namespace ViecNhanh.API.Controllers
                 // TODO: Implement spatial query for nearby flash jobs
                 // For now, just get recent flash jobs
                 var flashJobs = await _context.Jobs
-                    .Where(j => j.Status == "OPEN" && j.IsFlashJob && 
+                    .Where(j => j.Status == "OPEN" && j.ModerationStatus == "APPROVED" && j.IsFlashJob && 
                                 (!j.FlashDeadlineAt.HasValue || j.FlashDeadlineAt.Value > DateTime.UtcNow))
                     .Include(j => j.Employer)
                     .OrderByDescending(j => j.CreatedAt)

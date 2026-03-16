@@ -15,6 +15,17 @@ namespace ViecNhanh.Infrastructure.Repositories
         {
         }
 
+        // Override GetAllAsync to only return approved jobs for public access
+        public override async Task<IEnumerable<JobEntity>> GetAllAsync()
+        {
+            return await _dbSet
+                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "APPROVED" && j.DeletedAt == null)
+                .Include(j => j.Employer)
+                .Include(j => j.Category)
+                .OrderByDescending(j => j.CreatedAt)
+                .ToListAsync();
+        }
+
         public async Task<IEnumerable<JobEntity>> SearchNearbyAsync(
             double latitude,
             double longitude,
@@ -45,7 +56,7 @@ namespace ViecNhanh.Infrastructure.Repositories
         {
             // Using raw SQL for spatial query with ST_Distance_Sphere
             // Note: This is a placeholder - will need actual POINT column handling
-            var query = _dbSet.Where(j => j.Status == "OPEN" && j.DeletedAt == null);
+            var query = _dbSet.Where(j => j.Status == "OPEN" && j.ModerationStatus == "APPROVED" && j.DeletedAt == null);
 
             if (categoryId.HasValue)
             {
@@ -134,7 +145,7 @@ namespace ViecNhanh.Infrastructure.Repositories
         public async Task<IEnumerable<JobEntity>> GetFlashJobsAsync()
         {
             return await _dbSet
-                .Where(j => j.IsFlashJob && j.Status == "OPEN" && j.DeletedAt == null && j.FlashDeadlineAt > DateTime.UtcNow)
+                .Where(j => j.IsFlashJob && j.Status == "OPEN" && j.ModerationStatus == "APPROVED" && j.DeletedAt == null && j.FlashDeadlineAt > DateTime.UtcNow)
                 .Include(j => j.Employer)
                 .Include(j => j.Category)
                 .OrderBy(j => j.FlashDeadlineAt)
@@ -144,13 +155,13 @@ namespace ViecNhanh.Infrastructure.Repositories
         public async Task<IEnumerable<JobEntity>> GetExpiringJobsAsync(DateTime beforeDate)
         {
             return await _dbSet
-                .Where(j => j.Status == "OPEN" && j.ExpiresAt != null && j.ExpiresAt <= beforeDate && j.DeletedAt == null)
+                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "APPROVED" && j.ExpiresAt != null && j.ExpiresAt <= beforeDate && j.DeletedAt == null)
                 .ToListAsync();
         }
 
         public async Task<int> GetActiveJobsCountAsync()
         {
-            return await _dbSet.CountAsync(j => j.Status == "OPEN" && j.DeletedAt == null);
+            return await _dbSet.CountAsync(j => j.Status == "OPEN" && j.ModerationStatus == "APPROVED" && j.DeletedAt == null);
         }
 
         public async Task<int> GetJobsCountByEmployerAsync(ulong employerId)

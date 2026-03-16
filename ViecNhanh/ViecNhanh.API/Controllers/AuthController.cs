@@ -629,6 +629,7 @@ namespace ViecNhanh.API.Controllers
 
             // Mark OTP as consumed
             authOtp.ConsumedAt = DateTime.UtcNow;
+
             await _context.SaveChangesAsync();
 
             // Assign free subscription for EMPLOYER role
