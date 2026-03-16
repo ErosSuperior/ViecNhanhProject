@@ -340,12 +340,12 @@ namespace ViecNhanh.API.Controllers
 
         private string FormatSalary(decimal? min, decimal? max)
         {
-            if (!min.HasValue && !max.HasValue) return "Thỏa thuận";
-            if (min.HasValue && max.HasValue)
-                return $"{min.Value:N0} - {max.Value:N0} VND";
-            if (min.HasValue)
-                return $"Từ {min.Value:N0} VND";
-            return $"Đến {max.Value:N0} VND";
+            if (min is null && max is null) return "Thỏa thuận";
+            if (min is not null && max is not null)
+                return $"{min.GetValueOrDefault():N0} - {max.GetValueOrDefault():N0} VND";
+            if (min is not null)
+                return $"Từ {min.GetValueOrDefault():N0} VND";
+            return $"Đến {max.GetValueOrDefault():N0} VND";
         }
 
         private string GetTimeAgo(DateTime date)
