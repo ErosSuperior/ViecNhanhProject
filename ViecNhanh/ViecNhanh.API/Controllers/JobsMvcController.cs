@@ -24,7 +24,7 @@ namespace ViecNhanh.API.Controllers
         public async Task<IActionResult> Search([FromQuery] JobSearchViewModel model)
         {
             var query = _context.Jobs
-                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "APPROVED")
+                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "NORMAL")
                 .Include(j => j.Employer)
                 .Include(j => j.Category)
                 .AsQueryable();
