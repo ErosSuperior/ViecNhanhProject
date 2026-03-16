@@ -159,4 +159,19 @@ namespace ViecNhanh.API.ViewModels.Employer
         [Display(Name = "Số CCCD")]
         public string CccdNumber { get; set; } = string.Empty;
     }
+
+    /// <summary>
+    /// ViewModel cho trang yêu cầu xác minh doanh nghiệp
+    /// </summary>
+    public class VerificationRequestViewModel
+    {
+        public string BusinessName { get; set; } = string.Empty;
+        public string VerificationStatus { get; set; } = string.Empty;
+        public List<VerificationDocumentViewModel> Documents { get; set; } = new();
+        
+        public bool IsPending => VerificationStatus == "PENDING";
+        public bool IsApproved => VerificationStatus == "APPROVED";
+        public bool IsRejected => VerificationStatus == "REJECTED";
+        public bool CanUpload => VerificationStatus != "APPROVED" && VerificationStatus != "PENDING";
+    }
 }

@@ -329,7 +329,7 @@ public partial class AppDbContext : DbContext
 
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entity.Property(e => e.Location).HasAnnotation("MySql:SpatialReferenceSystemId", 4326);
-            entity.Property(e => e.ModerationStatus).HasDefaultValueSql("'NORMAL'");
+            entity.Property(e => e.ModerationStatus).HasDefaultValueSql("'PENDING'");
             entity.Property(e => e.PositionsAvailable).HasDefaultValueSql("'1'");
             entity.Property(e => e.SalaryUnit).HasDefaultValueSql("'VND'");
             entity.Property(e => e.Status).HasDefaultValueSql("'OPEN'");

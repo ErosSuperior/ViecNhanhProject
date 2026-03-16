@@ -448,6 +448,178 @@ namespace ViecNhanh.API.Controllers
             return View("Employer/Analytics", viewModel);
         }
 
+        [HttpGet("Verification")]
+        public async Task<IActionResult> Verification()
+        {
+            var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            // Get employer profile
+            var employerProfile = await _context.EmployerProfiles
+                .FirstOrDefaultAsync(ep => ep.UserId == userId);
+
+            if (employerProfile == null)
+            {
+                TempData["ErrorMessage"] = "Vui lòng hoàn thiện hồ sơ doanh nghiệp trước";
+                return RedirectToAction("Index", "EmployerProfile");
+            }
+
+            // Get existing verification documents
+            var documents = await _context.EmployerVerificationDocuments
+                .Where(d => d.EmployerUserId == userId)
+                .OrderByDescending(d => d.CreatedAt)
+                .ToListAsync();
+
+            var viewModel = new VerificationRequestViewModel
+            {
+                BusinessName = employerProfile.BusinessName,
+                VerificationStatus = employerProfile.VerificationStatus,
+                Documents = documents.Select(d => new VerificationDocumentViewModel
+                {
+                    Id = d.Id,
+                    DocumentType = d.DocumentType,
+                    FileUrl = d.FileUrl,
+                    CreatedAt = d.CreatedAt
+                }).ToList()
+            };
+
+            return View("Verification", viewModel);
+        }
+
+        [HttpPost("Verification/Upload")]
+        public async Task<IActionResult> UploadVerificationDocument(string documentType, IFormFile file, string? note)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return Json(new { success = false, message = "Vui lòng chọn file" });
+            }
+
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".pdf" };
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+            if (!allowedExtensions.Contains(extension))
+            {
+                return Json(new { success = false, message = "Chỉ chấp nhận file ảnh (jpg, jpeg, png) hoặc PDF" });
+            }
+
+            if (file.Length > 10 * 1024 * 1024) // 10MB
+            {
+                return Json(new { success = false, message = "File không được vượt quá 10MB" });
+            }
+
+            try
+            {
+                var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+                // Create uploads directory if it doesn't exist
+                var uploadsPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "verification");
+                Directory.CreateDirectory(uploadsPath);
+
+                // Generate unique filename
+                var uniqueFileName = $"{userId}_{documentType}_{DateTime.UtcNow:yyyyMMddHHmmss}{extension}";
+                var filePath = Path.Combine(uploadsPath, uniqueFileName);
+
+                // Save file
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await file.CopyToAsync(stream);
+                }
+
+                // Save to database
+                var document = new EmployerVerificationDocument
+                {
+                    EmployerUserId = userId,
+                    DocumentType = documentType,
+                    FileUrl = $"/uploads/verification/{uniqueFileName}",
+                    Note = note,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                _context.EmployerVerificationDocuments.Add(document);
+                await _context.SaveChangesAsync();
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Upload thành công",
+                    documentId = document.Id,
+                    fileUrl = document.FileUrl
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi khi upload: {ex.Message}" });
+            }
+        }
+
+        [HttpPost("Verification/Submit")]
+        public async Task<IActionResult> SubmitVerification()
+        {
+            var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            // Check if user has uploaded required documents
+            var documents = await _context.EmployerVerificationDocuments
+                .Where(d => d.EmployerUserId == userId)
+                .ToListAsync();
+
+            if (!documents.Any())
+            {
+                TempData["ErrorMessage"] = "Vui lòng upload ít nhất một tài liệu xác minh";
+                return RedirectToAction("Verification");
+            }
+
+            // Update employer profile status to PENDING
+            var profile = await _context.EmployerProfiles
+                .FirstOrDefaultAsync(ep => ep.UserId == userId);
+
+            if (profile == null)
+            {
+                TempData["ErrorMessage"] = "Không tìm thấy hồ sơ doanh nghiệp";
+                return RedirectToAction("Index", "EmployerProfile");
+            }
+
+            profile.VerificationStatus = "PENDING";
+            profile.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Đã gửi yêu cầu xác minh thành công. Chúng tôi sẽ xem xét trong 1-3 ngày làm việc.";
+            return RedirectToAction("Index", "EmployerProfile", new { tab = "verification" });
+        }
+
+        [HttpPost("Verification/Delete/{id}")]
+        public async Task<IActionResult> DeleteVerificationDocument(ulong id)
+        {
+            var userId = ulong.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            var document = await _context.EmployerVerificationDocuments
+                .FirstOrDefaultAsync(d => d.Id == id && d.EmployerUserId == userId);
+
+            if (document == null)
+            {
+                return Json(new { success = false, message = "Không tìm thấy tài liệu" });
+            }
+
+            // Delete file from disk
+            try
+            {
+                var filePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", document.FileUrl.TrimStart('/'));
+                if (System.IO.File.Exists(filePath))
+                {
+                    System.IO.File.Delete(filePath);
+                }
+            }
+            catch
+            {
+                // Ignore file deletion errors
+            }
+
+            // Delete from database
+            _context.EmployerVerificationDocuments.Remove(document);
+            await _context.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Đã xóa tài liệu thành công" });
+        }
+
         private string GetTimeAgo(DateTime date)
         {
             var timeSpan = DateTime.UtcNow - date;

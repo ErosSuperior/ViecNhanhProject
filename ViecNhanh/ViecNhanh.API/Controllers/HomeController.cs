@@ -19,7 +19,7 @@ namespace ViecNhanh.API.Controllers
         public async Task<IActionResult> Index()
         {
             var latestJobs = await _context.Jobs
-                .Where(j => j.Status == "OPEN")
+                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "APPROVED")
                 .Include(j => j.Employer)
                 .OrderByDescending(j => j.CreatedAt)
                 .Take(6)
@@ -38,7 +38,7 @@ namespace ViecNhanh.API.Controllers
             var stats = new HomeStatsViewModel
             {
                 TotalUsers = await _context.Users.CountAsync(),
-                TotalJobs = await _context.Jobs.CountAsync(j => j.Status == "OPEN"),
+                TotalJobs = await _context.Jobs.CountAsync(j => j.Status == "OPEN" && j.ModerationStatus == "APPROVED"),
                 TotalApplications = await _context.Applications.CountAsync()
             };
 
