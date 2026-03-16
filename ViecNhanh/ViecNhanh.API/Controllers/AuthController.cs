@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -21,6 +22,7 @@ namespace ViecNhanh.API.Controllers
         private readonly IEmailService _emailService;
         private readonly ISmsService _smsService;
         private readonly AppDbContext _context;
+        private readonly ILogger<AuthController> _logger;
 
         public AuthController(
             IUserRepository userRepository,
@@ -28,7 +30,8 @@ namespace ViecNhanh.API.Controllers
             IJwtService jwtService,
             IEmailService emailService,
             ISmsService smsService,
-            AppDbContext context)
+            AppDbContext context,
+            ILogger<AuthController> logger)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
@@ -36,6 +39,7 @@ namespace ViecNhanh.API.Controllers
             _emailService = emailService;
             _smsService = smsService;
             _context = context;
+            _logger = logger;
         }
 
         [HttpGet]
@@ -294,7 +298,10 @@ namespace ViecNhanh.API.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[REGISTER] Failed to send OTP email: {ex.Message}");
+                _logger.LogError(ex,
+                    "[REGISTER] Failed to send OTP email. UserId={UserId}, Email={Email}",
+                    user.Id,
+                    toValue);
                 TempData["ErrorMessage"] = "Không thể gửi OTP lúc này. Vui lòng bấm 'Gửi lại mã OTP' để thử lại.";
             }
 
@@ -360,7 +367,11 @@ namespace ViecNhanh.API.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[RESEND_OTP] Failed to send OTP email: {ex.Message}");
+                _logger.LogError(ex,
+                    "[RESEND_OTP] Failed to send OTP email. UserId={UserId}, Email={Email}, OtpId={OtpId}",
+                    user.Id,
+                    user.Email,
+                    authOtp.Id);
                 return Json(new { success = false, message = "Không thể gửi OTP. Vui lòng thử lại sau." });
             }
         }
@@ -440,7 +451,11 @@ namespace ViecNhanh.API.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[FORGOT_PASSWORD] Failed to send OTP: {ex.Message}");
+                _logger.LogError(ex,
+                    "[FORGOT_PASSWORD] Failed to send OTP. UserId={UserId}, Channel={Channel}, Destination={Destination}",
+                    user.Id,
+                    channel,
+                    toValue);
                 TempData["ErrorMessage"] = "Không thể gửi OTP lúc này. Vui lòng thử lại sau.";
                 return View(model);
             }
