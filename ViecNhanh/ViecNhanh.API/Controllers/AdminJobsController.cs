@@ -119,7 +119,7 @@ public class AdminJobsController : Controller
         if (job == null)
             return NotFound();
 
-        job.Status = "ACTIVE";
+        job.Status = "OPEN";
         job.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
@@ -166,7 +166,7 @@ public class AdminJobsController : Controller
 
         ViewBag.Job = job;
         ViewBag.Reports = reports;
-        ViewBag.ModerationStatuses = new[] { "NORMAL", "FLAGGED", "REVIEWED", "APPROVED", "REJECTED" };
+        ViewBag.ModerationStatuses = new[] { "NORMAL", "UNDER_REVIEW", "REMOVED" };
 
         return View("~/Views/Admin/JobModeration.cshtml");
     }
@@ -182,10 +182,13 @@ public class AdminJobsController : Controller
         job.ModerationStatus = moderationStatus;
         job.UpdatedAt = DateTime.UtcNow;
 
-        // If approved and was flagged, change status to OPEN
-        if (moderationStatus == "APPROVED" && job.Status != "OPEN")
+        if (moderationStatus == "NORMAL" && job.Status != "OPEN")
         {
             job.Status = "OPEN";
+        }
+        else if (moderationStatus == "REMOVED")
+        {
+            job.Status = "CLOSED";
         }
 
         // Create audit log

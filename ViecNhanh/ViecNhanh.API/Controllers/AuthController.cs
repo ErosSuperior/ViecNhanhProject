@@ -290,11 +290,12 @@ namespace ViecNhanh.API.Controllers
             try
             {
                 await _emailService.SendOtpEmailAsync(toValue, otp);
+                TempData["SuccessMessage"] = "Mã OTP đã được gửi thành công đến email của bạn.";
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"[REGISTER] Failed to send OTP email: {ex.Message}");
-                // Continue even if email fails - user can request resend
+                TempData["ErrorMessage"] = "Không thể gửi OTP lúc này. Vui lòng bấm 'Gửi lại mã OTP' để thử lại.";
             }
 
             // Redirect to OTP verification page
@@ -426,18 +427,31 @@ namespace ViecNhanh.API.Controllers
             await _context.SaveChangesAsync();
 
             // Send OTP
-            if (isEmail)
+            try
             {
-                await _emailService.SendOtpEmailAsync(toValue, otp);
+                if (isEmail)
+                {
+                    await _emailService.SendOtpEmailAsync(toValue, otp);
+                }
+                else
+                {
+                    await _smsService.SendOtpSmsAsync(toValue, otp);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                await _smsService.SendOtpSmsAsync(toValue, otp);
+                Console.WriteLine($"[FORGOT_PASSWORD] Failed to send OTP: {ex.Message}");
+                TempData["ErrorMessage"] = "Không thể gửi OTP lúc này. Vui lòng thử lại sau.";
+                return View(model);
             }
 
             TempData["OtpSent"] = true;
             TempData["OtpId"] = authOtp.Id.ToString();
             TempData["EmailOrPhone"] = model.EmailOrPhone;
+            TempData["UserId"] = user.Id.ToString();
+            TempData["SuccessMessage"] = isEmail
+                ? "Mã OTP đã được gửi thành công đến email của bạn."
+                : "Mã OTP đã được gửi thành công đến số điện thoại của bạn.";
             return RedirectToAction("ResetPassword");
         }
 

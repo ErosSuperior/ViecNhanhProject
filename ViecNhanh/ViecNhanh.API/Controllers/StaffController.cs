@@ -28,7 +28,7 @@ namespace ViecNhanh.API.Controllers
                 .CountAsync(e => e.VerificationStatus == "PENDING");
 
             var pendingJobs = await _context.Jobs
-                .CountAsync(j => j.ModerationStatus == "PENDING");
+                .CountAsync(j => j.ModerationStatus == "UNDER_REVIEW");
 
             var openReports = await _context.Reports
                 .CountAsync(r => r.Status == "OPEN");

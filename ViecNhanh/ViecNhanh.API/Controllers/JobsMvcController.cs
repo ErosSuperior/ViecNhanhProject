@@ -170,7 +170,7 @@ namespace ViecNhanh.API.Controllers
                 .Include(j => j.JobMedia)
                 .FirstOrDefaultAsync(j => j.Id == id);
             
-            if (job == null || job.Status != "OPEN" || job.ModerationStatus != "APPROVED")
+            if (job == null || job.Status != "OPEN" || job.ModerationStatus != "NORMAL")
             {
                 return NotFound();
             }
@@ -212,7 +212,7 @@ namespace ViecNhanh.API.Controllers
 
             // Get similar jobs
             var similarJobs = await _context.Jobs
-                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "APPROVED" && j.Id != id && j.CategoryId == job.CategoryId)
+                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "NORMAL" && j.Id != id && j.CategoryId == job.CategoryId)
                 .Include(j => j.Employer)
                 .OrderByDescending(j => j.CreatedAt)
                 .Take(4)
@@ -297,7 +297,7 @@ namespace ViecNhanh.API.Controllers
                 return NotFound();
 
             // Check if job is still open
-            if (job.Status != "OPEN")
+            if (job.Status != "OPEN" || job.ModerationStatus != "NORMAL")
                 return BadRequest("Công việc này đã đóng");
 
             // Check if user already applied
@@ -466,7 +466,7 @@ namespace ViecNhanh.API.Controllers
 
             // 1. FEATURED JOBS - Flash jobs from verified employers
             var featuredJobs = await _context.Jobs
-                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "APPROVED" && 
+                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "NORMAL" && 
                            j.IsFlashJob && 
                            (!j.FlashDeadlineAt.HasValue || j.FlashDeadlineAt.Value > DateTime.UtcNow))
                 .Include(j => j.Employer)
@@ -487,7 +487,7 @@ namespace ViecNhanh.API.Controllers
 
             // 2. SKILL MATCH JOBS - Jobs matching user skills
             var skillMatchJobs = await _context.Jobs
-                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "APPROVED" && 
+                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "NORMAL" && 
                            j.JobRequiredSkills.Any(jrs => userSkills.Contains(jrs.SkillId)))
                 .Include(j => j.Employer)
                     .ThenInclude(e => e.EmployerProfileUser)
@@ -507,7 +507,7 @@ namespace ViecNhanh.API.Controllers
 
             // 3. LOCATION MATCH JOBS - Simplified location-based recommendations
             var locationMatchJobs = await _context.Jobs
-                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "APPROVED" && !string.IsNullOrEmpty(j.AddressText))
+                .Where(j => j.Status == "OPEN" && j.ModerationStatus == "NORMAL" && !string.IsNullOrEmpty(j.AddressText))
                 .Include(j => j.Employer)
                     .ThenInclude(e => e.EmployerProfileUser)
                 .Include(j => j.JobRequiredSkills)

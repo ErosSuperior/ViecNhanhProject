@@ -23,7 +23,7 @@ namespace ViecNhanh.API.Controllers
         public async Task<IActionResult> JobModerations()
         {
             var pending = await _context.Jobs
-                .Where(j => j.ModerationStatus == "PENDING")
+                .Where(j => j.ModerationStatus == "UNDER_REVIEW")
                 .Include(j => j.Employer)
                 .ThenInclude(e => e.EmployerProfileUser)
                 .OrderBy(j => j.CreatedAt) // Oldest first
@@ -97,7 +97,7 @@ namespace ViecNhanh.API.Controllers
             if (job == null)
                 return NotFound();
 
-            job.ModerationStatus = "APPROVED";
+            job.ModerationStatus = "NORMAL";
             job.Status = "OPEN";
             job.UpdatedAt = DateTime.UtcNow;
 
@@ -116,7 +116,7 @@ namespace ViecNhanh.API.Controllers
             if (job == null)
                 return NotFound();
 
-            job.ModerationStatus = "REJECTED";
+            job.ModerationStatus = "REMOVED";
             job.Status = "CLOSED";
             job.UpdatedAt = DateTime.UtcNow;
 
