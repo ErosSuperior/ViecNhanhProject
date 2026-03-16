@@ -92,6 +92,7 @@ project.fragment.lock.json
 appsettings.*.json
 !appsettings.json
 !appsettings.Development.json
+!ViecNhanh/ViecNhanh.API/appsettings.Production.json
 
 # Ignore uploaded files (optional — keep if uploads shouldn't be in repo)
 wwwroot/uploads/
