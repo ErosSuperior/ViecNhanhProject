@@ -169,37 +169,37 @@ namespace ViecNhanh.API.Controllers
 
                 hasFeature &= await _subscriptionLimitService.HasFeatureAsync(userId, embeddedFeatureKey);
 
-                if (!hasFeature)
-                {
-                    var noFeatureError = model.IsFlashJob
-                        ? "Gói của bạn không hỗ trợ đăng việc làm Flash. Vui lòng nâng cấp gói."
-                        : "Gói của bạn không hỗ trợ đăng việc làm. Vui lòng nâng cấp gói.";
+                //if (!hasFeature)
+                //{
+                //    var noFeatureError = model.IsFlashJob
+                //        ? "Gói của bạn không hỗ trợ đăng việc làm Flash. Vui lòng nâng cấp gói."
+                //        : "Gói của bạn không hỗ trợ đăng việc làm. Vui lòng nâng cấp gói.";
 
-                    _logger.LogWarning("Job creation failed - User {UserId} does not have feature {FeatureKey}", userId, featureKey);
+                //    _logger.LogWarning("Job creation failed - User {UserId} does not have feature {FeatureKey}", userId, featureKey);
 
-                    TempData["ErrorMessage"] = noFeatureError;
-                    await ReloadFormDataAsync();
-                    return View("~/Views/Employer/JobCreate.cshtml", model);
-                }
+                //    TempData["ErrorMessage"] = noFeatureError;
+                //    await ReloadFormDataAsync();
+                //    return View("~/Views/Employer/JobCreate.cshtml", model);
+                //}
 
                 var usageInfo = await _subscriptionLimitService.GetFeatureUsageAsync(userId, featureKey);
 
                 var usageInfoEmbedded = await _subscriptionLimitService.GetFeatureUsageAsync(userId, embeddedFeatureKey);
 
-                if (!usageInfo.CanUse || !usageInfoEmbedded.CanUse)
-                {
-                    var limitNumber = usageInfo.CanUse == true
-                                    ? usageInfoEmbedded.Limit + " việc đang hoạt động"  // Passed #1, so show #2's limit
-                                    : usageInfo.Limit + " tin/tháng";         // Failed #1, so show #1's limit
+                //if (!usageInfo.CanUse || !usageInfoEmbedded.CanUse)
+                //{
+                //    var limitNumber = usageInfo.CanUse == true
+                //                    ? usageInfoEmbedded.Limit + " việc đang hoạt động"  // Passed #1, so show #2's limit
+                //                    : usageInfo.Limit + " tin/tháng";         // Failed #1, so show #1's limit
 
-                    var limitError = $"Bạn đã đạt giới hạn {limitNumber}. Vui lòng nâng cấp gói để đăng thêm.";
-                    _logger.LogWarning("Job creation failed - Subscription limit reached for user {UserId}. Limit: {Limit}, CurrentUsage: {CurrentUsage}",
-                        userId, usageInfo.Limit, usageInfo.CurrentUsage);
+                //    var limitError = $"Bạn đã đạt giới hạn {limitNumber}. Vui lòng nâng cấp gói để đăng thêm.";
+                //    _logger.LogWarning("Job creation failed - Subscription limit reached for user {UserId}. Limit: {Limit}, CurrentUsage: {CurrentUsage}",
+                //        userId, usageInfo.Limit, usageInfo.CurrentUsage);
 
-                    TempData["ErrorMessage"] = limitError;
-                    await ReloadFormDataAsync();
-                    return View("~/Views/Employer/JobCreate.cshtml", model);
-                }
+                //    TempData["ErrorMessage"] = limitError;
+                //    await ReloadFormDataAsync();
+                //    return View("~/Views/Employer/JobCreate.cshtml", model);
+                //}
 
                 // Validate business logic
                 if (model.SalaryMin.HasValue && model.SalaryMax.HasValue && model.SalaryMin > model.SalaryMax)

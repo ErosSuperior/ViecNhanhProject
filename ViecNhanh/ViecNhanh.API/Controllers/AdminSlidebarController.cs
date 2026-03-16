@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using ViecNhanh.Application.Interfaces.Services;
 using ViecNhanh.Domain.Entities;
 using ViecNhanh.Infrastructure.Persistence;
 
@@ -9,9 +10,12 @@ namespace ViecNhanh.API.Controllers
     public class AdminSlidebarController : Controller
     {
         private readonly AppDbContext _context;
-        public AdminSlidebarController(AppDbContext context)
+        private readonly IFileStorageService _fileStorageService;
+
+        public AdminSlidebarController(AppDbContext context, IFileStorageService fileStorageService)
         {
             _context = context;
+            _fileStorageService = fileStorageService;
         }
 
         // GET: Admin/Slidebar
@@ -61,6 +65,46 @@ namespace ViecNhanh.API.Controllers
             return RedirectToAction("Index");
         }
 
+        // POST: Admin/Slidebar/UploadImage - Upload image to Cloudinary
+        [HttpPost("UploadImage")]
+        public async Task<IActionResult> UploadImage(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return Json(new { success = false, message = "Vui lòng ch?n file ?nh" });
+            }
+
+            // Validate file type
+            var allowedTypes = new[] { "image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp" };
+            if (!allowedTypes.Contains(file.ContentType.ToLower()))
+            {
+                return Json(new { success = false, message = "Ch? ch?p nh?n file ?nh (jpg, png, gif, webp)" });
+            }
+
+            // Validate file size (max 5MB)
+            if (file.Length > 5 * 1024 * 1024)
+            {
+                return Json(new { success = false, message = "File ?nh không ???c v??t quá 5MB" });
+            }
+
+            try
+            {
+                using var stream = file.OpenReadStream();
+                var imageUrl = await _fileStorageService.UploadImageAsync(stream, file.FileName, "slidebars");
+
+                if (string.IsNullOrEmpty(imageUrl))
+                {
+                    return Json(new { success = false, message = "Không th? t?i ?nh lên. Vui lòng th? l?i." });
+                }
+
+                return Json(new { success = true, imageUrl = imageUrl });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"L?i khi t?i ?nh: {ex.Message}" });
+            }
+        }
+
         // POST: Admin/Slidebar/Delete/5
         [HttpPost("Delete/{id}")]
         [ValidateAntiForgeryToken]
@@ -69,6 +113,12 @@ namespace ViecNhanh.API.Controllers
             var slide = await _context.Slidebars.FindAsync(id);
             if (slide != null)
             {
+                // Try to delete the image from storage
+                if (!string.IsNullOrEmpty(slide.ImageUrl))
+                {
+                    await _fileStorageService.DeleteFileAsync(slide.ImageUrl);
+                }
+
                 _context.Slidebars.Remove(slide);
                 await _context.SaveChangesAsync();
             }
