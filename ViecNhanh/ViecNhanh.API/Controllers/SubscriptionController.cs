@@ -603,7 +603,7 @@ namespace ViecNhanh.API.Controllers
                         ExpiresAt = DateTime.UtcNow.AddHours(24), // Order expires in 24 hours
                         BankName = "TPBank",
                         AccountNumber = "00000104256",
-                        AccountName = "Viec Nhanh"
+                        AccountName = "NGUYEN VAN DAT"
                     };
                     
                     return View("~/Views/Employer/BankTransfer.cshtml", bankTransferViewModel);

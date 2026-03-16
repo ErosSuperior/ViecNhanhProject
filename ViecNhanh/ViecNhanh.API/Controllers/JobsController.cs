@@ -1,7 +1,11 @@
+using System;
 using System.Threading.Tasks;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using ViecNhanh.Application.Features.Jobs;
+using System.Security.Claims;
+using ViecNhanh.Infrastructure.Persistence;
 
 namespace ViecNhanh.API.Controllers
 {
@@ -10,10 +14,12 @@ namespace ViecNhanh.API.Controllers
     public class JobsController : ControllerBase
     {
         private readonly IMediator _mediator;
+        private readonly AppDbContext _context;
 
-        public JobsController(IMediator mediator)
+        public JobsController(IMediator mediator, AppDbContext context)
         {
             _mediator = mediator;
+            _context = context;
         }
 
         [HttpGet]
@@ -57,6 +63,35 @@ namespace ViecNhanh.API.Controllers
             catch (System.InvalidOperationException ex)
             {
                 return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpGet("smartsearch/allowed")]
+        public async Task<IActionResult> IsSmartSearchAllowed()
+        {
+            // Default: not allowed
+            var result = new { allowed = false };
+
+            if (User?.Identity?.IsAuthenticated != true)
+                return Ok(result);
+
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userIdClaim) || !ulong.TryParse(userIdClaim, out var userId))
+                return Ok(result);
+
+            // Check active subscription to plan id 4
+            try
+            {
+                var now = DateTime.UtcNow;
+                var hasActive = await _context.Subscriptions
+                    .AnyAsync(s => s.UserId == userId && s.PlanId == 4 && s.Status == "ACTIVE" && (s.EndAt == null || s.EndAt > now));
+
+                return Ok(new { allowed = hasActive });
+            }
+            catch (Exception)
+            {
+                // On error, don't grant access
+                return Ok(result);
             }
         }
     }

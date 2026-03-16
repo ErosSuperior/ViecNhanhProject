@@ -287,7 +287,7 @@
                             }
                         </div>
                     </div>
-                    
+
                     <!-- List View -->
                     <div id="listView" class="@(Model.ViewMode != "list" ? "hidden" : "")">
                         <div class="space-y-4 mb-8">
@@ -578,6 +578,29 @@
     </div>
 </div>
 
+<!-- Upgrade Prompt Modal (replaces browser confirm) -->
+<div id="upgradePromptModal" class="fixed inset-0 z-60 hidden" role="dialog" aria-modal="true">
+    <div class="fixed inset-0 bg-black/40" onclick="closeUpgradeModal()"></div>
+    <div class="flex min-h-full items-center justify-center p-4">
+        <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md transform transition-all">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-start gap-3">
+                <svg class="w-6 h-6 text-yellow-500 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M12 20a8 8 0 100-16 8 8 0 000 16z"/>
+                </svg>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Tính năng giới hạn</h3>
+                    <p class="text-sm text-slate-600 mt-1">Tính năng Tìm việc thông minh chỉ dành cho người dùng có gói. Bạn muốn nâng cấp ngay bây giờ?</p>
+                </div>
+            </div>
+            <div class="px-6 py-4 flex items-center justify-end gap-3 bg-slate-50 rounded-b-2xl">
+                <button type="button" onclick="closeUpgradeModal()" class="px-4 py-2 text-slate-700 font-medium rounded-lg hover:bg-slate-100">Hủy</button>
+                <button id="upgradeOpenTrialBtn" type="button" onclick="openSmartSearchTrial()" class="px-4 py-2 text-slate-700 font-medium rounded-lg hover:bg-slate-100 hidden">Mở thử</button>
+                <button type="button" onclick="redirectToUpgrade()" class="px-4 py-2 bg-gradient-to-r from-sky-600 to-indigo-600 text-white font-semibold rounded-lg">Nâng cấp</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <!-- noUiSlider JS -->
     <script src="https://cdn.jsdelivr.net/npm/nouislider@15.7.1/dist/nouislider.min.js"></script>
@@ -811,17 +834,63 @@
         let smartSearchTimeout = null;
 
         function openSmartSearchModal() {
-            document.getElementById('smartSearchModal').classList.remove('hidden');
-            document.body.classList.add('overflow-hidden');
-            
-            setTimeout(() => {
-                initSmartSearchMap();
-            }, 100);
+            // Check permission server-side before opening modal
+            fetch('/api/Jobs/smartsearch/allowed', { credentials: 'same-origin' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.allowed) {
+                        document.getElementById('smartSearchModal').classList.remove('hidden');
+                        document.body.classList.add('overflow-hidden');
+                        setTimeout(() => {
+                            initSmartSearchMap();
+                        }, 100);
+                    } else {
+                        // Not allowed: either not logged in or no subscription
+                        // Show upgrade prompt modal instead of browser confirm
+                        showUpgradeModal(false);
+                    }
+                })
+                .catch(err => {
+                    console.error('Error checking smart search permission', err);
+                    // Fallback: open modal but warn - show upgrade prompt with an "Open trial" option
+                    showUpgradeModal(true);
+                });
         }
 
         function closeSmartSearchModal() {
             document.getElementById('smartSearchModal').classList.add('hidden');
             document.body.classList.remove('overflow-hidden');
+        }
+
+        // Upgrade modal helpers
+        function showUpgradeModal(canOpenAnyway) {
+            const modal = document.getElementById('upgradePromptModal');
+            if (!modal) return;
+            const openTrialBtn = document.getElementById('upgradeOpenTrialBtn');
+            if (openTrialBtn) openTrialBtn.classList.toggle('hidden', !canOpenAnyway);
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeUpgradeModal() {
+            const modal = document.getElementById('upgradePromptModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function redirectToUpgrade() {
+            window.location.href = '/Seeker/Index';
+        }
+
+        function openSmartSearchTrial() {
+            // Close upgrade modal and open the smart search modal in trial mode
+            closeUpgradeModal();
+            document.getElementById('smartSearchModal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            setTimeout(() => {
+                initSmartSearchMap();
+            }, 100);
         }
 
         function initSmartSearchMap() {
